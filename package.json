@@ -1,0 +1,15 @@
+{
+  "name": "canal-survie",
+  "version": "1.0.0",
+  "description": "Jeu de survie coopératif à projeter sur la télé pendant une soirée",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/contenu.test.mjs",
+    "test:parties": "node --test tests/parties.test.mjs"
+  },
+  "devDependencies": { "playwright": "^1.50.0" }
+}
