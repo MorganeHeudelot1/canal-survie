@@ -6,7 +6,7 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 - De 3 à 20 invités, tous dans la même équipe, avec un animateur à la souris
 - 4 envahisseurs, 21 types d'épreuves et des événements surprise
-- Parties de 6, 10 ou 16 étapes
+- Parties de 6, 10 ou 16 étapes, en détente, normal ou cauchemar
 - Avec ou sans tournées : un défi sans alcool donne toujours le même bonus
 - Chaque invité peut répondre en secret sur son téléphone, sans compte ni application
 - Sans téléphones, un seul fichier HTML suffit, même sans connexion
@@ -26,7 +26,7 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
-Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et l'animateur tranche les égalités. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
+Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et l'animateur tranche les égalités. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
 
 | Touche | Action |
 | --- | --- |
@@ -60,6 +60,7 @@ npm run test:parties
 | --- | --- |
 | `src/contenu.js` | Quiz, énigmes, mimes, défis, dilemmes, lieux, répliques |
 | `src/contenu-evenements.js` | Événements, vrai ou faux, rébus, listes, gages, missions |
+| `src/contenu-suite.js` | Suite des listes : quiz, vrai ou faux, mimes, mots interdits, télépathie, « qui de vous » |
 | `src/game.js` | Règles, écrans, épreuves |
 | `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |
 | `scripts/serveur.mjs` | Serveur local qui relie la télé et les téléphones |
@@ -81,7 +82,7 @@ Si le dépôt est public, les prénoms et anecdotes ajoutés le sont aussi.
 
 ### Changer les règles
 
-L'objet `RULES`, au début de `src/game.js`, règle le nombre de cœurs, la longueur des parties et la limite de shooters par personne.
+L'objet `RULES`, au début de `src/game.js`, règle les niveaux de difficulté (cœurs, chronos), la longueur des parties, l'aide des cœurs au combat final et la limite de shooters par personne.
 
 ## Mettre en ligne
 

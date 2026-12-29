@@ -93,7 +93,7 @@ body.home .sp{flex:1}
 /* téléphones */
 .qr{width:15rem;height:15rem;border-radius:.8rem;flex:none}
 #qrbox{position:fixed;z-index:5;right:1.6rem;top:5.1rem;width:min(35vw,33rem);background:#fff;color:var(--ink);border:.3rem solid var(--ink);border-radius:1.2rem;padding:.8rem;display:flex;gap:1rem;align-items:center;box-shadow:0 .45rem 0 var(--ink);line-height:1.3}
-#qrbox:empty{display:none}#qrbox .qr{width:12.5rem;height:12.5rem}#qrbox div{display:grid;gap:.5rem}#qrbox strong{font:400 1.8rem/1.1 "Anton",Impact,sans-serif}#qrbox .u{font-weight:700;overflow-wrap:anywhere}
+#qrbox:empty{display:none}#qrbox .qr{width:12.5rem;height:12.5rem}#qrbox div{display:grid;gap:.5rem}#qrbox strong{font:400 1.8rem/1.1 "Anton",Impact,sans-serif}#qrbox .u{font-weight:700;font-size:1.02rem;white-space:nowrap}
 .tn{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.35rem;color:var(--a)}.tn i{width:1rem;height:1.6rem;border:.2rem solid currentColor;border-radius:.3rem}
 #tl .tn{background:var(--ink);border-radius:.7rem;padding:.4rem 1rem;display:inline-flex}
 .tally{display:grid;gap:.4rem}.tally div{position:relative;display:flex;gap:.9rem;align-items:baseline;background:rgba(255,255,255,.12);border-radius:.6rem;padding:.35rem .9rem;overflow:hidden;font-size:1.2rem}
@@ -119,6 +119,10 @@ input[type=text]{background:#fff;color:var(--ink);border:.22rem solid var(--ink)
 .seg button:hover{background:rgba(255,255,255,.28)}
 .seg button.on{background:var(--a);color:var(--ink)}
 .lab{font-weight:700;font-size:1.25rem;margin-bottom:.4rem}
+
+.opt{display:grid;grid-template-columns:6.6rem minmax(0,1fr);gap:.6rem .8rem;align-items:center}.opt .lab{margin:0}.opt .seg{gap:.5rem}.opt .seg button{padding:.35rem .8rem;font-size:1.2rem;min-height:3.6rem}.opt .seg small{font-size:.98rem}
+.telb{display:flex;flex-direction:column;align-items:flex-start}.telb small{font-weight:500}
+.vol{display:flex;align-items:center;gap:1rem;margin-top:.7rem}.vol .lab{margin:0}.vol b{min-width:4rem;text-align:right}
 
 /* choix du chemin */
 .paths{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
@@ -185,6 +189,6 @@ input[type=range]{width:100%;accent-color:var(--a);height:2.4rem}
 }
 @media(max-width:560px){
  html{font-size:10.5px}#ui{left:.8rem;right:.8rem}#hud{left:.8rem;right:.8rem;gap:.5rem}.logo b,.hudx{display:none}
- .paths,.opts,.seg,.seg.two{grid-template-columns:1fr}.path{flex-direction:row}.path canvas{width:36%;aspect-ratio:auto;border:0}.credits,.credits.many,.credits.huge{columns:1}.memo{grid-template-columns:repeat(3,1fr)}
+ .paths,.opts,.seg,.seg.two{grid-template-columns:1fr}.path{flex-direction:row}.path canvas{width:36%;aspect-ratio:auto;border:0}.opt{grid-template-columns:1fr}.credits,.credits.many,.credits.huge{columns:1}.memo{grid-template-columns:repeat(3,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

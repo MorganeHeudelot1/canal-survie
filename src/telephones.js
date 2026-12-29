@@ -14,15 +14,16 @@ const Tel={dispo:false,room:null,players:[],cur:null,ans:{},n:Date.now(),base:''
  has(n){return this.here().includes(n)},
  drop(n){const p=this.players.find(p=>p.name===n);if(p){this.players=this.players.filter(q=>q!==p);fetch(this.api('retirer'),{method:'POST',body:JSON.stringify({id:p.id})}).catch(()=>{})}},
  /* ce que voit chaque téléphone */
- push(){if(!this.room)return;clearTimeout(this.tp);this.tp=setTimeout(()=>{const P=PAL[Scene.inv],q=this.cur,wire=(t,k)=>({k,t:t.type,q:t.q,s:t.s,o:t.options?.map(o=>({v:o.v,l:o.l,t:o.t,c:o.c})),min:t.min,max:t.max,pas:t.pas,u:t.u,num:t.num,multi:t.multi,b:t.b,li:t.lines});
+ push(){if(!this.room)return;clearTimeout(this.tp);this.tp=setTimeout(()=>{const P=PAL[Scene.inv],q=this.cur,wire=(t,k)=>({k,t:t.type,q:t.q,s:t.s,o:t.options?.map(o=>({v:o.v,l:o.l,t:o.t,c:o.c})),min:t.min,max:t.max,pas:t.pas,u:t.u,num:t.num,len:t.len,multi:t.multi,b:t.b,li:t.lines});
    const ecran={theme:{a:P.a,panel:P.panel,ink:P.ink,b:P.b},commun:q&&!q.fini?wire(q,q.key):{t:'info',q:'Regardez la télé !',s:G&&G.on?'La prochaine question arrivera ici.':'La partie va bientôt commencer.'},prive:{},extra:{}};
    if(q&&q.type==='info')ecran.commun=wire(q,q.key);
-   for(const p of this.players){const n=p.name;if(q&&q.prive&&q.prive[n]&&!q.fini)ecran.prive[p.id]=wire(q.prive[n],q.key);if(q&&!q.fini&&q.pour&&!q.pour.includes(n)&&!ecran.prive[p.id])ecran.prive[p.id]={t:'info',q:'Regardez la télé !',s:'Cette fois, ce sont les autres qui répondent.'};
+   const F=!q&&G&&G.fin;
+   for(const p of this.players){const n=p.name;if(F&&F.titles[n]){const b=(G.stats[n]||{}).good||0;ecran.prive[p.id]={t:'fin',q:F.win?'Vous êtes sauvés !':'La Terre est envahie',titre:F.titles[n],s:b?`${b} ${b>1?'bonnes réponses':'bonne réponse'} depuis ce téléphone.`:'Merci d\'avoir résisté jusqu\'au bout.'}}if(q&&q.prive&&q.prive[n]&&!q.fini)ecran.prive[p.id]=wire(q.prive[n],q.key);if(q&&!q.fini&&q.pour&&!q.pour.includes(n)&&!ecran.prive[p.id])ecran.prive[p.id]={t:'info',q:'Regardez la télé !',s:'Cette fois, ce sont les autres qui répondent.'};
     if(G&&G.on)ecran.extra[p.id]={mission:G.mission&&G.mission.who===n?G.mission.txt:'',prison:G.caught.includes(n)}}
    fetch(this.api('ecran'),{method:'POST',body:JSON.stringify({n:++this.n,ecran,libres:G?G.names.filter(x=>!this.has(x)):[]})}).catch(()=>{})},40)},
  idle(){if(this.cur){this.cur=null;this.ans={}}this.push()},
  ask(t){if(this.cur&&this.cur.key===t.key)return;this.cur=t;this.ans={};this.push();this.bar()},
- sync(c){const t=!c.over&&!c.paused&&c.tel&&this.live()?c.tel():null;if(c.paused)return;if(t){t.key=c.uid+'-'+t.key;this.ask(t)}else if(this.cur)this.idle()},
+ sync(c){const t=!c.over&&!c.paused&&c.tel&&this.live()?c.tel():null;if(c.paused)return;if(t){t.key=c.uid+'-'+t.key;if(this.cur&&this.cur.parent===t.key)return;this.ask(t)}else if(this.cur)this.idle()},
  voters(){const q=this.cur;if(!q)return[];return this.here().filter(n=>(!q.pour||q.pour.includes(n))&&!(q.prive&&q.prive[n]))},
  recv(r){const q=this.cur,p=this.players.find(p=>p.id===r.id);if(!q||!p||q.fini||r.k!==q.key||!G||!G.names.includes(p.name)||MO.innerHTML&&C&&C.paused)return;const n=p.name;
   if(q.prive&&q.prive[n]){q.prive[n].on&&q.prive[n].on(r.v);return}if(q.pour&&!q.pour.includes(n))return;
@@ -33,14 +34,16 @@ const Tel={dispo:false,room:null,players:[],cur:null,ans:{},n:Date.now(),base:''
  /* tout le monde a répondu, ou l'animateur compte les votes */
  tally(){const q=this.cur,m=new Map();for(const[n,v]of Object.entries(this.ans)){const k=q.type==='texte'?norm(v):v;if(!m.has(k))m.set(k,{v,who:[]});m.get(k).who.push(n)}return[...m.values()].sort((a,b)=>b.who.length-a.who.length)},
  decide(){const q=this.cur;if(!q||q.fini||!q.done||!Object.keys(this.ans).length)return false;const l=this.tally(),tie=l.length>1&&l[0].who.length===l[1].who.length&&!q.tous;q.fini=true;q.tie=tie;if(C)C.hold=true;this.push();Snd.jingle();this.draw();
-  if(tie&&!q.egal)return true;const v=q.tous?q.tous(this.ans,l):tie?pick(l.filter(x=>x.who.length===l[0].who.length)).v:l[0].v;const go=()=>{if(this.cur!==q)return;if(MO.innerHTML||(C&&C.paused))return later(go,300);q.done(v,this.ans)};later(go,l.length>1?3200:1900);return true},
+  if(tie&&q.second){later(()=>this.runoff(q,l),2600);return true}if(tie&&!q.egal)return true;const v=q.tous?q.tous(this.ans,l):tie?pick(l.filter(x=>x.who.length===l[0].who.length)).v:l[0].v;const go=()=>{if(this.cur!==q)return;if(MO.innerHTML||(C&&C.paused))return later(go,300);q.done(v,this.ans)};later(go,l.length>1?3200:1900);return true},
+ /* égalité entre des réponses écrites : second vote entre les propositions en tête */
+ runoff(q,l){if(this.cur!==q)return;if(MO.innerHTML||(C&&C.paused))return void later(()=>this.runoff(q,l),300);const top=l.filter(x=>x.who.length===l[0].who.length).slice(0,8);if(C){C.hold=false;C.left=Math.max(C.left,20)}this.cur={key:q.key+'-2',parent:q.key,type:'choix',q:q.second,s:'Deuxième vote : choisissez parmi les propositions du groupe.',options:top.map(x=>({v:x.v,t:x.v})),list:1,egal:1,done:q.done};this.ans={};this.push();this.draw()},
  draw(){if(C&&$('#cb'))C.draw();else{const t=$('#tl');if(t)t.innerHTML=nb(this.html())}},
  bar(){const q=this.cur,a=Object.keys(this.ans);if(!q||q.type==='info')return;if(!q.on)Scene.hot=a.length?a:null;const e=$('#tn');if(e)e.textContent=this.count();const b=$('#tvb');if(b)b.disabled=!a.length;if(q.avis&&a.length)this.draw()},
  count(){const v=this.voters().length,a=Object.keys(this.ans).length;return a?`${a} ${a>1?'réponses':'réponse'} sur ${v}`:'Répondez sur vos téléphones'},
  lab(v){const o=this.cur.options?.find(o=>o.v===v);return o?(o.l?o.l+'. ':'')+o.t:typeof v==='number'?nf(v)+(this.cur.u?' '+this.cur.u:''):v},
  html(){const q=this.cur;if(!q||q.type==='info'||q.on)return'';const show=q.fini||(q.avis&&this.voters().every(n=>n in this.ans))||q.montre;
-  if(!show)return`<p class="tn"><i></i><span id="tn">${this.count()}</span></p>`;
-  const N=Math.max(1,Object.keys(this.ans).length);return`<div class="tally">${this.tally().map(x=>`<div><i style="width:${x.who.length/N*100}%"></i><b>${esc(this.lab(x.v))}</b><span>${x.who.map(esc).join(', ')}</span></div>`).join('')||'<p>Aucune réponse reçue.</p>'}</div>${q.tie&&!q.egal?`<p class="hint">Égalité ! ${q.host||"L'animateur tranche."}</p>`:q.tie?'<p class="hint">Égalité ! Le hasard décide.</p>':''}`},
+  if(!show)return`<div class="row">${q.list?q.options.map(o=>`<span class="say">${esc(o.t)}</span>`).join(''):''}<p class="tn"><i></i><span id="tn">${this.count()}</span></p></div>`;
+  const N=Math.max(1,Object.keys(this.ans).length);return`<div class="tally">${this.tally().map(x=>`<div><i style="width:${x.who.length/N*100}%"></i><b>${esc(this.lab(x.v))}</b><span>${x.who.map(esc).join(', ')}</span></div>`).join('')||'<p>Aucune réponse reçue.</p>'}</div>${q.tie&&q.second?'<p class="hint">Égalité ! Deuxième vote dans un instant.</p>':q.tie&&!q.egal?`<p class="hint">Égalité ! ${q.host||"L'animateur tranche."}</p>`:q.tie?'<p class="hint">Égalité ! Le hasard décide.</p>':''}`},
  btn(){const q=this.cur;if(!q||q.fini||q.on||q.avis)return'';if(q.type==='texte'&&!q.done)return q.montre?'':btn('Montrer les propositions',()=>{q.montre=true;this.draw()},'',`id="tvb" ${Object.keys(this.ans).length?'':'disabled'}`);return q.done?btn('Compter les votes',()=>this.decide(),'',`id="tvb" ${Object.keys(this.ans).length?'':'disabled'}`):''},
  /* points individuels, pour les titres de fin */
  score(ok){const out={};for(const[n,v]of Object.entries(this.ans)){const g=ok(v);if(g&&G.stats[n])G.stats[n].good=(G.stats[n].good||0)+1;out[n]={type:'info',q:g?'Bien vu !':'Raté pour cette fois',s:g?'Votre réponse était la bonne.':'La bonne réponse est à la télé.'}}return out}

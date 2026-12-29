@@ -76,6 +76,21 @@ for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai'
     }
   });
 
+test('coffre : une égalité déclenche un second vote', { timeout: 40000 }, async () => {
+  await tel.reload(); await tv.waitForFunction(() => Tel.has('Morgane'));
+  await jouer('code');
+  await tel.fill('main input', '12'); await tel.click('text=Envoyer'); await tel.waitForSelector('text=Il faut 3 chiffres.');
+  const code = await tv.evaluate(() => C.answer), autre = code === '456' ? '789' : '456';
+  await tel.fill('main input', code); await tel.click('text=Envoyer');
+  // les faux téléphones ont tous répondu 123 : on les répartit pour créer l'égalité
+  await tv.evaluate(([code, autre]) => { const n = Tel.voters(); Tel.ans = Object.fromEntries(n.map((x, i) => [x, i % 2 ? autre : code])); Tel.decide(); }, [code, autre]);
+  await tel.waitForSelector('text=Quel code essaie-t-on ?', { timeout: 8000 });
+  assert.equal(await tel.locator('main .col button').count(), 2);
+  assert.equal(await tv.evaluate(() => C.hold), false);
+  await tv.evaluate(code => { Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, code])); Tel.decide(); }, code);
+  await tv.waitForFunction(() => window.fin && window.fin.ok, null, { timeout: 8000 });
+});
+
 test('le chemin se vote et la mission secrète arrive en privé', { timeout: 40000 }, async () => {
   await tv.evaluate(() => { stopC(); G.events = []; hub(); }); await tel.waitForSelector('text=on va où');
   await tel.locator('main button').first().click(); await tv.waitForFunction(() => Scene.cb || C || UI.querySelector('.arrive'), null, { timeout: 8000 });
@@ -87,5 +102,11 @@ test('le chemin se vote et la mission secrète arrive en privé', { timeout: 400
 test('un téléphone qui recharge la page retrouve sa place', async () => {
   await tel.reload(); await tel.waitForSelector('text=on va où'); await tv.waitForFunction(() => Tel.has('Morgane'));
   assert.equal(await tel.locator('#me').innerText(), 'Morgane');
+});
+test('à la fin, chacun voit son titre sur son téléphone', async () => {
+  await tv.evaluate(() => { G.mission = null; stopC(); show('<p>transition</p>'); finish(true); });
+  await tel.waitForSelector('text=Vous êtes sauvés !'); await tel.waitForSelector('text=Votre titre');
+  const titre = await tel.locator('.titre strong').innerText();
+  assert.ok((await tv.locator('.credits').innerText()).includes(titre));
 });
 test('aucune erreur de script', () => assert.deepEqual(erreurs, []));

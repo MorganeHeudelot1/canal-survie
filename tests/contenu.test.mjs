@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = ['contenu.js', 'contenu-evenements.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
-const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS}')();
+const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
+const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO}')();
 const sansDoublon = (l, nom) => assert.equal(new Set(l).size, l.length, `doublon dans ${nom}`);
 
 test('quiz : 4 réponses différentes et un niveau 1 ou 2', () => {
@@ -19,6 +19,7 @@ test('énigmes, mots, mimes et rébus sont complets et sans doublon', () => {
   for (const [, m] of D.WORDS) assert.match(m, /^[A-Z]{4,12}$/);
   for (const r of D.REBUS) assert.equal(r.length, 3, r[1]);
   sansDoublon(D.RIDDLES.map(r => r[1]), 'RIDDLES'); sansDoublon(D.WORDS.map(r => r[1]), 'WORDS'); sansDoublon(D.MIMES.map(r => r[1]), 'MIMES');
+  sansDoublon(D.TRUEFALSE.map(r => r[0]), 'TRUEFALSE'); sansDoublon(D.TABOO.map(r => r[0]), 'TABOO'); sansDoublon(D.WHO, 'WHO'); sansDoublon(D.TELEPATHY.map(r => [...r].sort().join()), 'TELEPATHY');
 });
 test('vrai ou faux, mots interdits et listes', () => {
   for (const v of D.TRUEFALSE) { assert.equal(typeof v[1], 'boolean', v[0]); assert.ok(v[2], v[0]); }
