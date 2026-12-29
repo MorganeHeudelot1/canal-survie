@@ -14,7 +14,7 @@ const robot = async({names,len,alc,skill,level})=>{const W=ms=>new Promise(r=>se
  conf.names=names;conf.len=len;conf.level=level;conf.alc=alc;const seq=[],evs=[];const T0=travel;travel=o=>{T0(o);seq.push(G.last)};const E0=event;event=()=>{E0();evs.push(UI.querySelector('h2').textContent)};setup();document.querySelector('#ui .main').click();const over={},kinds={};let n=0,maxC=0,bon=0,stuck=0,prev='';
  while(n++<4000){await W(100/25);const t=UI.textContent;if(/Rejouer avec/.test(t))break;
   const bd=UI.querySelector('.body');if(bd&&bd.scrollHeight>bd.clientHeight+3){const k=(UI.querySelector('h2')||UI.querySelector('h1')).textContent+(UI.querySelector('#cb')?'':' (intro)');over[k]=Math.max(over[k]||0,bd.scrollHeight-bd.clientHeight)}
-  if(G){maxC=Math.max(maxC,G.caught.length);if(G.on&&(G.hearts<0||G.hearts>G.max||G.tokens<0||G.tours<0||isNaN(G.hearts)))throw Error('etat '+JSON.stringify(G))}
+  if(G){maxC=Math.max(maxC,G.caught.length);if(G.on&&(G.hearts<0||G.hearts>G.max||G.tokens<0||isNaN(G.hearts)))throw Error('etat '+JSON.stringify(G))}
   const sw=UI.querySelector('.swarm button:not(.hit)');if(sw){if(Math.random()<.7)sw.dispatchEvent(new PointerEvent('pointerdown',{cancelable:true}));await W(8);continue}if(G&&G.curse&&!MO.innerHTML&&Math.random()<.02)document.querySelector('#curse button')?.click();const root=MO.innerHTML?MO:UI;let bs=[...root.querySelectorAll('[data-a]:not(:disabled)')].filter(b=>!/Annuler|Retour|Accueil|Quitter/.test(b.textContent));
   if(C&&C.o&&!MO.innerHTML){kinds[C.o.kind]=(kinds[C.o.kind]||0)+1;const good=Math.random()<skill;
    if(good&&C.answer!==undefined&&!C.hold&&UI.querySelector('#cb')){const k=C.o.kind;
@@ -58,26 +58,52 @@ test('panne de courant : écran noir, puis retour de la lumière', async () => {
   await p.close();
 });
 
-test('les cœurs restants aident au combat final', async () => {
+test('les cœurs restants aident au combat final, sauf en cauchemar', async () => {
   const p = await nav.newPage({ viewport: { width: 1280, height: 720 } });
   await p.goto(page);
   const r = await p.evaluate(() => {
-    const fermer = () => C.end(false), essai = coeurs => {
-      conf.names = ['Léa', 'Karim', 'Jules']; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; G.hearts = coeurs; G.step = G.total;
-      bossIntro(); bossNext(); UI.querySelector('.main').click(); if (!UI.querySelector('#cb')) UI.querySelector('.main').click();
-      const temps = C.time, kind = C.o.kind; fermer(); const s = [G.boss.lose, !!G.boss.used]; bossNext(); fermer(); return { temps, kind, apres1: s, apres2: G.boss.lose };
+    const perdre = () => C.end(false), essai = (niveau, coeurs) => {
+      conf.names = ['Léa', 'Karim', 'Jules']; conf.level = niveau; setup(); start(); clearT(); G.inv = 'toast'; G.hearts = coeurs; G.step = G.total;
+      bossIntro(); bossNext(); perdre(); const s = [G.boss.lose, !!G.boss.used]; bossNext(); perdre(); return [...s, G.boss.lose];
     };
-    return [essai(4), essai(1)];
+    return [essai('normal', 4), essai('normal', 1), essai('cauchemar', 3)];
   });
-  assert.deepEqual(r[0].apres1, [0, true], 'la seconde chance efface le premier échec'); assert.equal(r[0].apres2, 1);
-  assert.deepEqual(r[1].apres1, [1, false]); assert.equal(r[1].apres2, 2);
+  assert.deepEqual(r, [[0, true, 1], [1, false, 2], [1, false, 2]]);
   await p.close();
 });
 
-test('la difficulté change les cœurs et les chronos', async () => {
+test('la difficulté change les cœurs, les chronos et le nombre de questions', async () => {
   const p = await nav.newPage(); await p.goto(page);
-  const r = await p.evaluate(() => ['detente', 'normal', 'cauchemar'].map(l => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = l; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'vrai', cat: 'quiz', lv: 1, done() {} }); return [G.hearts, C.time]; }));
-  assert.deepEqual(r, [[6, 106], [4, 85], [3, 68]]);
+  const r = await p.evaluate(() => ['detente', 'normal', 'cauchemar'].map(l => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = l; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'quiz', cat: 'quiz', lv: 1, done() {} }); C.go(); return [G.hearts, C.time, document.querySelectorAll('#cb .pips i').length]; }));
+  assert.deepEqual(r, [[5, 88, 3], [4, 68, 4], [3, 56, 4]]);
+  await p.close();
+});
+
+test('bonus : trois éclats pour un bonus, et la réserve est limitée', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = 'normal'; setup(); start(); clearT(); const l = []; for (let i = 0; i < 7; i++) { gain(); l.push(G.tokens + '/' + G.frag); } return l; });
+  assert.deepEqual(r, ['0/1', '0/2', '1/0', '1/0', '1/0', '1/0', '1/0']);
+  await p.close();
+});
+
+test('tournée à l\'oral : le total est pour le groupe, avec une limite par personne', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom', 'Inès', 'Zoé']; conf.level = 'normal'; conf.alc = true; setup(); start(); clearT(); G.inv = 'toast'; G.events = []; G.expertAt = []; G.chef = 'Léa'; G.mandat = 99; G.solo = null; tribute();
+    const b = t => [...document.querySelectorAll('#ui button')].find(x => x.textContent.trim().startsWith(t)); const avant = b("C'est bu").disabled; b('Léa').click(); b('Léa').click(); b('Tom').click(); const pret = !b("C'est bu").disabled; b("C'est bu").click();
+    return { avant, pret, bus: G.names.map(n => G.stats[n].drinks), reste: room('Léa'), quota: quota() }; });
+  assert.deepEqual(r, { avant: true, pret: true, bus: [2, 0, 0, 1, 0, 0], reste: 1, quota: 3 });
+  await p.close();
+});
+
+test('réponses écrites : les fautes passent, les mauvaises réponses non', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => ({
+    oui: [['un secre', 'Un secret'], ['harry poter', 'Harry Potter'], ['ET', 'E.T.'], ['roi lion', 'Le Roi lion'], ['ca', 'Ça'], ['remede de cheval', 'Un remède de cheval'], ['une boite de conserves', 'Une boîte de conserve']].filter(([v, a]) => !written(v, a)).map(String),
+    non: [['lion', 'Le Roi lion'], ['une carte', 'Un secret'], ['cheval', 'Un remède de cheval'], ['', 'Titanic'], ['oeuf', 'Un œuf dur']].filter(([v, a]) => written(v, a)).map(String),
+    enigmes: RIDDLES.filter(x => ACCEPT[x[2]] !== false && !written((ACCEPT[x[2]] || [x[2]])[0], x[2], .6, ACCEPT[x[2]])).map(x => x[2]),
+    nombres: written('48', 'Le 47e jour', .6, ACCEPT['Le 47e jour']),
+    rebus: REBUS.filter(x => !written(x[1], x[1])).map(x => x[1]), mimes: MIMES.filter(x => !written(x[1], x[1], .5)).map(x => x[1]) }));
+  assert.deepEqual(r, { oui: [], non: [], enigmes: [], nombres: false, rebus: [], mimes: [] });
   await p.close();
 });
 

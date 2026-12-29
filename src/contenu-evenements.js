@@ -67,7 +67,7 @@ const EVENTS = [
 ["marchand","Le marchand ambulant","Un homme sort d'un buisson avec un manteau rempli de choses douteuses.","none"],
 ["pari","Pari avec l'ennemi","L'envahisseur s'ennuie. Il vous propose un pari sur la prochaine épreuve.","storm"],
 ["voix","Porte-parole","La radio ne laisse passer qu'une seule voix.","ash"],
-["brume","Brouillard toxique","Il faut faire vite : le chrono de la prochaine épreuve est réduit d'un quart. En cas de réussite, un bonus vous attend.","ash"],
+["brume","Brouillard toxique","Il faut faire vite : le chrono de la prochaine épreuve est réduit d'un quart. En cas de réussite, un éclat de bonus vous attend.","ash"],
 ["souris","Coup d'État","La foule gronde et réclame une élection immédiate.","none"],
 ["photo","Dernière photo avant la fin","Une photographe insiste : tout le monde prend la pose la plus héroïque possible.","none"],
 ["chaises","Tremblement de terre","Le sol bouge ! Tout le monde doit changer de place avant la fin du compte à rebours.","meteor"],

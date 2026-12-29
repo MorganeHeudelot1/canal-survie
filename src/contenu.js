@@ -183,9 +183,6 @@ const RESCUES = [
 ["Le groupe compte à rebours de 20 à 0, une personne par nombre, sans se tromper.",30],
 ];
 
-/* Défis sans alcool pour gagner un bonus */
-const SOBER = ["{A}, {B} et {C} improvisent une chorégraphie de 20 secondes.","{A}, {B} et {C} chantent un refrain en chœur, avec conviction.","{A}, {B} et {C} font 10 squats, parfaitement synchronisés.","{A} imite {B} jusqu'à ce que {C} reconnaisse la caricature.","{A}, {B} et {C} racontent une blague, une phrase chacun.","{A}, {B} et {C} défilent comme sur un podium jusqu'au bout de la pièce.","{A}, {B} et {C} posent pour la photo de classe la plus ratée possible.","{A} fait une déclaration d'amour à un objet. {B} et {C} jouent les violons.","{A}, {B} et {C} miment une course au ralenti jusqu'à la ligne d'arrivée.","{A}, {B} et {C} présentent la météo de l'apocalypse en 20 secondes."];
-
 /* Lieux : [nom, enseigne, forme, couleur, couleur 2, accroche] */
 const PLACES = [
 ["Le supermarché","PRIX MINI","shop","#e4572e","#ffd23f","Le rayon conserves est encore plein."],

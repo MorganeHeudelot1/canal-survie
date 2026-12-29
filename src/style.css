@@ -94,6 +94,13 @@ body.home .sp{flex:1}
 .star{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1.6rem;align-items:center}.star canvas{width:15.5rem;border:.32rem solid var(--ink);border-radius:1.1rem}.star h1{font-size:4.4rem;overflow-wrap:anywhere}.star .word{font-size:2.6rem;margin:.2rem 0 .8rem}
 .swarm button span{position:absolute;left:50%;bottom:-.9rem;transform:translateX(-50%);background:#fff;color:var(--ink);border:.2rem solid var(--ink);border-radius:.5rem;padding:.1rem .6rem;font-size:1.35rem;white-space:nowrap}
 
+/* épreuves écrites, tournée, éclats */
+.fr{display:flex;gap:.25rem;margin-left:.4rem}.fr i{width:.6rem;height:1.3rem;border-radius:.2rem;background:rgba(255,255,255,.22)}.fr i.g{background:var(--a)}
+.scene{display:grid;gap:.4rem}.scene div{border-radius:.6rem;border:.2rem solid var(--ink);padding:.25rem;display:grid;place-items:center}.scene svg{width:min(4.3rem,100%);height:4.3rem}
+.rank{margin-left:auto;font:400 2.2rem/1 "Anton",Impact,sans-serif}.say.dead{opacity:.45;text-decoration:line-through}
+#dz{background:#fff;border:.3rem solid var(--ink);border-radius:1rem;width:min(30rem,50vh);height:auto}
+.glasses{display:flex;flex-wrap:wrap;gap:1rem}.glasses div{background:rgba(255,255,255,.14);border-radius:.9rem;padding:.7rem 1.3rem;display:flex;align-items:center;gap:.6rem}.glasses b{font:400 2.4rem/1 "Anton",Impact,sans-serif}.glasses svg{width:2.6rem;height:3.3rem}
+
 /* téléphones */
 .qr{width:15rem;height:15rem;border-radius:.8rem;flex:none}
 #qrbox{position:fixed;z-index:5;right:1.6rem;top:5.1rem;width:min(35vw,33rem);background:#fff;color:var(--ink);border:.3rem solid var(--ink);border-radius:1.2rem;padding:.8rem;display:flex;gap:1rem;align-items:center;box-shadow:0 .45rem 0 var(--ink);line-height:1.3}

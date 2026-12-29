@@ -5,9 +5,10 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 ![Écran d'accueil de Canal Survie](docs/accueil.png)
 
 - De 3 à 20 invités, tous dans la même équipe, sans hôte attitré : le groupe élit un chef dont le téléphone commande le jeu
-- 4 envahisseurs, 21 types d'épreuves et des événements surprise
-- Parties de 6, 10 ou 16 étapes, en détente, normal ou cauchemar
-- Avec ou sans tournées : un défi sans alcool donne toujours le même bonus
+- 4 envahisseurs, 27 types d'épreuves et des événements surprise
+- Parties de 6, 10 ou 16 étapes, en détente, corsé ou cauchemar
+- Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
+- Avec les téléphones, le jeu vérifie les réponses écrites et le chef ne valide rien
 - Chaque invité peut répondre en secret sur son téléphone, sans compte ni application
 - Sans téléphones, un seul fichier HTML suffit, même sans connexion
 
@@ -26,12 +27,28 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
-Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le chef tranche les égalités. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
+Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le chef tranche les égalités. Les votes sur un défi réussi ou raté restent anonymes. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
+
+### Qui valide les épreuves ?
+
+Avec les téléphones, le chef n'a aucun bouton « Réussi ».
+
+- **Énigmes, rébus, zooms, codes :** chacun écrit sa réponse, le jeu vérifie la plus donnée. Les petites fautes de frappe passent.
+- **Mimes, mots interdits, dessins :** la première bonne réponse écrite compte.
+- **Défis physiques :** le jeu ne peut pas les voir. Les invités qui ne participent pas votent anonymement, et il faut deux tiers de « Réussi ».
+
+### Les tournées du groupe
+
+Une à trois fois par partie, l'envahisseur exige 2, 3 ou 4 verres selon le nombre d'invités. Chacun répond en secret 0, 1 ou 2, et la télé ne montre jamais qui a dit 0. Le contenu du verre est libre : alcool, sirop, soda, citron. S'il manque des verres, une épreuve les remplace. Une personne prend au plus 2 verres par tournée et 3 par partie. Pas d'alcool pour les conducteurs ni les mineurs.
+
+### Les bonus
+
+Les épreuves risquées, solos, experts et missions rapportent un éclat. Trois éclats forment un bonus. La réserve contient un seul bonus, ou deux en détente.
 
 ### Le chef, les experts et les solos
 
 - **Chef :** élu par le groupe, il change plusieurs fois par partie. Son téléphone affiche une télécommande avec tous les boutons du jeu. Tant qu'il n'y a pas de chef, le premier téléphone connecté la reçoit.
-- **Épreuve du chef :** une épreuve pour une seule personne. Réussie, elle rapporte un bonus. Ratée, un gage.
+- **Épreuve du chef :** une épreuve pour une seule personne. Réussie, elle rapporte un éclat de bonus. Ratée, un gage.
 - **Expert :** avant la partie, chacun choisit une spécialité sur son téléphone. Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe.
 
 Sans téléphones, le chef tient la souris.
@@ -70,6 +87,8 @@ npm run test:parties
 | `src/contenu-evenements.js` | Événements, vrai ou faux, rébus, listes, gages, missions |
 | `src/contenu-suite.js` | Suite des listes : quiz, vrai ou faux, mimes, mots interdits, télépathie, « qui de vous » |
 | `src/contenu-roles.js` | Spécialités des experts et épreuves en solo |
+| `src/contenu-epreuves.js` | Questions difficiles, classements, mots à dessiner, réponses acceptées par énigme |
+| `src/epreuves.js` | Vérification des réponses écrites, éclats de bonus, tournées, nouvelles épreuves |
 | `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
 | `src/game.js` | Règles, écrans, épreuves |
 | `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |
@@ -86,13 +105,13 @@ Dans `src/contenu.js`, ajouter une ligne à la liste `QUIZ`. La bonne réponse v
 [1, "Qui a renversé son verre au dernier réveillon ?", "Karim", "Léa", "Jules", "Le chat"],
 ```
 
-Le premier nombre est le niveau : `1` pour facile, `2` pour les épreuves risquées. Chaque liste explique son format juste au-dessus. `npm test` signale les lignes mal formées.
+Le premier nombre est le niveau : `1` pour facile, `2` ou `3` pour les plus difficiles. Chaque liste explique son format juste au-dessus. `npm test` signale les lignes mal formées.
 
 Si le dépôt est public, les prénoms et anecdotes ajoutés le sont aussi.
 
 ### Changer les règles
 
-L'objet `RULES`, au début de `src/game.js`, règle les niveaux de difficulté (cœurs, chronos), la longueur des parties, l'aide des cœurs au combat final et la limite de shooters par personne.
+L'objet `RULES`, au début de `src/game.js`, règle les niveaux de difficulté (cœurs, chronos), la longueur des parties, l'aide des cœurs au combat final et la limite de verres par personne. Le nombre de verres par tournée se règle dans `src/epreuves.js` (`TRIBUTE_AT`, `quota`).
 
 ## Mettre en ligne
 

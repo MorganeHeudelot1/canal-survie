@@ -13,6 +13,7 @@ const auto = i => (m, rep) => {
   if (m.t === 'choix' && m.o.length) setTimeout(() => rep(m.o[m.q.startsWith('Qui de vous') || m.q.startsWith('Pensez') ? 0 : (i % 3 === 0 ? 1 : 0) % m.o.length].v), d);
   if (m.t === 'texte') setTimeout(() => rep(m.num ? '123' : 'réponse ' + i), d);
   if (m.t === 'nombre') setTimeout(() => rep(m.min + (m.max - m.min) * i / 6), d);
+  if (m.t === 'tri') setTimeout(() => rep('BADC'), d);
   if (m.t === 'stop') setTimeout(() => rep(6000 + i * 100), d);
 };
 before(async () => {
@@ -34,7 +35,7 @@ test('les invités apparaissent à la télé en rejoignant', async () => {
 
 const jouer = (kind, extra = {}) => tv.evaluate(([kind, extra]) => {
   if (!G.on) { start(); clearT(); G.inv = 'alien'; Scene.setInv('alien'); Scene.wideTo = 0; Scene.side = 0; Scene.showPeople = 1; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; syncPeople(); }
-  window.fin = null; challenge({ kind, cat: 'quiz', risky: false, lv: 1, seul: kind === 'solo' ? ['Karim'] : undefined, ...extra, done: ok => { window.fin = { ok }; } }); C.go();
+  window.fin = null; challenge({ kind, cat: 'quiz', risky: false, lv: 1, seul: kind === 'solo' ? ['Karim'] : undefined, ...extra, done: ok => { window.fin = { ok }; } }); (C.prep || C.go)();
 }, [kind, extra]);
 
 test('quiz : la majorité décide et chacun voit son résultat', { timeout: 60000 }, async () => {
@@ -64,6 +65,43 @@ test('la liste : doublons refusés', async () => {
   assert.equal(await tv.evaluate(() => C.items.filter(x => norm(x.v) === 'chat').length), 1);
 });
 
+test('appuyer sur « suivante » avant l\'enchaînement automatique ne saute aucune question', { timeout: 30000 }, async () => {
+  await jouer('quiz'); await tv.evaluate(() => { C.pick(document.querySelectorAll('.opts button')[C.answer].textContent.slice(1)); }); await tv.waitForSelector('#cf .main');
+  await tv.click('#cf .main'); await new Promise(r => setTimeout(r, 4200)); assert.equal(await tv.locator('#cb .pips .g, #cb .pips .k').count(), 1);
+  await tv.evaluate(() => { stopC(); show(''); });
+});
+test('énigme écrite : le jeu vérifie seul, le chef n\'a aucun bouton pour valider', { timeout: 40000 }, async () => {
+  await jouer('riddle'); await tel.waitForSelector('main input'); const bon = await tv.evaluate(() => RIDDLES.find(r => document.querySelector('#cb .q').textContent.replace(/\u00a0/g, ' ') === r[1])).then(r => r[2]);
+  const mot = await tv.evaluate(b => (ACCEPT[b] || [b])[0], bon);
+  assert.ok(!/Réussi|Raté|Révéler/.test(await tv.locator('#cf').innerText()));
+  await tv.evaluate(m => { Tel.ans = Object.fromEntries(Tel.voters().map((n, i) => [n, i < 4 ? m : 'patate'])); Tel.decide(); }, mot);
+  await tv.waitForFunction(() => window.fin && window.fin.ok, null, { timeout: 9000 });
+});
+test('défi : deux tiers de votes anonymes, sinon c\'est raté', { timeout: 60000 }, async () => {
+  for (const [oui, attendu] of [[3, false], [4, true]]) {
+    await jouer('solo'); await new Promise(r => setTimeout(r, 200)); assert.ok(!/Réussi|Raté/.test(await tv.locator('#cf').innerText()));
+    await tv.evaluate(oui => { const v = Tel.voters(); Tel.ans = Object.fromEntries(v.map((n, i) => [n, i < oui ? 'ok' : 'ko'])); Tel.decide(); }, oui);
+    assert.ok(!/Karim|Jules|Sofia/.test(await tv.locator('.tally').innerText()), 'les noms des votants sont visibles');
+    await tv.waitForFunction(() => window.fin, null, { timeout: 9000 }); assert.equal(await tv.evaluate(() => window.fin.ok), attendu);
+  }
+});
+test('tournée : personne n\'est désigné, le total est réparti entre volontaires', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => { stopC(); G.alc = true; tribute(); }); await tel.waitForSelector('text=Pas cette fois');
+  await tv.evaluate(() => { Tel.ans = { Morgane: 0, Karim: 2, Jules: 1, Sofia: 0, Tom: 0, 'Inès': 0 }; Tel.decide(); });
+  await tv.waitForSelector('.glasses'); const t = await tv.locator('#ui').innerText(); assert.ok(t.includes('Karim') && t.includes('Jules') && !/Morgane|Sofia|Tom/.test(t), t);
+  await tv.click('text=C\'est bu'); assert.deepEqual(await tv.evaluate(() => [G.stats.Karim.drinks, G.stats.Jules.drinks, G.stats.Morgane.drinks]), [2, 1, 0]);
+  await tv.evaluate(() => tribute()); await tv.evaluate(() => { Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, 0])); Tel.decide(); });
+  await tv.waitForSelector('text=Il manque 3 verres'); await tv.click('button:has-text("Relever une épreuve")'); await tv.waitForFunction(() => C && C.o.swap);
+  await tv.evaluate(() => { stopC(); show(''); });
+});
+test('le dessin : ce que trace le doigt arrive à la télé', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => { for (const n of G.names) G.stats[n].picked = 5; G.stats.Morgane.picked = -9; }); await jouer('dessin');
+  await tel.waitForSelector('.toile'); const b = await tel.locator('.toile').boundingBox();
+  await tel.mouse.move(b.x + 30, b.y + 30); await tel.mouse.down(); for (let i = 1; i < 12; i++) { await tel.mouse.move(b.x + 30 + i * 18, b.y + 30 + i * 9); await new Promise(r => setTimeout(r, 30)); } await tel.mouse.up();
+  await tv.waitForFunction(() => C.strokes().flat().length > 6); assert.ok(await tv.evaluate(() => { const c = document.querySelector('#dz'), d = c.getContext('2d').getImageData(0, 0, 460, 320).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n > 400; }));
+  await tv.evaluate(() => { stopC(); show(''); G.stats.Morgane.picked = 5; });
+});
+
 const boutons = () => tel.locator('.cmds button').allInnerTexts();
 test('élection : chacun vote, sauf pour soi, et le chef reçoit la télécommande', { timeout: 40000 }, async () => {
   await tv.evaluate(() => { stopC(); clearT(); G.chef = null; G.chefs = []; G.events = []; G.step = 0; hub(); });
@@ -88,7 +126,7 @@ test('épreuve du chef : une seule personne répond', { timeout: 60000 }, async 
   await new Promise(r => setTimeout(r, 400));
   assert.match(faux[0].recus.at(-1).s, /Morgane/); assert.equal(faux[0].recus.at(-1).t, 'info');
   assert.deepEqual(await tv.evaluate(() => Tel.voters()), ['Morgane']);
-  for (let k = 0; k < 2; k++) { const b = await tv.evaluate(() => C.answer); await tel.locator('main .col button').nth(b).click(); await tel.click(k ? '.cmds >> text=Voir le résultat' : '.cmds >> text=Question suivante', { timeout: 8000 }); }
+  for (let k = 0; k < 2; k++) { await tv.waitForFunction(k => document.querySelectorAll('#cb .pips .g').length === k && !C.hold, k); await tel.waitForFunction(() => document.querySelectorAll('main .col button').length === 4); const b = await tv.evaluate(() => C.answer); await tel.locator('main .col button').nth(b).click(); await tv.waitForFunction(k => window.fin || document.querySelectorAll('#cb .pips .g').length > k, k); }
   await tv.waitForFunction(() => window.fin && window.fin.ok);
 });
 test('expert : la spécialité annoncée est prise en compte, avec l\'avis du groupe', { timeout: 60000 }, async () => {
@@ -112,14 +150,14 @@ test('la saisie en cours survit à l\'arrivée des autres réponses', { timeout:
   await new Promise(r => setTimeout(r, 1200)); assert.equal(await tel.locator('main input').inputValue(), 'une réponse en cou');
 });
 
-for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai', 'rebus', 'zoom', 'bombe', 'tele', 'qui', 'chrono', 'dilemma', 'challenge', 'solo', 'mime', 'taboo', 'liste', 'memo', 'intrus', 'maze'])
+for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai', 'rebus', 'zoom', 'bombe', 'tele', 'qui', 'chrono', 'temoin', 'ordre', 'indice', 'tete', 'dessin', 'fragments', 'dilemma', 'challenge', 'solo', 'mime', 'taboo', 'liste', 'memo', 'intrus', 'maze'])
   test(`${kind} va jusqu'au bout avec des téléphones`, { timeout: 90000 }, async () => {
     await jouer(kind);
     const fin = Date.now() + 80000;
     while (!(await tv.evaluate(() => window.fin))) {
       assert.ok(Date.now() < fin, `${kind} bloqué : ${await tv.locator('#ui').innerText()}`);
       await tel.evaluate(() => { const b = document.querySelector('main .stop, main .col button:not(.on)'); if (b && !document.querySelector('main button.on')) b.click(); const i = document.querySelector('main input[type=text]'); if (i && !i.dataset.f) { i.dataset.f = 1; i.value = '123'; i.form.requestSubmit(); } const g = document.querySelector('main .col button.go, main form button.go, main .z > button.go'); if (g && !i && !g.dataset.f) { g.dataset.f = 1; g.click(); } });
-      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
+      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime', 'dessin'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
       await new Promise(r => setTimeout(r, 400));
     }
   });
@@ -169,8 +207,10 @@ for (const [n, nom] of [[6, 'court'], [10, 'normal']])
       if (m.t === 'choix' && m.o.length) setTimeout(() => rep(m.o[Math.floor(Math.random() * m.o.length)].v), 90 + i * 25);
       else if (m.t === 'texte') setTimeout(() => rep(m.num ? String(100 + Math.floor(Math.random() * 3)) : ['B4', 'réponse', 'C7'][i % 3]), 90 + i * 25);
       else if (m.t === 'nombre') setTimeout(() => rep((m.min + m.max) / 2), 90 + i * 25);
+      else if (m.t === 'tri') setTimeout(() => rep(['ABCD', 'BADC'][i % 2]), 90 + i * 25);
+      else if (m.t === 'dessin') setTimeout(() => rep('~10,10;50,50;90,20'), 90);
       else if (m.t === 'stop') setTimeout(() => rep(8000), 90 + i * 25);
-      else if (m.t === 'carte' && m.b) setTimeout(() => rep(m.b[0]), 200 + i * 25);
+      else if (m.t === 'carte' && m.b?.length) setTimeout(() => rep(m.b[0]), 200 + i * 25);
     };
     for (const [i, x] of ['Ana', 'Bob', 'Cléo', 'Dan', 'Eve'].entries()) joueurs.push(await telephone(base, salle, x, jouer(i)));
     const limite = Date.now() + 260000; let fini = false;
