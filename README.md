@@ -4,7 +4,7 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 ![Écran d'accueil de Canal Survie](docs/accueil.png)
 
-- De 3 à 20 invités, tous dans la même équipe, avec un animateur à la souris
+- De 3 à 20 invités, tous dans la même équipe, sans hôte attitré : le groupe élit un chef dont le téléphone commande le jeu
 - 4 envahisseurs, 21 types d'épreuves et des événements surprise
 - Parties de 6, 10 ou 16 étapes, en détente, normal ou cauchemar
 - Avec ou sans tournées : un défi sans alcool donne toujours le même bonus
@@ -26,7 +26,15 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
-Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et l'animateur tranche les égalités. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
+Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le chef tranche les égalités. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
+
+### Le chef, les experts et les solos
+
+- **Chef :** élu par le groupe, il change plusieurs fois par partie. Son téléphone affiche une télécommande avec tous les boutons du jeu. Tant qu'il n'y a pas de chef, le premier téléphone connecté la reçoit.
+- **Épreuve du chef :** une épreuve pour une seule personne. Réussie, elle rapporte un bonus. Ratée, un gage.
+- **Expert :** avant la partie, chacun choisit une spécialité sur son téléphone. Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe.
+
+Sans téléphones, le chef tient la souris.
 
 | Touche | Action |
 | --- | --- |
@@ -61,6 +69,8 @@ npm run test:parties
 | `src/contenu.js` | Quiz, énigmes, mimes, défis, dilemmes, lieux, répliques |
 | `src/contenu-evenements.js` | Événements, vrai ou faux, rébus, listes, gages, missions |
 | `src/contenu-suite.js` | Suite des listes : quiz, vrai ou faux, mimes, mots interdits, télépathie, « qui de vous » |
+| `src/contenu-roles.js` | Spécialités des experts et épreuves en solo |
+| `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
 | `src/game.js` | Règles, écrans, épreuves |
 | `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |
 | `scripts/serveur.mjs` | Serveur local qui relie la télé et les téléphones |

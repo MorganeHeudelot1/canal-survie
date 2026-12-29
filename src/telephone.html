@@ -31,6 +31,10 @@ form,.col{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;
 .li{display:grid;gap:8px;list-style:none;padding:0;margin:0}.li li{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;font-weight:700;font-size:21px}
 details{background:var(--b);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:700}summary{cursor:pointer;min-height:28px}
 .titre{background:var(--a);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:18px;display:grid;gap:6px}.titre strong{font:400 38px/1.1 "Anton",Impact,sans-serif;overflow-wrap:anywhere}
+.z{display:grid;gap:14px}.z:empty{display:none}
+.crown{background:#ffd23f;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700}
+.cmd{border-top:3px solid rgba(255,255,255,.25);padding-top:14px;margin-top:6px}.cmd h2{margin:0;font-size:17px}.cmds{display:flex;flex-wrap:wrap;gap:10px}.cmds button{width:auto;flex:1 1 130px;min-height:52px;font-size:17px;justify-content:center;text-align:center;padding:8px 12px}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pad button{min-height:90px;font-size:24px}.pad button:first-child,.pad button:last-child{grid-column:1/3}
 .jail{background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700}
 [hidden]{display:none!important}
 </style></head><body>
@@ -63,25 +67,28 @@ addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&(!flux||flux.
 
 async function repondre(v){const k=vue.k;const r=await poste(`/api/tel/reponse?code=${code}&id=${moi.id}&jeton=${moi.jeton}`,{k,v});if(r.code===403)return rejoindre({nom:moi.nom});if(!r.ok&&r.code!==429)etat(r.erreur||"La réponse n'est pas partie. Réessayez.");else etat('');return r.ok}
 
-function recevoir(d){if(d.t==='dehors'){flux.close();garder(null);moi=null;$('#me').textContent='';return entrerNom("L'animateur vous a retiré de la liste.")}
+/* trois zones indépendantes : la saisie en cours n'est jamais effacée par les commandes */
+let zT,zC,zP,zM,dT='',dP='',dM='';
+function zones(){if(zC&&zC.isConnected)return;montrer(zT=el('div',{class:'z'}),zC=el('div',{class:'z'}),zP=el('div',{class:'z'}),zM=el('div',{class:'z cmd'}));dT=dP=dM='';vue=null}
+function recevoir(d){if(d.t==='dehors'){flux.close();garder(null);moi=null;$('#me').textContent='';return entrerNom("Vous avez été retiré de la liste.")}
  if(d.theme)for(const k in d.theme)document.documentElement.style.setProperty('--'+k,d.theme[k]);
- mission=d.extra?.mission||'';const prison=d.extra?.prison;
- const meme=vue&&vue.k===d.k&&vue.t===d.t&&JSON.stringify(vue.o)===JSON.stringify(d.o)&&vue.q===d.q&&JSON.stringify(vue.li)===JSON.stringify(d.li);const px=vue&&vue.extra;vue=d;
- if(meme&&JSON.stringify(px)===JSON.stringify(d.extra))return etat('');
- if(!meme){choisi=null;if(d.t!=='info'&&d.t!=='fin'&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
- const tete=[prison&&el('p',{class:'jail'},'Vous êtes prisonnier : interdit de parler, mais vous pouvez répondre ici.')];
- const pied=mission?el('details',{},el('summary',{},'Ma mission secrète'),el('p',{style:'margin-top:8px'},mission)):null;
+ zones();const x=d.extra||{};etat('');
+ const jT=JSON.stringify([x.prison,x.chef]);if(jT!==dT){dT=jT;zT.replaceChildren(...[x.chef&&el('p',{class:'crown'},'Vous êtes chef du groupe'),x.prison&&el('p',{class:'jail'},'Vous êtes prisonnier : interdit de parler, mais vous pouvez répondre ici.')].filter(Boolean))}
+ if((x.mission||'')!==dP){dP=x.mission||'';zP.replaceChildren(...(dP?[el('details',{},el('summary',{},'Ma mission secrète'),el('p',{style:'margin-top:8px'},dP))]:[]))}
+ const jM=JSON.stringify(x.cmd||[]);if(jM!==dM){dM=jM;const l=x.cmd||[];zM.replaceChildren(...(l.length?[el('h2',{},'Télécommande'),el('div',{class:'cmds'},l.map(c=>el('button',{type:'button',class:(c.m?'go ':'')+(c.on?'on':''),onclick:()=>poste(`/api/tel/reponse?code=${code}&id=${moi.id}&jeton=${moi.jeton}`,{k:'cmd',v:c.t})},c.t)))]:[]))}
+ const cle2=v=>v&&JSON.stringify([v.k,v.t,v.q,v.s,v.o,v.li,v.b,v.titre]);if(cle2(vue)===cle2(d))return void(vue=d);
+ vue=d;choisi=null;if(d.t!=='info'&&d.t!=='fin'&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
  const ok=el('p',{class:'sent',role:'status'});
  const Q=(c='q')=>el('h1',{class:c},d.q||'');
  let corps=[];
- if(d.t==='choix'){const bs=(d.o||[]).map(o=>{const b=el('button',{type:'button',onclick:async()=>{choisi=o.v;bs.forEach(x=>x.classList.toggle('on',x===b));ok.textContent='Envoi…';ok.textContent=await repondre(o.v)?'Réponse envoyée. Vous pouvez encore changer.':''}},o.l&&el('b',{},o.l),o.c&&el('u',{style:'background:'+o.c}),o.t);if(choisi===o.v)b.classList.add('on');return b});corps=[Q(),d.s&&el('p',{},d.s),el('div',{class:'col'},bs),ok]}
+ if(d.t==='choix'){const bs=(d.o||[]).map(o=>{const b=el('button',{type:'button',onclick:async()=>{if(d.rep){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),180);return repondre(o.v)}choisi=o.v;bs.forEach(x=>x.classList.toggle('on',x===b));ok.textContent='Envoi…';ok.textContent=await repondre(o.v)?'Réponse envoyée. Vous pouvez encore changer.':''}},o.l&&el('b',{},o.l),o.c&&el('u',{style:'background:'+o.c}),o.t);if(choisi===o.v)b.classList.add('on');return b});corps=[Q(),d.s&&el('p',{},d.s),el('div',{class:'col'},bs),ok]}
  else if(d.t==='texte'){const i=el('input',{type:'text',maxlength:d.len||60,autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'Votre réponse',placeholder:'Votre réponse',...(d.num?{inputmode:'numeric'}:{})});corps=[Q(),d.s&&el('p',{},d.s),el('form',{onsubmit:async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(d.len&&!new RegExp(`^\\d{${d.len}}$`).test(v)){ok.textContent=`Il faut ${d.len} chiffres.`;return}if(await repondre(v)){ok.textContent=`Envoyé : ${v}`;if(d.multi){i.value='';i.focus()}}}},i,el('button',{class:'go'},d.multi?'Envoyer et continuer':'Envoyer')),ok]}
  else if(d.t==='nombre'){const mid=Math.round((d.min+d.max)/2/d.pas)*d.pas;let v=choisi??mid;const f=n=>n>=10000?n.toLocaleString('fr-FR'):n,b=el('p',{class:'big'},`${f(v)} ${d.u||''}`),r=el('input',{type:'range',min:d.min,max:d.max,step:d.pas,'aria-label':'Votre estimation'});r.value=v;const maj=x=>{v=Math.max(d.min,Math.min(d.max,x));choisi=v;r.value=v;b.textContent=`${f(v)} ${d.u||''}`};r.oninput=()=>maj(+r.value);corps=[Q(),b,r,el('div',{class:'two'},el('button',{type:'button',onclick:()=>maj(v-d.pas),style:'justify-content:center'},'Moins'),el('button',{type:'button',onclick:()=>maj(v+d.pas),style:'justify-content:center'},'Plus')),el('button',{class:'go',type:'button',onclick:async()=>{if(await repondre(v))ok.textContent=`Envoyé : ${f(v)} ${d.u||''}. Vous pouvez encore changer.`}},'Envoyer'),ok]}
  else if(d.t==='stop'){tDebut=performance.now();let fait=false;const b=el('button',{type:'button',class:'stop',onclick:()=>{if(fait)return;fait=true;const t=Math.round(performance.now()-tDebut);b.textContent='C\u2019est noté';repondre(t)}},'Stop !');corps=[Q(),b]}
- else if(d.t==='carte')corps=[Q('q'),el('ul',{class:'li'},(d.li||[]).map(x=>el('li',{},x))),d.s&&el('p',{},d.s),d.b&&el('div',{class:'col'},d.b.map(x=>el('button',{type:'button',class:'go',onclick:()=>repondre(x)},x)))];
+ else if(d.t==='carte')corps=[Q('q'),el('ul',{class:'li'},(d.li||[]).map(x=>el('li',{},x))),d.s&&el('p',{},d.s),d.b&&el('div',{class:d.pad?'pad':'col'},d.b.map(x=>el('button',{type:'button',class:d.feu?'stop':'go',onclick:()=>repondre(x)},x)))];
  else if(d.t==='fin')corps=[Q(''),el('div',{class:'titre'},el('span',{},'Votre titre'),el('strong',{},d.titre)),d.s&&el('p',{},d.s)];
  else corps=[Q(''),d.s&&el('p',{},d.s)];
- montrer(tete,corps,pied)}
+ zC.replaceChildren(...corps.filter(Boolean))}
 
 if(!code)entrerCode();else{moi=lire();if(moi)rejoindre(moi);else entrerNom()}
 }

@@ -155,13 +155,14 @@ function drawPerson(c,p,t,pose){
  const hy=-126-b;P(c,E(0,hy,32,30),p.skin,k,7);
  // cheveux et accessoire
  const h=p.hair;P(c,c=>{c.arc(0,hy-2,31,Math.PI*1.02,Math.PI*1.98);c.quadraticCurveTo(8,hy-16,-10,hy-10);c.closePath()},h,k,5);
- switch(p.hat){
+ switch(p.crown?4:p.hat){
   case 0:P(c,c=>{c.arc(0,hy-10,35,Math.PI,0);c.closePath()},'#c9d3e0',k,6);[[-14,-24],[4,-30],[18,-20],[-4,-18]].forEach(([x,y])=>P(c,E(x,hy+y,3.4),k));P(c,L(-42,hy-10,42,hy-10),null,k,8);break;
   case 1:P(c,R(-33,hy-20,66,13,4),'#ff3d6e',k,5);P(c,Gon(30,hy-16,56,hy-28,52,hy-4),'#ff3d6e',k,5);break;
   case 2:P(c,c=>{c.arc(0,hy-10,34,Math.PI,0);c.closePath()},'#ffd23f',k,6);P(c,E(0,hy-28,11),'#fff',k,5);P(c,L(-38,hy-10,38,hy-10),null,k,8);break;
   case 3:P(c,c=>{c.arc(0,hy-8,33,Math.PI,0);c.closePath()},'#5fe3ff',k,6);P(c,R(-34,hy-16,68,12,5),'#fff',k,5);P(c,E(0,hy-44,10),'#fff',k,5);break;
   case 4:P(c,Gon(-26,hy-24,-30,hy-62,-10,hy-42,0,hy-68,10,hy-42,30,hy-62,26,hy-24),'#ffd23f',k,6);break;
   case 5:P(c,E(-24,hy-26,15),h,k,5);P(c,E(24,hy-26,15),h,k,5);break;
+  case 7:P(c,R(-24,hy-34,48,20,4),'#2b2f55',k,6);P(c,Gon(-46,hy-42,0,hy-60,46,hy-42,0,hy-24),'#2b2f55',k,6);P(c,L(0,hy-42,36,hy-34,36,hy-14),null,'#ffd23f',5);break;
   case 6:P(c,c=>{c.moveTo(-30,hy-18);c.lineTo(0,hy-78);c.lineTo(30,hy-18);c.closePath()},'#ff8c42',k,6);P(c,L(-20,hy-36,20,hy-36),null,'#fff',9);break;
  }
  if(p.gog){P(c,E(-12,hy,12),'#bdf3ff',k,5);P(c,E(12,hy,12),'#bdf3ff',k,5)}

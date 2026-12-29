@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
-const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO}')();
+const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
+const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO,EXPERTS,SOLOS}')();
 const sansDoublon = (l, nom) => assert.equal(new Set(l).size, l.length, `doublon dans ${nom}`);
 
 test('quiz : 4 réponses différentes et un niveau 1 ou 2', () => {
@@ -34,4 +34,9 @@ test('dilemmes : effets connus, une conséquence par effet', () => {
 test('défis et sauvetages ont une durée', () => {
   for (const [t, , s] of D.CHALLENGES) assert.ok(s >= 20, t);
   for (const [t, s] of D.RESCUES) assert.ok(s >= 20, t);
+});
+test('experts : au moins 3 questions par spécialité, 4 réponses différentes', () => {
+  sansDoublon(D.EXPERTS.map(e => e[0]), 'EXPERTS');
+  for (const [t, ...qs] of D.EXPERTS) { assert.ok(qs.length >= 3, t); for (const q of qs) { assert.equal(q.length, 5, q[0]); sansDoublon(q.slice(1), q[0]); } }
+  for (const [t, txt, s] of D.SOLOS) { assert.match(txt, /\{A\}/, t); assert.ok(s >= 20, t); }
 });

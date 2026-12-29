@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const racine = new URL('../', import.meta.url);
 const texte = f => lire(new URL(f, racine), 'utf8');
 
-const SCRIPTS = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'art.js', 'audio.js', 'qr.js', 'telephones.js', 'game.js'];
+const SCRIPTS = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'art.js', 'audio.js', 'qr.js', 'telephones.js', 'roles.js', 'game.js'];
 const POLICES = [['Anton', 400, 'Anton-Regular'], ['Fira Sans', 500, 'FiraSans-Medium'], ['Fira Sans', 700, 'FiraSans-Bold']];
 
 export function construire() {

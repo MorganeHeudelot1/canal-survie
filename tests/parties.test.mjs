@@ -49,7 +49,7 @@ for (const { ecran: [width, height], n, len, alc, level = 'normal' } of PARTIES)
 test('panne de courant : écran noir, puis retour de la lumière', async () => {
   const p = await nav.newPage({ viewport: { width: 1280, height: 720 } });
   await p.goto(page);
-  await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Sofia']; setup(); start(); clearT(); G.inv = 'toast'; Scene.wideTo = 0; G.step = 2; G.log = [1, 1]; G.events = [2];
+  await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Sofia']; setup(); start(); clearT(); G.inv = 'toast'; Scene.wideTo = 0; G.step = 2; G.log = [1, 1]; G.events = [2]; G.chef = 'Léa'; G.mandat = 99; G.solo = null; G.expertAt = [];
     seen.events = EVENTS.map((e, i) => i).filter(i => EVENTS[i][0] !== 'panne'); hub(); });
   const noir = () => p.evaluate(() => getComputedStyle(document.querySelector('#torch')).display === 'block');
   await p.waitForTimeout(1800); assert.equal(await noir(), true);
