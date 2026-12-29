@@ -6,6 +6,7 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 - De 3 à 20 invités, tous dans la même équipe, sans hôte attitré : le groupe élit un chef dont le téléphone commande le jeu
 - 4 envahisseurs, 27 types d'épreuves et des événements surprise
+- Un seul groupe, ou deux équipes rivales qui peuvent s'allier ou se trahir
 - Parties de 6, 10 ou 16 étapes, en détente, corsé ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
 - Avec les téléphones, le jeu vérifie les réponses écrites et le chef ne valide rien
@@ -44,6 +45,19 @@ Une à trois fois par partie, l'envahisseur exige 2, 3 ou 4 verres selon le nomb
 ### Les bonus
 
 Les épreuves risquées, solos, experts et missions rapportent un éclat. Trois éclats forment un bonus. La réserve contient un seul bonus, ou deux en détente.
+
+### Jouer en deux équipes
+
+À partir de 6 invités, choisir « Deux équipes » dans les réglages. Le tirage est au hasard, et on peut toucher un prénom pour le changer de camp.
+
+- **Tours :** chaque équipe a ses cœurs, son chef, ses bonus et sa route. Elles jouent l'une après l'autre.
+- **Pronostics :** pendant ce temps, l'autre équipe parie sur la réussite. Deux bons pronostics donnent un sabotage.
+- **Duels :** plusieurs fois par partie, tout le monde joue en même temps (quiz, vrai ou faux, estimations, vitesse, tir à la corde). Le score est ramené à la taille de l'équipe dès que c'est possible. Le vainqueur gagne un sabotage.
+- **Sabotages :** chrono réduit, deux personnes seulement pour répondre, chemins risqués ou panne de courant.
+- **Élimination :** une équipe sans cœur devient fantôme. Elle sabote chaque étape de l'autre et peut hanter ses épreuves pour lui faire perdre du temps.
+- **Fin :** si les deux équipes survivent, elles votent en secret. Deux alliances mènent à un combat final commun. Une trahison lance un duel, avec un point d'avance pour les traîtres. Le perdant devient fantôme, le gagnant affronte seul l'envahisseur.
+
+Sans téléphones, le mode marche aussi : les duels se jouent à l'oral ou en face à face, sans pronostics ni hantise.
 
 ### Le chef, les experts et les solos
 
@@ -89,6 +103,7 @@ npm run test:parties
 | `src/contenu-roles.js` | Spécialités des experts et épreuves en solo |
 | `src/contenu-epreuves.js` | Questions difficiles, classements, mots à dessiner, réponses acceptées par énigme |
 | `src/epreuves.js` | Vérification des réponses écrites, éclats de bonus, tournées, nouvelles épreuves |
+| `src/equipes.js` | Mode deux équipes : tours, duels, sabotages, fantômes, alliance ou trahison |
 | `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
 | `src/game.js` | Règles, écrans, épreuves |
 | `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |

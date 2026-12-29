@@ -256,7 +256,7 @@ const Scene={inv:'pigeon',weather:'none',people:[],caught:[],place:null,oldPlace
   // survivants
   if(S.showPeople){const n=S.people.length,x0=60,x1=W<900?W-60:S.wideTo?W-90:W*.64,st=n>1?Math.min(125,(x1-x0)/(n-1)):0,base=S.wideTo?W/2-st*(n-1)/2:x0+20,z=n>14?.78:n>9?.88:1;
    const tags=[];const ord=S.people.map((q,i)=>[q,i]);if(S.side)ord.reverse();ord.forEach(([q,i])=>{let tx=base+i*st,ty=0;if(S.side&&W>=900){const c0=Math.min(7,n),row=Math.floor(i/7),k=Math.min(7,n-row*7),sp=Math.min(98,W*.36/7);tx=W*.81+(i%7-(k-1)/2)*sp;ty=-row*86+(i%7%2)*14;}q.x=q.x===null?-80-i*30:lerp(q.x,tx,1-Math.exp(-dt*3));const y=S.side&&W>=900?934+ty:932+(i%2)*(n>7?20:8);c.save();c.translate(q.x,y);c.scale(z,z);c.globalAlpha=.3;P(c,E(0,2,40,8),'#000');c.globalAlpha=1;drawPerson(c,q,t,{ink:p.ink,walk:S.walk>0||Math.abs(q.x-tx)>6,cheer:S.cheer>0,scared:S.scare>0});c.restore();tags.push([q,q.x,y-(166+(S.cheer>0?30:0)+(st<84&&!S.side?(i%3)*30:0))*z])});
-   tags.forEach(([q,x,y])=>S.tag(c,q.name,x,y,S.hot&&S.hot.includes(q.name)?p.a:'#fff',p.ink))}
+   tags.forEach(([q,x,y])=>S.tag(c,q.name,x,y,S.hot&&S.hot.includes(q.name)?p.a:q.col||'#fff',p.ink))}
   // ambiance qui tombe
   if(!calmMotion&&S.parts.length<46&&Math.random()<.2)S.parts.push({x:rnd(W),y:-20,vx:rnd(-40,20),vy:rnd(50,110),g:0,r:rnd(6,13),a:rnd(TAU),va:rnd(-2,2),l:14,k:1,c:S.inv});
   S.parts=S.parts.filter(q=>{q.l-=dt;q.vy+=q.g*dt;q.x+=(q.vx+(q.k?Math.sin(t*2+q.a)*50:0))*dt;q.y+=q.vy*dt;q.a+=q.va*dt;c.save();c.translate(q.x,q.y);c.rotate(q.a);

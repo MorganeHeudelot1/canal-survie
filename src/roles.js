@@ -1,7 +1,7 @@
 /* ===== RÔLES : chef élu, experts, épreuves en solo =====
    Personne n'est l'hôte : le téléphone du chef commande la partie. */
 /* durée d'un mandat et étapes où l'on cherche un expert, selon la longueur de la partie */
-const MANDATE={6:3,10:4,16:4},EXPERT_AT={6:[2],10:[2,7],16:[3,7,11,14]};
+const MANDATE={6:3,10:4,16:4},EXPERT_AT={2:[],4:[3],6:[2],10:[2,7],16:[3,7,11,14]};
 const others=n=>G.names.filter(x=>x!==n);
 /* ceux qui n'ont pas encore eu le rôle passent d'abord */
 const fresh=done=>{const f=free(),l=f.filter(n=>!(done||[]).includes(n));return l.length?l:f};

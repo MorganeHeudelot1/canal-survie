@@ -18,7 +18,7 @@ function gain(){const cap=level().cap;if(G.tokens>=cap){G.frag=0;return' Votre r
 /* ===== LA TOURNÉE DU GROUPE =====
    Le total est imposé au groupe, jamais à une personne. Chacun répond en secret, 0 est toujours possible,
    le contenu du verre est libre, et une épreuve peut toujours remplacer les verres manquants. */
-const TRIBUTE_AT={6:[3],10:[4,8],16:[5,9,13]},GLASS_MAX=2;
+const TRIBUTE_AT={2:[1],4:[2],6:[3],10:[4,8],16:[5,9,13]},GLASS_MAX=2;
 const quota=()=>{const n=G.names.length,q=(n<5?2:n<8?3:4);return Math.min(q,G.names.reduce((s,x)=>s+room(x),0))};
 const room=n=>Math.max(0,Math.min(GLASS_MAX,RULES.maxDrinksPerPerson-((G.stats[n]||{}).drinks||0)));
 function tribute(retry,kept){const need=quota(),I=INVADERS[G.inv];if(need<1)return hub();G.phase='jeu';const live=Tel.live(),left=need-(kept?Object.values(kept).reduce((a,b)=>a+b,0):0);if(!retry){Snd.siren();Scene.talk=2;Scene.shake=.6}

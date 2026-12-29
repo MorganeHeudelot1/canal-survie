@@ -73,7 +73,7 @@ let zT,zC,zP,zM,dT='',dP='',dM='';
 function zones(){if(zC&&zC.isConnected)return;montrer(zT=el('div',{class:'z'}),zC=el('div',{class:'z'}),zP=el('div',{class:'z'}),zM=el('div',{class:'z cmd'}));dT=dP=dM='';vue=null}
 function recevoir(d){if(d.t==='dehors'){flux.close();garder(null);moi=null;$('#me').textContent='';return entrerNom("Vous avez été retiré de la liste.")}
  if(d.theme)for(const k in d.theme)document.documentElement.style.setProperty('--'+k,d.theme[k]);
- zones();const x=d.extra||{};etat('');
+ zones();const x=d.extra||{};etat('');if(x.eq)document.documentElement.style.setProperty('--a',x.eq.c);if(moi)$('#me').textContent=moi.nom+(x.eq?', '+x.eq.n:'');
  const jT=JSON.stringify([x.prison,x.chef]);if(jT!==dT){dT=jT;zT.replaceChildren(...[x.chef&&el('p',{class:'crown'},'Vous êtes chef du groupe'),x.prison&&el('p',{class:'jail'},'Vous êtes prisonnier : interdit de parler, mais vous pouvez répondre ici.')].filter(Boolean))}
  if((x.mission||'')!==dP){dP=x.mission||'';zP.replaceChildren(...(dP?[el('details',{},el('summary',{},'Ma mission secrète'),el('p',{style:'margin-top:8px'},dP))]:[]))}
  const jM=JSON.stringify(x.cmd||[]);if(jM!==dM){dM=jM;const l=x.cmd||[];zM.replaceChildren(...(l.length?[el('h2',{},'Télécommande'),el('div',{class:'cmds'},l.map(c=>el('button',{type:'button',class:(c.m?'go ':'')+(c.on?'on':''),onclick:()=>poste(`/api/tel/reponse?code=${code}&id=${moi.id}&jeton=${moi.jeton}`,{k:'cmd',v:c.t})},c.t)))]:[]))}

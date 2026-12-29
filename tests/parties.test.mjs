@@ -10,8 +10,8 @@ before(async () => { construire(); nav = await chromium.launch({ executablePath:
 after(() => nav?.close());
 
 /* Exécuté dans la page : clique jusqu'à l'écran de fin. */
-const robot = async({names,len,alc,skill,level})=>{const W=ms=>new Promise(r=>setTimeout(r,ms));Snd.init=()=>{};Scene.go=(pl,cb)=>{Scene.oldPlace=Scene.place;Scene.place=pl;setTimeout(cb,20)};const later0=setTimeout;window.setTimeout=(f,ms)=>later0(f,Math.min(ms||0,ms/25));
- conf.names=names;conf.len=len;conf.level=level;conf.alc=alc;const seq=[],evs=[];const T0=travel;travel=o=>{T0(o);seq.push(G.last)};const E0=event;event=()=>{E0();evs.push(UI.querySelector('h2').textContent)};setup();document.querySelector('#ui .main').click();const over={},kinds={};let n=0,maxC=0,bon=0,stuck=0,prev='';
+const robot = async({names,len,alc,skill,level,duo})=>{const W=ms=>new Promise(r=>setTimeout(r,ms));Snd.init=()=>{};Scene.go=(pl,cb)=>{Scene.oldPlace=Scene.place;Scene.place=pl;setTimeout(cb,20)};const later0=setTimeout;window.setTimeout=(f,ms)=>later0(f,Math.min(ms||0,ms/25));
+ conf.names=names;conf.len=len;conf.level=level;conf.alc=alc;conf.duo=!!duo;const seq=[],evs=[];const T0=travel;travel=o=>{T0(o);seq.push(G.last)};const E0=event;event=()=>{E0();evs.push(UI.querySelector('h2').textContent)};setup();document.querySelector('#ui .main').click();const over={},kinds={};let n=0,maxC=0,bon=0,stuck=0,prev='';
  while(n++<4000){await W(100/25);const t=UI.textContent;if(/Rejouer avec/.test(t))break;
   const bd=UI.querySelector('.body');if(bd&&bd.scrollHeight>bd.clientHeight+3){const k=(UI.querySelector('h2')||UI.querySelector('h1')).textContent+(UI.querySelector('#cb')?'':' (intro)');over[k]=Math.max(over[k]||0,bd.scrollHeight-bd.clientHeight)}
   if(G){maxC=Math.max(maxC,G.caught.length);if(G.on&&(G.hearts<0||G.hearts>G.max||G.tokens<0||isNaN(G.hearts)))throw Error('etat '+JSON.stringify(G))}
@@ -24,24 +24,27 @@ const robot = async({names,len,alc,skill,level})=>{const W=ms=>new Promise(r=>se
    if(good){const y=bs.find(b=>/^(Réussi|Trouvé|Unanimes)/.test(b.textContent));if(y){y.click();continue}}}
   if(Math.random()<.93&&!MO.innerHTML)bs=bs.filter(b=>!/Bonus/.test(b.textContent));
   if(!bs.length)continue;const x=bs[Math.floor(Math.random()*bs.length)];if(/Bonus/.test(x.textContent))bon++;x.click()}
- return{fini:/Rejouer avec/.test(UI.textContent),n,win:/Sauvés/.test(UI.textContent),steps:G.log.length,total:G.total,hearts:G.hearts,maxC,bon,over,types:new Set(seq).size+'/'+seq.length,evs:evs.join('|'),ev2:evs.length}};
+ return{fini:/Rejouer avec/.test(UI.textContent),n,win:/Sauvés/.test(UI.textContent),steps:G.log.length,total:G.total,hearts:G.hearts,maxC,bon,over,fin:G.duo&&G.duo.end,titre:UI.querySelector('h1').textContent,duels:G.duo&&G.duo.dueled,types:new Set(seq).size+'/'+seq.length,evs:evs.join('|'),ev2:evs.length}};
 
 const PRENOMS = ['Léa', 'Karim', 'Jules', 'Sofia', 'Tom', 'Inès', 'Maxime', 'Zoé', 'Paul', 'Nora', 'Yanis', 'Alexandrine', 'Bob', 'Chloé', 'Hugo', 'Emma', 'Louis', 'Jade', 'Adam', 'Rose'];
 const PARTIES = [
   { ecran: [1920, 1080], n: 8, len: 'long', alc: true, level: 'cauchemar' },
   { ecran: [1280, 720], n: 3, len: 'normal', alc: false },
   { ecran: [1366, 768], n: 20, len: 'long', alc: true },
+  { ecran: [1280, 720], n: 8, len: 'normal', alc: true, duo: true },
+  { ecran: [1366, 768], n: 20, len: 'long', alc: false, duo: true, skill: 0.6 },
+  { ecran: [1280, 720], n: 6, len: 'court', alc: false, duo: true, level: 'cauchemar', skill: 0.8 },
   { ecran: [390, 844], n: 6, len: 'court', alc: true, level: 'detente' },
 ];
-for (const { ecran: [width, height], n, len, alc, level = 'normal' } of PARTIES) {
-  test(`partie ${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées`, { timeout: 120000 }, async () => {
+for (const { ecran: [width, height], n, len, alc, level = 'normal', duo, skill = 0.95 } of PARTIES) {
+  test(`partie ${duo ? 'à deux équipes ' : ''}${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées`, { timeout: 120000 }, async () => {
     const p = await nav.newPage({ viewport: { width, height } });
     const erreurs = []; p.on('pageerror', e => erreurs.push(e.message));
     await p.goto(page);
-    const r = await p.evaluate(robot, { names: PRENOMS.slice(0, n), len, alc, skill: 0.95, level });
+    const r = await p.evaluate(robot, { names: PRENOMS.slice(0, n), len, alc, skill, level, duo });
     assert.deepEqual(erreurs, []);
     assert.ok(r.fini, `partie non terminée : ${JSON.stringify(r)}`);
-    assert.ok(r.steps <= r.total);
+    assert.ok(r.steps <= r.total * (duo ? 2 : 1)); if (duo) { assert.ok(r.fin); console.log(r.titre, JSON.stringify([r.fin, r.duels, r.over])); }
     await p.close();
   });
 }
