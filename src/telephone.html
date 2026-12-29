@@ -66,7 +66,7 @@ function ouvrir(){flux?.close();flux=new EventSource(`/api/tel/flux?code=${code}
 function etat(t){let e=$('#net');if(!t)return e&&e.remove();if(!e)M.prepend(e=el('p',{id:'net',class:'err'}));e.textContent=t}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&(!flux||flux.readyState!==1))ouvrir()});
 
-async function repondre(v){const k=vue.k;const r=await poste(`/api/tel/reponse?code=${code}&id=${moi.id}&jeton=${moi.jeton}`,{k,v});if(r.code===403)return rejoindre({nom:moi.nom});if(!r.ok&&r.code!==429)etat(r.erreur||"La réponse n'est pas partie. Réessayez.");else etat('');return r.ok}
+async function repondre(v){const k=vue.k;const u=`/api/tel/reponse?code=${code}&id=${moi.id}&jeton=${moi.jeton}`;let r=await poste(u,{k,v});/* trop rapproché de l'envoi précédent : on renvoie, sauf pour les tapes en rafale */for(let i=0;i<3&&r.code===429&&!vue.feu;i++){await new Promise(f=>setTimeout(f,110));if(vue.k!==k)return false;r=await poste(u,{k,v})}if(r.code===403)return rejoindre({nom:moi.nom});if(!r.ok&&r.code!==429)etat(r.erreur||"La réponse n'est pas partie. Réessayez.");else etat('');return r.ok}
 
 /* trois zones indépendantes : la saisie en cours n'est jamais effacée par les commandes */
 let zT,zC,zP,zM,dT='',dP='',dM='';

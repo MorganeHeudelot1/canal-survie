@@ -4,7 +4,9 @@ export async function telephone(base, code, nom, repondre) {
   const moi = await post(`/api/tel/rejoindre?code=${code}`, { nom });
   if (!moi.id) throw new Error(moi.erreur);
   const q = `code=${code}&id=${moi.id}&jeton=${moi.jeton}`, arret = new AbortController(), recus = [];
-  const envoyer = (k, v) => post('/api/tel/reponse?' + q, { k, v });
+  const envoi = (k, v) => post('/api/tel/reponse?' + q, { k, v });
+  // comme le vrai téléphone : une réponse refusée car trop rapprochée est renvoyée
+  const envoyer = async (k, v) => { const r = await envoi(k, v); if (r.statut !== 429) return r; await new Promise(f => setTimeout(f, 120)); return envoi(k, v); };
   const r = await fetch(`${base}/api/tel/flux?${q}`, { signal: arret.signal });
   (async () => {
     let t = ''; const d = new TextDecoder();

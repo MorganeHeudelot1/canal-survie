@@ -9,7 +9,7 @@
     "start": "node scripts/serveur.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/contenu.test.mjs tests/serveur.test.mjs",
-    "test:parties": "node --test tests/parties.test.mjs tests/telephones.test.mjs tests/equipes.test.mjs"
+    "test:parties": "node --test --test-concurrency=1 tests/parties.test.mjs tests/telephones.test.mjs tests/equipes.test.mjs"
   },
   "devDependencies": { "playwright": "^1.50.0" }
 }
