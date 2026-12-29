@@ -1,0 +1,98 @@
+// Serveur local : sert le jeu à la télé et relie les téléphones. Aucune dépendance.
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { randomBytes, randomInt } from 'node:crypto';
+import { networkInterfaces } from 'node:os';
+import { pathToFileURL } from 'node:url';
+import { construire } from './build.mjs';
+
+const LETTRES = 'ABCDEFGHJKLMNPRSTUVWXYZ', MAX = 20, VIE = 12 * 3600e3;
+const jeton = () => randomBytes(12).toString('hex');
+const dist = f => readFileSync(new URL('../dist/' + f, import.meta.url));
+
+/* adresses du PC sur le réseau, les plus probables d'abord */
+export function adresses() {
+  const rang = ip => ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2;
+  return Object.entries(networkInterfaces())
+    .flatMap(([nom, l]) => l.filter(a => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.')).map(a => ({ ip: a.address, virtuel: /vethernet|virtual|vmware|docker|wsl|br-|tun|tap/i.test(nom) })))
+    .sort((a, b) => a.virtuel - b.virtuel || rang(a.ip) - rang(b.ip)).map(a => a.ip);
+}
+
+export function demarrer(port = 5173, hote = '0.0.0.0') {
+  const salles = new Map();
+  const envoyer = (flux, d) => { if (flux && !flux.writableEnded) flux.write(`data: ${JSON.stringify(d)}\n\n`); };
+  const liste = s => [...s.joueurs].map(([id, j]) => ({ id, nom: j.nom, la: !!j.flux }));
+  const vueDe = (s, id) => ({ ...(s.ecran.prive?.[id] || s.ecran.commun), extra: s.ecran.extra?.[id] || null, theme: s.ecran.theme });
+
+  const lireCorps = req => new Promise((ok, ko) => { let b = ''; req.on('data', d => { b += d; if (b.length > 40000) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { ko(e); } }); });
+  const json = (res, code, d) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(d)); };
+  const flux = (req, res, fermer) => { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' }); res.write('retry: 1200\n\n'); const b = setInterval(() => res.write(': \n\n'), 15000); res.on('close', () => { clearInterval(b); fermer(); }); return res; };
+
+  const serveur = createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x'), p = url.pathname, q = url.searchParams;
+    try {
+      if (req.method === 'GET' && p === '/') { construire(); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(dist('index.html')); }
+      if (req.method === 'GET' && /^\/t(\/[A-Za-z]{4})?\/?$/.test(p)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(dist('telephone.html')); }
+      if (p === '/api/infos') return json(res, 200, { canalSurvie: true, port: serveur.address().port, adresses: adresses() });
+
+      if (p === '/api/salle' && req.method === 'POST') {
+        const d = await lireCorps(req); let s = salles.get(d.code);
+        if (!s || s.cle !== d.cle) {
+          for (const [c, x] of salles) if (Date.now() - x.vu > VIE) salles.delete(c);
+          if (salles.size > 500) return json(res, 503, { erreur: 'Trop de parties en cours.' });
+          let code; do code = Array.from({ length: 4 }, () => LETTRES[randomInt(LETTRES.length)]).join(''); while (salles.has(code));
+          s = { code, cle: jeton(), joueurs: new Map(), tv: null, vu: Date.now(), n: 0, libres: [], ecran: { commun: { t: 'info', q: 'Vous êtes dans la partie !', s: 'Regardez la télé.' } } };
+          salles.set(code, s);
+        }
+        return json(res, 200, { code: s.code, cle: s.cle, joueurs: liste(s) });
+      }
+      const s = salles.get((q.get('code') || '').toUpperCase());
+      if (p.startsWith('/api/') && !s) return json(res, 404, { erreur: "Cette partie n'existe pas ou plus." });
+      if (s) s.vu = Date.now();
+
+      /* côté télé : protégé par la clé de la salle */
+      if (p.startsWith('/api/tv')) {
+        if (q.get('cle') !== s.cle) return json(res, 403, { erreur: 'Accès refusé.' });
+        if (p === '/api/tv/flux') { const f = flux(req, res, () => { if (s.tv === f) s.tv = null; }); s.tv?.end(); s.tv = f; return envoyer(f, { joueurs: liste(s) }); }
+        const d = await lireCorps(req);
+        if (p === '/api/tv/ecran') { if (d.n > s.n) { s.n = d.n; s.ecran = d.ecran; s.libres = (d.libres || []).slice(0, MAX); for (const [id, j] of s.joueurs) envoyer(j.flux, vueDe(s, id)); } return json(res, 200, {}); }
+        if (p === '/api/tv/retirer') { const j = s.joueurs.get(d.id); if (j) { envoyer(j.flux, { t: 'dehors' }); s.joueurs.delete(d.id); envoyer(s.tv, { joueurs: liste(s) }); } return json(res, 200, {}); }
+      }
+      /* côté téléphone */
+      if (p === '/api/tel/infos') return json(res, 200, { libres: s.libres });
+      if (p === '/api/tel/rejoindre' && req.method === 'POST') {
+        const d = await lireCorps(req), nom = String(d.nom || '').replace(/[\s,;]+/g, ' ').trim().slice(0, 14);
+        const ancien = s.joueurs.get(d.id);
+        if (ancien && ancien.jeton === d.jeton) return json(res, 200, { id: d.id, jeton: d.jeton, nom: ancien.nom });
+        if (!nom) return json(res, 400, { erreur: 'Entrez votre prénom.' });
+        const meme = [...s.joueurs].find(([, j]) => j.nom.toLowerCase() === nom.toLowerCase());
+        if (meme?.[1].flux) return json(res, 409, { erreur: `« ${nom} » joue déjà. Ajoutez une initiale.` });
+        if (!meme && s.joueurs.size >= MAX) return json(res, 409, { erreur: 'La partie est complète.' });
+        const id = meme ? meme[0] : jeton().slice(0, 8), j = { nom: meme ? meme[1].nom : nom, jeton: jeton(), flux: null, dernier: 0 };
+        s.joueurs.set(id, j); envoyer(s.tv, { joueurs: liste(s) });
+        return json(res, 200, { id, jeton: j.jeton, nom: j.nom });
+      }
+      if (p.startsWith('/api/tel/')) {
+        const id = q.get('id'), j = s.joueurs.get(id);
+        if (!j || j.jeton !== q.get('jeton')) return json(res, 403, { erreur: 'Il faut rejoindre la partie.' });
+        if (p === '/api/tel/flux') { const f = flux(req, res, () => { if (j.flux === f) { j.flux = null; envoyer(s.tv, { joueurs: liste(s) }); } }); j.flux?.end(); j.flux = f; envoyer(s.tv, { joueurs: liste(s) }); return envoyer(f, vueDe(s, id)); }
+        if (p === '/api/tel/reponse' && req.method === 'POST') {
+          const d = await lireCorps(req), t = Date.now(); if (t - j.dernier < 150) return json(res, 429, {}); j.dernier = t;
+          const v = typeof d.v === 'number' ? d.v : String(d.v ?? '').slice(0, 60);
+          envoyer(s.tv, { reponse: { id, k: String(d.k).slice(0, 80), v } }); return json(res, 200, {});
+        }
+      }
+      json(res, 404, { erreur: 'Page introuvable.' });
+    } catch (e) { if (!res.headersSent) json(res, 400, { erreur: 'Requête illisible.' }); else res.end(); }
+  });
+  return new Promise((ok, ko) => { serveur.on('error', ko); serveur.listen(port, hote, () => ok(serveur)); });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT) || 5173;
+  demarrer(port).then(() => {
+    console.log(`\n  Canal Survie est prêt !\n\n  Sur cet ordinateur (télé) : http://localhost:${port}`);
+    for (const ip of adresses()) console.log(`  Téléphones (même Wi-Fi)   : http://${ip}:${port}/t`);
+    console.log('\n  Gardez cette fenêtre ouverte. Ctrl+C pour arrêter.\n');
+  }, e => { console.error(e.code === 'EADDRINUSE' ? `Le port ${port} est déjà pris : le jeu est peut-être déjà lancé sur http://localhost:${port}` : e.message); process.exitCode = 1; });
+}

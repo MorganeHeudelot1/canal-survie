@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const racine = new URL('../', import.meta.url);
 const texte = f => lire(new URL(f, racine), 'utf8');
 
-const SCRIPTS = ['contenu.js', 'contenu-evenements.js', 'art.js', 'audio.js', 'game.js'];
+const SCRIPTS = ['contenu.js', 'contenu-evenements.js', 'art.js', 'audio.js', 'qr.js', 'telephones.js', 'game.js'];
 const POLICES = [['Anton', 400, 'Anton-Regular'], ['Fira Sans', 500, 'FiraSans-Medium'], ['Fira Sans', 700, 'FiraSans-Bold']];
 
 export function construire() {
@@ -19,6 +19,7 @@ export function construire() {
     .replace('<!--SCRIPTS-->', () => scripts);
   mkdirSync(new URL('dist/', racine), { recursive: true });
   for (const f of ['index.html', 'Canal-Survie.html']) writeFileSync(new URL('dist/' + f, racine), html);
+  writeFileSync(new URL('dist/telephone.html', racine), texte('src/telephone.html').replace('/*POLICES*/', () => polices));
   return html.length;
 }
 

@@ -8,13 +8,25 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 - 4 envahisseurs, 21 types d'épreuves et des événements surprise
 - Parties de 6, 10 ou 16 étapes
 - Avec ou sans tournées : un défi sans alcool donne toujours le même bonus
-- Un seul fichier HTML, sans compte, sans serveur et sans connexion
+- Chaque invité peut répondre en secret sur son téléphone, sans compte ni application
+- Sans téléphones, un seul fichier HTML suffit, même sans connexion
 
 ## Jouer
 
 1. Relier l'ordinateur à la télé en HDMI.
 2. Ouvrir le jeu dans Chrome ou Edge.
 3. Appuyer sur `F` pour le plein écran.
+
+### Répondre avec les téléphones
+
+1. Installer [Node.js](https://nodejs.org) 20 ou plus récent, une seule fois.
+2. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac ou Linux, lancer `npm start`, puis ouvrir http://localhost:5173.
+3. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
+4. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne et entre son prénom.
+
+L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
+
+Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et l'animateur tranche les égalités. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
 
 | Touche | Action |
 | --- | --- |
@@ -31,12 +43,12 @@ Pour jouer sans connexion, lancer `npm run build` et garder le fichier `dist/Can
 Il faut [Node.js](https://nodejs.org) 20 ou plus récent. Le jeu lui-même n'a aucune dépendance.
 
 ```bash
-npm start              # http://localhost:5173, recharger la page après une modification
+npm start              # jeu et téléphones, recharger la page après une modification
 npm run build          # crée dist/index.html et dist/Canal-Survie.html
-npm test               # vérifie la forme des questions et des défis
+npm test               # vérifie les questions et le serveur
 ```
 
-Pour faire jouer des parties entières à un robot :
+Pour faire jouer des parties entières à un robot, avec et sans téléphones :
 
 ```bash
 npm install
@@ -49,6 +61,8 @@ npm run test:parties
 | `src/contenu.js` | Quiz, énigmes, mimes, défis, dilemmes, lieux, répliques |
 | `src/contenu-evenements.js` | Événements, vrai ou faux, rébus, listes, gages, missions |
 | `src/game.js` | Règles, écrans, épreuves |
+| `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |
+| `scripts/serveur.mjs` | Serveur local qui relie la télé et les téléphones |
 | `src/art.js` | Décors, envahisseurs et survivants dessinés sur canvas |
 | `src/audio.js` | Musique et bruitages synthétisés |
 | `src/style.css`, `src/page.html` | Mise en page |
@@ -71,11 +85,13 @@ L'objet `RULES`, au début de `src/game.js`, règle le nombre de cœurs, la long
 
 ## Mettre en ligne
 
-À chaque envoi sur `main`, GitHub Actions lance les tests puis publie le jeu sur GitHub Pages. À activer une seule fois : **Settings → Pages → Source → GitHub Actions**.
+À chaque envoi sur `main`, GitHub Actions lance les tests puis publie le jeu sur GitHub Pages. À activer une seule fois : **Settings → Pages → Source → GitHub Actions**. GitHub Pages n'a pas de serveur : cette version se joue à l'oral, sans les téléphones.
 
 ## API et données
 
-Le jeu n'utilise aucune API et n'envoie rien. Les prénoms, la partie en cours et les questions déjà vues restent dans le navigateur (`localStorage`).
+Le jeu n'utilise aucune API extérieure. Avec les téléphones, les prénoms et les réponses passent par le Wi-Fi jusqu'à l'ordinateur, restent en mémoire et disparaissent à la fermeture du serveur. Rien n'est envoyé sur Internet.
+
+Sans téléphones, rien ne quitte le navigateur. Les prénoms, la partie en cours et les questions déjà vues restent dans le navigateur (`localStorage`).
 
 ## Polices
 
