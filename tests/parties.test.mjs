@@ -158,3 +158,19 @@ test('le son coupé et le volume survivent au rechargement', async () => {
   assert.deepEqual(await p.evaluate(() => [Snd.muted, Snd.voice, Snd.vol]), [true, false, 0.4]);
   await p.close();
 });
+
+
+test('bombe et labyrinthe corsés : solvables, et vraiment plus durs', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['A', 'B', 'C', 'D']; conf.duo = false; const o = {}; for (const lv of ['detente', 'normal']) { conf.level = lv; setup(); start(); clearT(); let menteurs = 0, long = 0; for (let i = 0; i < 150; i++) { const c = { lv: level().lv[1], o: {} }; KIND.bombe(c); if (c.faux) menteurs++; const m = { lv: level().lv[1], o: {} }; KIND.maze(m); if (m.path.length > 26) long++; } o[lv] = [menteurs, long === 150]; } return o; });
+  assert.deepEqual([r.detente[0], r.normal], [0, [150, true]]);
+  await p.close();
+});
+
+test('écran de fin : tout tient, et la star a sa propre case', async () => {
+  for (const [w, h] of [[1280, 720], [1920, 1080]]) for (const [duo, win, n] of [[true, false, 12], [true, true, 12], [false, false, 20], [false, true, 4]]) {
+    const p = await nav.newPage({ viewport: { width: w, height: h } }); await p.goto(page);
+    const r = await p.evaluate(([duo, win, n]) => { conf.names = Array.from({ length: n }, (_, i) => 'Maximilien' + i); conf.duo = duo; setup(); start(); clearT(); G.inv = 'raclette'; for (const x of roster()) G.stats[x] = { good: 3, drinks: 1, caught: 1, picked: 2, chef: 1, solo: 1 }; if (G.duo) { G.duo.teams[0].out = true; G.duo.teams[1].out = !win; } G.names = roster(); finish(win); const b = UI.querySelector('.body'); return [b.scrollHeight - b.clientHeight < 3, UI.querySelectorAll('.recap > div').length, UI.querySelectorAll('.credits > div').length]; }, [duo, win, n]);
+    assert.deepEqual(r, [true, duo ? 3 : 2, n], `${w} duo=${duo} victoire=${win}`); await p.close();
+  }
+});

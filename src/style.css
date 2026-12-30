@@ -185,6 +185,11 @@ input[type=range]{width:100%;accent-color:var(--a);height:2.4rem}
 #modal{position:fixed;inset:0;z-index:9;background:color-mix(in srgb,var(--ink) 72%,transparent);display:grid;place-items:center;padding:1.2rem}
 #modal:empty{display:none}
 #modal .panel{width:min(62rem,100%);max-height:92vh}
+.fin .body{font-size:1em;gap:.8em}.fin .verdict{font-size:4.4em;line-height:1}.fin .q{font-size:1.6em;line-height:1.25}
+.recap{display:flex;flex-wrap:wrap;gap:.6em}.recap>div{background:rgba(255,255,255,.12);border-radius:.7em;padding:.4em 1em;display:grid;gap:.1em}.recap small{font-size:1.05em;opacity:.85}.recap b{font:400 1.7em/1.1 "Anton",Impact,sans-serif}.recap .eq0 b{color:#ffa62b}.recap .eq1 b{color:#4fd0ff}.recap .st{background:var(--a);color:var(--ink)}.recap .st small{opacity:1}
+.fin .credits{font-size:1.15em}.fin .credits.many{font-size:1.02em}.fin .credits.huge{font-size:.9em}.fin .credits b,.fin .credits.many b,.fin .credits.huge b{font-size:1.25em}.fin .credits div{padding:.2em 0}
+body.flip #cb{transform:rotate(180deg);transition:transform .8s cubic-bezier(.5,1.6,.5,1)}
+#nuee{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#nuee i{position:absolute;left:0;width:8.5rem;height:8.5rem;background-size:contain;animation:nuee var(--d) linear infinite}@keyframes nuee{from{transform:translateX(-10rem) rotate(-8deg)}50%{transform:translateX(32vw) rotate(9deg)}to{transform:translateX(68vw) rotate(-8deg)}}
 .credits{columns:2;column-gap:2rem;font-size:1.25rem}
 .credits.many{columns:3;font-size:1.1rem;column-gap:1.4rem}.credits.many b{font-size:1.35rem}
 .credits.huge{font-size:.95rem;columns:4;column-gap:.9rem}.credits.huge b{font-size:1.15rem}.credits.huge div{padding:.12rem 0}

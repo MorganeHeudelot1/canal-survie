@@ -70,7 +70,7 @@ Les épreuves risquées, solos, experts et missions rapportent un éclat. Trois 
 - **Tours :** chaque équipe a ses cœurs, son chef, ses bonus et sa route. Elles jouent l'une après l'autre.
 - **Pronostics :** pendant ce temps, l'autre équipe parie sur la réussite. Deux bons pronostics donnent un sabotage.
 - **Duels :** plusieurs fois par partie, tout le monde joue en même temps (quiz, vrai ou faux, estimations, vitesse, tir à la corde). Le score est ramené à la taille de l'équipe dès que c'est possible. Le vainqueur gagne un sabotage.
-- **Sabotages :** chrono réduit, deux personnes seulement pour répondre, chemins risqués ou panne de courant.
+- **Sabotages :** dix coups possibles, trois proposés à chaque fois, sans resservir le même : chrono réduit, bouches cousues, route barrée, panne de courant, télé à l'envers, nuée de parasites, vœu de silence (l'autre équipe surveille), double peine, épreuve imposée et vol de bonus.
 - **Élimination :** une équipe sans cœur devient fantôme. Elle sabote chaque étape de l'autre et peut hanter ses épreuves pour lui faire perdre du temps.
 - **Fin :** si les deux équipes survivent, elles votent en secret. Deux alliances mènent à un combat final commun. Une trahison lance un duel, avec un point d'avance pour les traîtres. Le perdant devient fantôme, le gagnant affronte seul l'envahisseur.
 

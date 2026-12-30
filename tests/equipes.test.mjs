@@ -71,6 +71,16 @@ test('sabotage : l\'équipe choisit, la victime le subit une seule fois', { time
   assert.deepEqual((await tv.evaluate(() => Tel.voters())).sort(), [...deux].sort()); await tv.evaluate(() => C.end(true)); assert.equal(await tv.evaluate(() => G.mods.only), undefined);
   await partie('D.teams[1].sab=1'); await tv.evaluate(() => turn(0, 'risk')); await tv.click('text=En route'); await tv.waitForSelector('.paths'); assert.equal(await tv.locator('.tagk.r').count(), 2);
 });
+test('nouveaux sabotages : écran retourné, parasites, silence, double peine, épreuve imposée, vol', { timeout: 60000 }, async () => {
+  const lancer = k => tv.evaluate(k => { turn(0, k); challenge({ kind: 'quiz', cat: 'quiz', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }); C.go(); }, k);
+  await partie(); await lancer('flip'); assert.ok(await tv.evaluate(() => document.body.classList.contains('flip'))); await tv.evaluate(() => C.end(true)); assert.ok(await tv.evaluate(() => !document.body.classList.contains('flip') && !G.mods.flip));
+  await partie(); await lancer('nuee'); assert.equal(await tv.locator('#nuee i').count(), 8); await tv.evaluate(() => C.end(true)); assert.equal(await tv.locator('#nuee').count(), 0);
+  await partie(); await lancer('muet'); await W(200); await voit('Sofia', 'q', /Silence imposé/); const avant = await tv.evaluate(() => C.left); await envoyer('Sofia', 'Ils ont parlé !'); await W(150); assert.equal(await tv.locator('.spook').count(), 0, 'une seule voix ne suffit pas'); await envoyer('Tom', 'Ils ont parlé !'); await tv.waitForSelector('.spook'); assert.ok(avant - await tv.evaluate(() => C.left) > 5); await tv.evaluate(() => C.end(true));
+  await partie(); await lancer('prix'); await tv.evaluate(() => C.end(false)); assert.deepEqual(await tv.evaluate(() => [G.hearts, G.mods.prix]), [1, undefined]);
+  await partie(); assert.ok(await tv.evaluate(() => { turn(0, 'impose'); return ['quiz', 'defi', 'perso', 'dilemme'].every(c => DURES.includes(kindOf(c))); }));
+  await partie('D.teams[0].tokens=1'); assert.deepEqual(await tv.evaluate(() => { turn(0, 'vol'); return [G.tokens, G.duo.teams[1].tokens]; }), [0, 1]); await tv.waitForSelector('text=voler un bonus');
+  assert.ok(await tv.evaluate(() => { G.duo.vus = [[], []]; const vus = new Set(); for (let i = 0; i < 3; i++) { const l = coups(0); l.forEach(k => { if (vus.has(k)) throw k; vus.add(k); }); G.duo.vus[0].push(...l); } return vus.size === 9; }), 'pas deux fois le même coup');
+});
 test('équipe éliminée : elle sabote et hante l\'autre', { timeout: 40000 }, async () => {
   await partie('D.teams[1].hearts=1;D.first=1'); await tv.click('text=En route'); await tv.evaluate(() => result(false, { risky: false })); await tv.click('text=Voir la suite');
   await tv.waitForSelector('text=Équipe éliminée'); await photo('40'); await tv.click('text=Hanter la partie'); await tv.waitForSelector('text=Les fantômes complotent'); for (const n of B) await voit(n, 't', 'choix');
