@@ -22,7 +22,7 @@ const GLASS_MAX=2;
 const quota=()=>{const n=G.names.length,q=(n<5?2:n<8?3:4);return Math.min(q,G.names.reduce((s,x)=>s+room(x),0))};
 const room=n=>Math.max(0,Math.min(GLASS_MAX,RULES.maxDrinksPerPerson-((G.stats[n]||{}).drinks||0)));
 function tribute(retry,kept){const need=quota(),I=INVADERS[G.inv];if(need<1)return hub();G.phase='jeu';const live=Tel.live(),left=need-(kept?Object.values(kept).reduce((a,b)=>a+b,0):0);if(!retry){Snd.siren();Scene.talk=2;Scene.shake=.6}
- const what=G.alc?'shooters':'verres mystère',txt=retry?`Il manque encore <span class="who">${left}</span>. Quelqu'un se dévoue, ou en prend un deuxième ?`:`${I.one} barre la route et exige <span class="who">${need} ${what}</span> pour laisser passer le groupe. À vous de vous les répartir.`;
+ const what=G.alc?'shooters':'verres mystère',txt=retry?`Il manque encore <span class="who">${left}</span>. Des volontaires ? Sinon, aucun souci : une épreuve les remplacera.`:`${I.one} barre la route et exige <span class="who">${need} ${what}</span> pour laisser passer le groupe. À vous de vous les répartir.`;
  const info=G.alc?'Personne n\'est obligé, 0 est une réponse normale. Le contenu du verre est libre : alcool, sirop, jus de citron. Zéro alcool pour les conducteurs.':'Sirop, citron, café froid, mélange douteux mais buvable : à vous de composer. Personne n\'est obligé.';
  const swap=btn('Relever une épreuve à la place',()=>swapTribute());
  if(live){plain('La tournée du groupe',`<p class="q">${txt}</p><p class="lead">${info}</p><div id="tl"></div>`,'<span class="row" id="tf"></span>'+swap,'#e8202f');
@@ -31,10 +31,10 @@ function tribute(retry,kept){const need=quota(),I=INVADERS[G.inv];if(need<1)retu
 /* répartit les verres entre volontaires, en commençant par un chacun */
 function share(a,kept,need){const got={...(kept||{})},sum=()=>Object.values(got).reduce((x,y)=>x+y,0);const want=shuf(Object.keys(a)).map(n=>[n,Math.min(+a[n],room(n)-(got[n]||0))]);
  for(let r=0;r<GLASS_MAX;r++)for(const w of want)if(w[1]>0&&sum()<need){got[w[0]]=(got[w[0]]||0)+1;w[1]--}
- if(sum()<need){const m=need-sum();return plain('La tournée du groupe',`<p class="q">Il manque ${m} ${m>1?'verres':'verre'}.</p><p class="lead">Vous pouvez refaire un tour de table, ou relever une épreuve à la place. Ratée, elle coûte un cœur.</p>`,btn('Refaire un tour',()=>tribute(true,got))+btn('Relever une épreuve à la place',()=>swapTribute(),'main'),'#e8202f')}
+ if(sum()<need)return kept?swapTribute():tribute(true,got);
  const l=Object.entries(got).filter(x=>x[1]);Scene.hot=l.map(x=>x[0]);Snd.pour();plain('À votre santé !',`<div class="glasses">${l.map(([n,k])=>`<div><b>${esc(n)}</b>${GLASS.repeat(k)}</div>`).join('')}</div><p class="lead">Trinquez avec tout le groupe, puis un verre d'eau pour chaque volontaire.</p>`,btn("C'est bu",()=>drunk(got,need),'main'))}
 const GLASS='<svg viewBox="0 0 40 50" aria-hidden="true"><path d="M6 5h28l-4 40H10z" fill="#dff6ff" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M9 18h22l-2.5 24h-17z" fill="var(--a)"/></svg>';
-function drunk(got,need){for(const n in got)if(got[n])bump(n,'drinks',got[n]);save();hud();Snd.pour();Scene.cheer=2;const l=Object.keys(got).filter(n=>got[n]);plain('La voie est libre',`<p class="q">${INVADERS[G.inv].one} s'écarte. Merci à ${l.map(n=>`<span class="who">${esc(n)}</span>`).join(', ')}.</p>`,btn('Reprendre la route',hub,'main'))}
+function drunk(got,need){for(const n in got)if(got[n])bump(n,'drinks',got[n]);save();hud();Snd.pour();Scene.cheer=2;hub()}
 function swapTribute(){const k=least(['memo','temoin','code','calc','intrus'].filter(x=>x!==G.last));challenge({kind:k,cat:'enigme',risky:false,lv:2,swap:1,done:(ok,c)=>{if(!ok)G.hearts=Math.max(0,G.hearts-1);save();hud();ok?(Scene.good(),Snd.good()):(Scene.bad(),Snd.bad());plain(ok?'La voie est libre':'L\'ennemi se sert',`<p class="q">${c.msg?esc(c.msg)+' ':''}${ok?'Épreuve réussie : le groupe passe sans boire.':'Épreuve ratée : le groupe perd un cœur.'}</p>`,btn(G.hearts<=0?'Voir la suite':'Reprendre la route',hub,'main'))}})}
 
 /* ===== NOUVELLES ÉPREUVES ===== */
@@ -43,7 +43,7 @@ function swapTribute(){const k=least(['memo','temoin','code','calc','intrus'].fi
 const RATE='trop tard',PART=()=>({detente:'un tiers',normal:'la moitié',feroce:'60 %',cauchemar:'les deux tiers'})[G.level||conf.level];
 function crowd(a,good,majority){const n=Math.max(1,Tel.voters().length),need=Math.max(majority?Math.floor(n/2)+1:1,Math.ceil(n*level().foule)),k=Object.values(a).filter(good).length;return{ok:k>=need,txt:`${k} ${k>1?'bonnes réponses':'bonne réponse'} sur ${n}, il en fallait ${need}.`}}
 function mcq(c,items,need){let i=0,sel=null;const log=[],lose=items.length-need;c.log=log;c.items=items;c.getHint=()=>{const o=items[i].opts.filter(x=>x.v!==items[i].good);items[i].cut=shuf(o).slice(0,Math.max(1,o.length-1)).map(x=>x.v);return'des mauvaises réponses ont disparu.'};
- const next=()=>{if(sel===null)return;const g=log.filter(Boolean).length;if(g>=need)return c.end(true);if(log.length-g>lose)return c.end(false);i++;c.i=i;sel=null;if(c.pq)c.left=c.time;c.hold=false;c.hint='';c.onNext&&c.onNext(i);c.draw()};c.i=0;
+ c.bon=v=>v===items[i].good;const next=()=>{if(sel===null)return;const g=log.filter(Boolean).length;if(g>=need)return c.end(true);if(log.length-g>lose)return c.end(false);i++;c.i=i;sel=null;if(c.pq)c.left=c.time;c.hold=false;c.hint='';c.onNext&&c.onNext(i);c.draw()};c.i=0;
  c.pick=v=>{if(sel!==null)return;c.qn=1;const it=items[i];c.info=Tel.score(x=>x===it.good);c.heros=Tel.heros;sel=v;c.hold=true;const g=v===it.good;log.push(g);g?(Snd.good(),Scene.cheer=1.2):(Snd.bad(),Scene.talk=1.2);c.draw();auto(c,next)};
  const left=()=>items[i].opts.filter(o=>!(items[i].cut||[]).includes(o.v));
  c.ask=()=>sel!==null?{key:'r'+i,type:'info',q:'Réponse : '+items[i].opts.find(o=>o.v===items[i].good).t,s:'Regardez la télé.',prive:c.info}:{key:'q'+i+'-'+(items[i].cut||[]).length,type:'choix',q:items[i].q,pour:items[i].pour,sinon:items[i].sinon,options:left().map((o,k)=>({v:o.v,t:o.t})),done:c.pick};
@@ -66,7 +66,7 @@ const KIND2={
  ordre(c){const strict=level().strict,W=[];while(W.length<3){const x=draw(ORDERS,'orders');if(!W.includes(x))W.push(x)}let i=0,sel=null,seq='';const log=[],need=2;let mix;const set=()=>{do mix=shuf([0,1,2,3]);while(mix.every((x,k)=>x===k));c.answer=[0,1,2,3].map(p=>'ABCD'[mix.indexOf(p)]).join('')};set();
   c.pq=26;c.rule='Trois listes à remettre dans l\'ordre. Il en faut deux parfaites.';c.getHint=()=>`en premier, il y a « ${W[i][1][0]} ».`;c.timeout=()=>c.pick(RATE);
   const next=()=>{if(sel===null)return;const g=log.filter(Boolean).length;if(g>=need)return c.end(true);if(log.length-g>1)return c.end(false);i++;sel=null;seq='';set();c.left=c.time;c.hold=false;c.hint='';c.draw()};
-  c.pick=v=>{if(sel!==null)return;sel=v;c.qn=1;c.hold=true;c.info=Tel.score(x=>x===c.answer);c.heros=Tel.heros;const g=v===c.answer;log.push(g);g?Snd.good():Snd.bad();if(g)Scene.cheer=1.2;c.draw();auto(c,next,4600)};
+  c.bon=v=>v===c.answer;c.pick=v=>{if(sel!==null)return;sel=v;c.qn=1;c.hold=true;c.info=Tel.score(x=>x===c.answer);c.heros=Tel.heros;const g=v===c.answer;log.push(g);g?Snd.good():Snd.bad();if(g)Scene.cheer=1.2;c.draw();auto(c,next,4600)};
   c.tel=()=>sel!==null?{key:'r'+i,type:'info',q:'Le bon ordre : '+c.answer,s:W[i][1].join(', puis '),prive:c.info}:{key:'o'+i,type:'tri',second:'Quel ordre propose-t-on ?',q:W[i][0],s:'Touchez les éléments dans le bon ordre.',options:mix.map((x,k)=>({v:'ABCD'[k],l:'ABCD'[k],t:W[i][1][x]})),done:c.pick};
   c.view=()=>`<div class="pips">${W.map((_,k)=>`<i class="${log[k]===undefined?'':log[k]?'g':'k'}"></i>`).join('')}</div><p class="q">${W[i][0]}</p><div class="opts">${mix.map((x,k)=>{const L='ABCD'[k],p=sel!==null?c.answer.indexOf(L)+1:seq.indexOf(L)+1;return btn(`<b>${L}</b>${W[i][1][x]}${p?`<em class="rank">${p}</em>`:''}`,()=>{if(Tel.live()||seq.includes(L))return;seq+=L;if(seq.length===4)c.pick(seq);else c.draw()},sel===null?'':sel===c.answer?'good':'wrong',sel!==null?'disabled':'')}).join('')}</div>${sel===null?'':`<p class="ans">Le bon ordre : ${c.answer}${sel===c.answer?'':`. Vous aviez répondu ${esc(sel)}`}.</p>`+heros(c)}`;
   c.acts=()=>sel!==null?btn('Suite',next,'main'):Tel.live()?'':btn('Recommencer la liste',()=>{seq='';c.draw()},'quiet')},
@@ -89,7 +89,7 @@ const KIND2={
   c.view=()=>ans===null?`<div class="pips">${W.map((_,k)=>`<i class="${c.log[k]===undefined?'':c.log[k]?'g':'k'}"></i>`).join('')}</div><p class="q">${esc(f(W[c.i][0]))}</p><p class="lead"><span class="who">${esc(A)}</span> répond en secret sur son téléphone…</p>`:ui();c.acts=()=>ans===null?'':ac();c.nobonus=true},
 
  /* le dessin : une personne dessine sur son téléphone, les autres écrivent */
- dessin(c){const strict=level().strict,A=(c.T=team(1))[0],n=strict?3:2;let f=0,w=draw(DRAWWORDS,'draws'),S=[];c.time=strict?95:90;c.feed=[];c.rule=`<span class="who">${esc(A)}</span> dessine avec le doigt sur son téléphone, sans lettres ni chiffres. Le dessin apparaît à la télé et les autres écrivent leurs réponses. Il faut trouver ${n} mots.`;c.getHint=()=>`le mot commence par « ${w[0]} » et compte ${w.length} lettres.`;c.timeout=()=>c.end(false,`Le mot était ${w}.`);
+ dessin(c){const strict=level().strict,A=(c.T=team(1))[0],n=strict?3:2;let f=0,w=draw(DRAWWORDS,'draws'),S=[];c.bon=v=>written(v,w,1);c.time=strict?95:90;c.feed=[];c.rule=`<span class="who">${esc(A)}</span> dessine avec le doigt sur son téléphone, sans lettres ni chiffres. Le dessin apparaît à la télé et les autres écrivent leurs réponses. Il faut trouver ${n} mots.`;c.getHint=()=>`le mot commence par « ${w[0]} » et compte ${w.length} lettres.`;c.timeout=()=>c.end(false,`Le mot était ${w}.`);
   const nw=()=>{w=draw(DRAWWORDS,'draws');S=[];c.feed=[];c.hint=''};c.strokes=()=>S;
   const seg=(q,s)=>{q.lineCap=q.lineJoin='round';q.lineWidth=9;q.strokeStyle='#10131f';q.beginPath();s.forEach(([x,y],i)=>q[i?'lineTo':'moveTo'](x*4.6,y*3.2));if(s.length===1)q.lineTo(s[0][0]*4.6+.1,s[0][1]*3.2);q.stroke()};
   c.after=()=>{const q=$('#dz');if(q)S.forEach(s=>seg(q.getContext('2d'),s))};
@@ -107,7 +107,7 @@ const KIND2={
 
 /* ===== VARIÉTÉ =====
    Deux épreuves de la même famille ne se suivent pas, et un seul quiz classique par partie. */
-const FAMILY={quiz:'culture',vrai:'culture',estim:'culture',ordre:'culture',liste:'culture',d_quiz:'culture',d_vf:'culture',d_estim:'culture',riddle:'mot',rebus:'mot',zoom:'mot',anagram:'mot',d_vite:'mot',code:'nombre',calc:'nombre',fragments:'nombre',bombe:'nombre',memo:'mémoire',temoin:'mémoire',intrus:'mémoire',mime:'deviner',taboo:'deviner',dessin:'deviner',indice:'deviner',dossier:'perso',mytho:'perso',auteur:'perso',tete:'perso'};
+const FAMILY={quiz:'culture',vrai:'culture',estim:'culture',ordre:'culture',liste:'culture',d_quiz:'culture',d_vf:'culture',d_estim:'culture',d_ordre:'culture',d_liste:'culture',d_temoin:'mémoire',d_fils:'nombre',d_accord:'perso',d_mytho:'perso',d_pareil:'perso',d_dessin:'deviner',d_mime:'deviner',riddle:'mot',rebus:'mot',zoom:'mot',anagram:'mot',d_vite:'mot',code:'nombre',calc:'nombre',fragments:'nombre',bombe:'nombre',memo:'mémoire',temoin:'mémoire',intrus:'mémoire',mime:'deviner',taboo:'deviner',dessin:'deviner',indice:'deviner',dossier:'perso',mytho:'perso',auteur:'perso',tete:'perso'};
 const QUIZ_MAX=1;
 const fits=l=>{let a=l.filter(k=>k!=='quiz'||(G.quizN||0)<QUIZ_MAX);if(!a.length)a=l;const b=a.filter(k=>!FAMILY[k]||FAMILY[k]!==G.fam);return b.length?b:a};
 /* parmi les épreuves possibles, la moins jouée passe d'abord */

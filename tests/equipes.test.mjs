@@ -14,7 +14,7 @@ const photo = async n => { if (process.env.PHOTOS) { await tv.screenshot({ path:
 /* une partie fraîche, équipes et tirages connus */
 const partie = (extra = '') => tv.evaluate(([A, B, extra]) => {
   stopC(); modal(''); if (G.duo) G.names = roster(); conf.duo = true; conf.level = 'normal'; conf.len = 'normal'; start(); clearT(); G.inv = 'toast'; Scene.setInv('toast'); Scene.wideTo = 0; Scene.showPeople = 1; Scene.side = 0;
-  const D = G.duo; D.first = 0; D.teams.forEach((t, i) => Object.assign(t, { names: [...[A, B][i]], events: [], tributes: [], perso: [], expertAt: [], chef: [A, B][i][0], mandat: 99, solo: null })); G.names = [...A, ...B]; new Function('D', extra)(D); hub();
+  const D = G.duo; D.first = 0; D.cap = 1; D.plan = [...'S'.repeat(G.total)]; D.teams.forEach((t, i) => Object.assign(t, { names: [...[A, B][i]], events: [], tributes: [], perso: [], expertAt: [], chef: [A, B][i][0], mandat: 99, solo: null, soloAt: null })); G.names = [...A, ...B]; new Function('D', extra)(D); hub();
 }, [A, B, extra]);
 before(async () => {
   s = await demarrer(0, '127.0.0.1'); base = `http://127.0.0.1:${s.address().port}`;
@@ -43,15 +43,15 @@ test('chacun son tour : seule l\'équipe qui joue peut répondre', { timeout: 20
   assert.deepEqual(await tv.evaluate(() => [G.duo.teams[0].hearts, G.hearts, G.step, G.names]), [2, 3, 0, B]);
 });
 test('pronostics : deux bons donnent un sabotage', { timeout: 20000 }, async () => {
-  await partie('D.teams[1].prono=1'); await tv.click('text=En route'); await tv.evaluate(() => challenge({ kind: 'quiz', cat: 'quiz', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }));
+  await partie('D.teams[1].prono=1'); await tv.click('text=En route'); await tv.evaluate(() => challenge({ kind: 'fragments', cat: 'enigme', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }));
   await W(200); await voit('Sofia', 'q', /vont-ils réussir/); await voit('Karim', 't', 'info');
   for (const n of B) await envoyer(n, '0'); await W(200); await tv.evaluate(() => { C.go(); C.end(false); });
-  assert.equal(await tv.evaluate(() => G.duo.teams[1].sab), 1); await tv.click('text=Reprendre la route'); await tv.waitForSelector('text=gagnent un sabotage');
+  assert.equal(await tv.evaluate(() => G.duo.teams[1].sab), 1); await tv.waitForSelector('text=gagnent un sabotage'); await tv.click('text=Reprendre la route');
 });
 test('duels : les cinq vont au bout, le vainqueur gagne un sabotage', { timeout: 90000 }, async () => {
   let i = 10;
   for (const kind of ['d_quiz', 'd_vf', 'd_estim', 'd_vite', 'd_corde']) {
-    await partie(); await tv.evaluate(kind => { duel({ kind }); C.go(); }, kind); await W(300); await photo(i++);
+    await partie(); await tv.evaluate(kind => { G.duo.mises = ['sab']; duel({ kind }); C.go(); }, kind); await W(300); await photo(i++);
     const fin = Date.now() + 25000; let vu = 0;
     while (await tv.evaluate(() => !!C)) {
       assert.ok(Date.now() < fin, kind + ' bloqué');
@@ -63,6 +63,38 @@ test('duels : les cinq vont au bout, le vainqueur gagne un sabotage', { timeout:
     assert.deepEqual(await tv.evaluate(() => [G.duo.teams[0].sab, G.duo.teams[1].sab, G.duo.dueled]), [1, 0, 0], kind);
   }
   await photo(i);
+});
+test('les deux chefs sont élus en même temps, chacun dans son camp', { timeout: 20000 }, async () => {
+  await partie('D.cap=0;D.teams[0].soloAt=5'); await tv.waitForSelector('text=Chaque camp élit son chef'); await W(200); await photo('60');
+  assert.deepEqual([dernier('Karim').o.map(o => o.v).sort(), dernier('Tom').o.map(o => o.v).sort()], [['Jules', 'Morgane'], ['Inès', 'Sofia']]);
+  await envoyer('Karim', 'Jules'); await envoyer('Jules', 'Morgane'); await tel.click('button:has-text("Jules")'); for (const [n, v] of [['Sofia', 'Tom'], ['Tom', 'Inès'], ['Inès', 'Tom']]) await envoyer(n, v);
+  await tv.waitForSelector('text=Vos chefs'); assert.deepEqual(await tv.evaluate(() => G.duo.teams.map(t => [t.chef, t.solo])), [['Jules', 5], ['Tom', null]]); await tv.click('text=Première manche'); await tv.waitForSelector('text=Au tour des');
+});
+test('manche commune : enjeux, chacun applique ce qu\'il annonce', { timeout: 20000 }, async () => {
+  const suite = async (m, w, avant = '') => { await partie(avant); return tv.evaluate(([m, w]) => { const D = G.duo; duel({ kind: 'd_corde' }); stopC(); D.mise = m; duelEnd(w, {}); return D.teams.map(t => [t.hearts, t.frag, t.sab, t.step]); }, [m, w]); };
+  assert.deepEqual(await suite('coeur', 0), [[3, 0, 0, 1], [2, 0, 0, 1]]); assert.deepEqual(await suite('vol', 1, 'D.teams[1].hearts=2'), [[2, 0, 0, 1], [3, 0, 0, 1]]);
+  assert.deepEqual(await suite('bonus', 0), [[3, 2, 0, 1], [3, 0, 0, 1]]); assert.deepEqual(await suite('sab', 1), [[3, 0, 0, 1], [3, 0, 1, 1]]); assert.deepEqual(await suite('gage', 0), [[3, 0, 0, 1], [3, 0, 0, 1]]);
+  assert.deepEqual(await suite('hante', 0, 'D.teams[0].out=true;D.teams[0].hearts=0'), [[0, 0, 0, 1], [2, 0, 0, 1]]);
+  assert.equal(await tv.evaluate(() => { const D = G.duo; D.teams.forEach(t => { t.out = false; t.hearts = 1; }); D.round = 1; D.mises = ['coeur']; return enjeu(); }), 'sab', 'personne n\'est éliminé trop tôt');
+  await partie('D.plan=[...\'C\'.repeat(15)];D.mises=[\'coeur\']'); await tv.evaluate(() => { G.duo.teams[1].hearts = 1; C.win = 0; G.duo.mise = 'coeur'; C.end(true); }); await tv.click('text=Continuer'); await tv.waitForSelector('text=Équipe éliminée'); await tv.click('text=Hanter la partie'); await tv.waitForSelector('text=Les fantômes gagnent : les survivants');
+});
+test('manche commune : sabotages lancés pendant l\'annonce', { timeout: 40000 }, async () => {
+  const lancer = async k => { await partie('D.teams[1].sab=1'); await tv.evaluate(() => { G.stats.Jules.good = 9; duel({ kind: 'd_quiz' }); }); await W(200); await voit('Sofia', 'q', /Un sabotage pour cette manche/); await voit('Karim', 't', 'info'); for (const n of B) await envoyer(n, k); await W(200); await tv.click('text=Lancer le chrono'); await W(300); assert.equal(await tv.evaluate(() => G.duo.teams[1].sab), k === 'non' ? 1 : 0); };
+  await lancer('gel'); await tv.waitForSelector('.toast'); await photo('61'); await voit('Karim', 'q', /Doigts gelés/); assert.equal(dernier('Sofia').t, 'choix'); await W(5200); await voit('Karim', 't', 'choix');
+  await lancer('flou'); await voit('Karim', 'q', /Lunettes sales/); assert.deepEqual(dernier('Karim').o.map(o => o.t), ['A', 'B', 'C', 'D']);
+  await lancer('banc'); await voit('Jules', 's', /banc de touche/); assert.deepEqual(await tv.evaluate(() => [phones(0).includes('Jules'), Tel.voters().length]), [false, 5]); await lancer('non');
+});
+test('programme : les manches communes dominent, les longueurs et les enjeux concordent', async () => {
+  const r = await tv.evaluate(() => Object.keys(PLAN).map(k => { const p = PLAN[k], n = x => [...p].filter(y => y === x).length, m = mises(n('C')); return [p.length === DUO[k].n, n('C') >= n('S') * 5, n('C') <= COMMUNES.length, m.length === n('C'), m.at(-1) === 'vol', m.filter(x => x === 'coeur').length <= level().duo]; })); for (const l of r) assert.ok(l.every(Boolean), JSON.stringify(r));
+});
+test('miroir : l\'équipe qui attend joue la même question et vole un éclat', { timeout: 30000 }, async () => {
+  const jouer = async (bon, ok) => { await partie('D.teams[0].frag=1'); await tv.click('text=En route'); await tv.evaluate(() => { challenge({ kind: 'quiz', cat: 'quiz', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }); C.go(); }); await W(250); await voit('Sofia', 'q', await tv.evaluate(() => Tel.cur.q)); assert.match(dernier('Sofia').k, /^mi/);
+    const [juste, faux] = await tv.evaluate(() => { const l = Tel.cur.options.map(o => o.v); return [l.find(v => C.bon(v)), l.find(v => !C.bon(v))]; }); for (const n of B) await envoyer(n, bon ? juste : faux); await W(250); await tv.evaluate(ok => C.end(ok), ok); await photo('62'); return tv.evaluate(() => [G.frag, G.duo.teams[1].frag, G.duo.teams[1].sab]); };
+  assert.deepEqual(await jouer(true, true), [0, 1, 0]); await tv.waitForSelector('text=Volé !'); assert.deepEqual(await jouer(true, false), [0, 1, 1]); assert.deepEqual(await jouer(false, true), [1, 0, 0]); await tv.waitForSelector('text=rien à voler');
+});
+test('tournée des deux camps : un seul écran, et personne n\'est obligé', { timeout: 20000 }, async () => {
+  await partie('D.plan=[\'T\',...\'C\'.repeat(14)]'); await tv.waitForSelector('text=La tournée des deux camps'); await W(200); await tel.click('button:has-text("Pas cette fois")'); for (const n of ['Karim', 'Jules']) await envoyer(n, 1); for (const n of B) await envoyer(n, 0);
+  await tv.waitForSelector('text=Un éclat gagné'); await photo('63'); await tv.waitForSelector('text=Pas assez de volontaires'); assert.deepEqual(await tv.evaluate(() => [G.duo.teams.map(t => t.frag), G.duo.teams.map(t => t.hearts), G.stats.Morgane.drinks]), [[1, 0], [3, 3], 0]); await tv.click('text=C\'est bu'); await tv.waitForFunction(() => C && C.o.duel);
 });
 test('sabotage : l\'équipe choisit, la victime le subit une seule fois', { timeout: 30000 }, async () => {
   await partie('D.teams[1].sab=1'); await tv.waitForSelector('text=Sabotage !'); await W(200); await photo('30'); await voit('Sofia', 't', 'choix'); await voit('Karim', 't', 'info');
@@ -91,7 +123,7 @@ test('équipe éliminée : elle sabote et hante l\'autre', { timeout: 40000 }, a
   await tv.waitForSelector('.spook'); await W(900); await photo('41'); assert.ok(avant - await tv.evaluate(() => C.left) > 5);
   await tv.evaluate(() => C.end(true)); assert.equal(await tv.locator('#haunt').count(), 0);
 });
-const voter = async (a, b) => { await partie('D.round=4;D.teams.forEach(t=>{t.step=4;t.hearts=2})'); await tv.waitForSelector('text=Alliance ou trahison'); if (a === 'a' && b === 'a') await photo('50'); await tv.click('text=Passer au vote'); await tv.waitForFunction(() => Tel.cur); await W(150);
+const voter = async (a, b) => { await partie('D.round=G.total;D.teams.forEach(t=>{t.step=G.total;t.hearts=2})'); await tv.waitForSelector('text=Alliance ou trahison'); if (a === 'a' && b === 'a') await photo('50'); await tv.click('text=Passer au vote'); await tv.waitForFunction(() => Tel.cur); await W(150);
   await tv.evaluate(([A, a, b]) => { Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, A.includes(n) ? a : b])); Tel.decide(); }, [A, a, b]); assert.ok(!/Karim|Sofia/.test(await tv.locator('#ui').innerText())); await tv.waitForSelector('.foot .main', { timeout: 9000 }); };
 test('double alliance : combat final tous ensemble', { timeout: 30000 }, async () => {
   await voter('a', 'a'); await photo('51'); await tv.click('text=Au combat, ensemble'); await tv.waitForSelector('text=Dernière ligne droite'); assert.deepEqual(await tv.evaluate(() => [G.names.length, G.hearts, G.duo.ally]), [6, 2, 1]);
@@ -107,6 +139,18 @@ test('reprendre une partie, ajouter un retardataire, garder trois personnes par 
   await partie(); await tv.click('text=En route'); const r = await tv.evaluate(() => { const d = JSON.parse(localStorage.getItem('canal-survie-partie')); halt(); resume(d); addGuest('Zoé'); G.stats['Zoé'] = { caught: 0, drinks: 0, picked: 0 }; return [G.duo.cur, G.names.length, roster().length, canDrop('Sofia'), canDrop('Zoé')]; });
   assert.deepEqual(r, [0, 4, 7, false, true]); await tv.evaluate(() => { dropGuest('Zoé'); });
 });
+for (const kind of ['d_ordre', 'd_temoin', 'd_fils', 'd_accord', 'd_pareil', 'd_liste', 'd_dessin', 'd_mime', 'd_mytho', 'd_reflexe', 'd_experts', 'd_chefs'])
+  test(`${kind} : se joue jusqu'au bout au téléphone et tient à l'écran`, { timeout: 60000 }, async () => {
+    await partie(); await tv.evaluate(kind => { G.duo.mises = ['sab']; duel({ kind }); }, kind); await W(100); await tv.click('.foot .main'); const fin = Date.now() + 50000, trop = new Set(); let tour = 0;
+    while (await tv.evaluate(() => !!C)) {
+      assert.ok(Date.now() < fin, kind + ' bloqué'); tour++;
+      const d = await tv.evaluate(() => { const b = UI.querySelector('.body'); if (b && b.scrollHeight - b.clientHeight > 3) return { trop: UI.innerText.slice(0, 90) + ' +' + (b.scrollHeight - b.clientHeight) }; const q = Tel.cur; if (!q || q.fini) return {}; const mot = q.prive && Object.values(q.prive)[0]; return { t: q.type, bon: q.type === 'tri' ? C.answer : typeof C.answer === 'number' && q.options ? q.options[C.answer].v : mot ? mot.type === 'dessin' ? mot.q.split(' : ')[1] : (mot.lines || [])[0] : null, prive: Object.keys(q.prive || {}) }; });
+      if (d.trop) trop.add(d.trop);
+      for (const [i, n] of [...A.slice(1), ...B].entries()) { const m = dernier(n); if (!m || !m.k) continue; if (m.t === 'choix') envoyer(n, B.includes(n) || d.bon == null ? m.o[(i + tour) % m.o.length].v : d.bon); else if (m.t === 'tri') envoyer(n, B.includes(n) ? 'BADC' : d.bon); else if (m.t === 'dessin') envoyer(n, '~10,10;50,50'); else if (m.t === 'stop') envoyer(n, 7000 + i * 900); else if (m.t === 'carte' && m.b?.length) envoyer(n, m.b[0]); else if (m.t === 'texte') envoyer(n, tour > 2 && d.bon && !B.includes(n) ? d.bon : ['pomme', 'poire', 'pomme', 'chat', 'chien'][i] + (kind === 'd_liste' ? tour : '')); }
+      await W(130); await tv.evaluate(k => { if (C && C.running && !C.hold && C.left > 3 && k !== 'd_reflexe') C.left = Math.max(2, C.left - 6); const b = document.querySelector('#cf .main:not(:disabled)'); if (b) b.click(); }, kind); await W(100);
+    }
+    assert.deepEqual([...trop], [], 'déborde'); assert.equal(await tv.evaluate(() => G.duo.dueled), 0); assert.ok(await tv.locator('h1.verdict').count());
+  });
 test('une partie à deux équipes se joue sans toucher à l\'ordinateur', { timeout: 280000 }, async () => {
   const e = await nav.newPage({ viewport: { width: 1280, height: 720 } }); e.on('pageerror', x => erreurs.push('partie : ' + x.message)); await e.goto(base); await e.waitForFunction(() => Tel.room); const salle = await e.evaluate(() => Tel.room.code);
   await e.evaluate(() => { conf.names = []; conf.len = 'court'; conf.duo = true; conf.level = 'detente'; const s = setTimeout; window.setTimeout = (f, ms) => s(f, Math.min(ms || 0, 40 + (ms || 0) / 12)); Scene.go = (p, cb) => { Scene.place = p; s(cb, 30); }; window.vus = []; const d = duel; duel = o => { d(o); vus.push(C.o.kind); }; setup(); });

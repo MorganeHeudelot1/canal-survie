@@ -99,7 +99,7 @@ test('tournée : personne n\'est désigné, le total est réparti entre volontai
   await tv.waitForSelector('.glasses'); const t = await tv.locator('#ui').innerText(); assert.ok(t.includes('Karim') && t.includes('Jules') && !/Morgane|Sofia|Tom/.test(t), t);
   await tv.click('text=C\'est bu'); assert.deepEqual(await tv.evaluate(() => [G.stats.Karim.drinks, G.stats.Jules.drinks, G.stats.Morgane.drinks]), [2, 1, 0]);
   await tv.evaluate(() => tribute()); await tv.evaluate(() => { Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, 0])); Tel.decide(); });
-  await tv.waitForSelector('text=Il manque 3 verres'); await tv.click('button:has-text("Relever une épreuve")'); await tv.waitForFunction(() => C && C.o.swap);
+  await tv.waitForSelector('text=Il manque encore 3'); await tv.waitForSelector('button:has-text("Relever une épreuve")'); await tv.evaluate(() => { Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, 0])); Tel.decide(); }); await tv.waitForFunction(() => C && C.o.swap);
   await tv.evaluate(() => { stopC(); show(''); });
 });
 test('le dessin : ce que trace le doigt arrive à la télé', { timeout: 40000 }, async () => {

@@ -22,7 +22,7 @@ const KIND4={
   c.after=()=>UI.querySelectorAll('.nm').forEach(b=>b.onclick=()=>show_([[G.names[b.dataset.n],1]],1));
   c.acts=()=>c.ph==='parle'?btn('Anecdote racontée',end,'main')+btn(jokers?'Personne ne parle':'Joker',joker,'quiet'):res?btn('Suite',next,'main'):live?'':btn('Personne ne sort du lot',()=>show_([],1),'quiet')},
 
- mytho(c){const A=(c.T=team(1))[0];let W=[];while(W.length<3){const x=draw(MYTHOS,'mytho');if(!W.includes(x))W.push(x)}let th=null,vrai=null,res=null;const live=Tel.live()&&Tel.has(A);c.fixe=1;c.nobonus=true;c.time=25;c.ph=live?'choix':'parle';
+ mytho(c){const A=(c.T=team(1))[0];let W=[];while(W.length<3){const x=draw(MYTHOS,'mytho');if(!W.includes(x))W.push(x)}let th=null,vrai=null,res=null;c.bon=v=>v===vrai;const live=Tel.live()&&Tel.has(A);c.fixe=1;c.nobonus=true;c.time=25;c.ph=live?'choix':'parle';
   c.rule=`<span class="who">${esc(A)}</span> raconte une histoire, vraie ou inventée. Au groupe de démasquer le mytho : il faut que la majorité vote juste. ${esc(A)} a une seule mission, vous tromper.`;
   if(!live){th=W[0];c.time=70}
   const verdict=(k,n)=>{if(res)return;const ok=k>=Math.floor(n/2)+1;res={k,n,ok};c.hold=true;if(!ok){G.stats[A].mytho=(G.stats[A].mytho||0)+1;file(A,'mytho en chef du groupe')}ok?(Snd.good(),Scene.cheer=1.4):(Snd.bad(),Scene.talk=1.4);c.draw();auto(c,fin,5200)},fin=()=>res&&c.end(res.ok,`L'histoire de ${A} était ${vrai?'vraie':'inventée'}.`);

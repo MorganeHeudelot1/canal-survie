@@ -67,11 +67,12 @@ Les épreuves risquées, solos, experts et missions rapportent un éclat. Trois 
 
 À partir de 6 invités, choisir « Deux équipes » dans les réglages. Le tirage est au hasard, et on peut toucher un prénom pour le changer de camp.
 
-- **Tours :** chaque équipe a ses cœurs, son chef, ses bonus et sa route. Elles jouent l'une après l'autre.
-- **Pronostics :** pendant ce temps, l'autre équipe parie sur la réussite. Deux bons pronostics donnent un sabotage.
-- **Duels :** plusieurs fois par partie, tout le monde joue en même temps (quiz, vrai ou faux, estimations, vitesse, tir à la corde). Le score est ramené à la taille de l'équipe dès que c'est possible. Le vainqueur gagne un sabotage.
-- **Sabotages :** dix coups possibles, trois proposés à chaque fois, sans resservir le même : chrono réduit, bouches cousues, route barrée, panne de courant, télé à l'envers, nuée de parasites, vœu de silence (l'autre équipe surveille), double peine, épreuve imposée et vol de bonus.
-- **Élimination :** une équipe sans cœur devient fantôme. Elle sabote chaque étape de l'autre et peut hanter ses épreuves pour lui faire perdre du temps.
+- **Manches communes :** l'essentiel de la partie. Les deux camps jouent la même épreuve en même temps, avec un enjeu annoncé : un cœur, un cœur volé, un sabotage, deux éclats ou un gage. Il existe 17 manches : quiz, vrai ou faux, estimations, vitesse, tir à la corde, classement, témoins, déminage, « qui de nous tous », pensez pareil, surenchère, dessins croisés, mimes face à face, mytho contre mytho, réflexes, duel d'experts et duel des chefs.
+- **Tours d'équipe :** une ou deux fois par partie (trois en longue), chaque équipe choisit son chemin et passe une épreuve seule. L'autre reçoit les mêmes questions sur ses téléphones : avec la moitié de bonnes réponses, elle vole un éclat. Quand l'épreuve ne s'y prête pas, elle parie sur le résultat, et deux bons pronostics donnent un sabotage.
+- **Tournée des deux camps :** un éclat pour chaque équipe qui boit sa part. Refuser ne coûte rien.
+- **Sabotages de manche :** lancés en secret pendant l'annonce. Doigts gelés, lunettes sales, banc de touche ou double peine.
+- **Sabotages de tour :** dix coups possibles, trois proposés à chaque fois, sans resservir le même : chrono réduit, bouches cousues, route barrée, panne de courant, télé à l'envers, nuée de parasites, vœu de silence (l'autre équipe surveille), double peine, épreuve imposée et vol de bonus.
+- **Élimination :** une équipe sans cœur devient fantôme. Elle continue de jouer les manches communes du côté de l'envahisseur, sabote l'autre équipe et hante ses épreuves.
 - **Fin :** si les deux équipes survivent, elles votent en secret. Deux alliances mènent à un combat final commun. Une trahison lance un duel, avec un point d'avance pour les traîtres. Le perdant devient fantôme, le gagnant affronte seul l'envahisseur.
 
 Sans téléphones, le mode marche aussi : les duels se jouent à l'oral ou en face à face, sans pronostics ni hantise.
@@ -123,6 +124,7 @@ npm run test:parties
 | `src/contenu-roles.js` | Spécialités des experts et épreuves en solo |
 | `src/contenu-epreuves.js` | Questions difficiles, classements, mots à dessiner, réponses acceptées par énigme |
 | `src/epreuves.js` | Vérification des réponses écrites, éclats de bonus, tournées, nouvelles épreuves |
+| `src/communes.js` | Manches communes : enjeux, sabotages, duels, tournée des deux camps, déroulé des parties (`PLAN`) |
 | `src/equipes.js` | Mode deux équipes : tours, duels, sabotages, fantômes, alliance ou trahison |
 | `src/contenu-perso.js`, `src/perso.js` | Dossiers : questions sur les invités et leurs trois épreuves |
 | `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
