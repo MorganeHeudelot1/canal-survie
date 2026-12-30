@@ -133,22 +133,14 @@ const TABOO = [["Pigeon","oiseau","ville","roucouler"],["Bunker","abri","guerre"
 /* Défis : [titre, consigne ({A} {B} {C} = invités tirés au sort), durée en s] */
 const CHALLENGES = [
 ["Le compte à l'aveugle","Tout le groupe ferme les yeux et compte jusqu'à {N}. Une personne à la fois, sans se mettre d'accord. Si deux personnes parlent en même temps, on repart à 1.",90],
-["La statue humaine","{A}, {B} et {C} forment ensemble un hélicoptère. Il doit tenir 10 secondes sans que personne ne rie.",60],
 ["Le téléphone de survie","Mettez-vous en file. {A} trace un dessin simple avec le doigt dans le dos du suivant, et ainsi de suite. Le dernier doit annoncer le bon objet.",90],
-["L'applaudissement parfait","Tout le groupe doit taper dans les mains exactement en même temps, trois fois de suite, sans compter à voix haute.",60],
 ["La file silencieuse","Sans parler, rangez-vous par date d'anniversaire, de janvier à décembre. Vérifiez ensuite à voix haute.",90],
-["Le défilé post-apocalyptique","{A} et {B} ont une minute pour s'habiller avec ce qu'ils trouvent dans la pièce, puis défilent. Le groupe doit applaudir à l'unanimité.",75],
 ["La chanson fredonnée","{A} fredonne trois chansons connues, sans paroles. Le groupe doit en trouver deux.",75],
-["L'équilibre du bunker","{A}, {B} et {C} tiennent sur un pied en se donnant la main pendant 20 secondes. Un seul droit à l'erreur pour les trois.",60],
-["L'orchestre de fortune","Chacun choisit un bruit de bouche ou un objet. Le groupe doit tenir un rythme ensemble pendant 15 secondes sans s'écrouler.",60],
 ["Le discours présidentiel","{A} rassure la population pendant 30 secondes, sans dire « euh » et sans rire. Le groupe essaie de le déconcentrer, sans le toucher.",50],
 ["Le doublage","{A} et {B} jouent une scène de rupture sans parler. {C} fait toutes les voix. Il faut tenir 30 secondes sans fou rire des acteurs.",60],
-["La chaîne d'objets","Faites passer un objet autour de tout le groupe, trois tours, sans utiliser les mains.",75],
 ["Le vocabulaire de survie","À tour de rôle, citez chacun un objet utile pour survivre. Pas de répétition, pas plus de 3 secondes d'hésitation. Deux tours complets.",80],
 ["Le portrait-robot","{A} dessine {B} en 45 secondes, sans regarder sa feuille. Le groupe doit reconnaître au moins trois détails.",60],
-["Le miroir","{A} et {B} se font face. {B} imite {A} comme un miroir pendant 30 secondes. Le groupe juge si l'illusion tient.",50],
 ["L'histoire à un mot","Racontez comment tout a commencé, un mot par personne, à tour de rôle. Il faut {N} mots et une histoire qui tient debout.",90],
-["Le cri de ralliement","Inventez un cri de guerre avec un geste, puis faites-le tous ensemble, parfaitement synchronisés.",60],
 ["Pierre-feuille-survie","{A} affronte {B}, le gagnant affronte {C}. Avant chaque manche, le groupe doit prédire le vainqueur. Deux bonnes prédictions suffisent.",70],
 ];
 
@@ -163,23 +155,21 @@ const DILEMMAS = [
 ["Un hélicoptère peut vous déposer plus loin, mais il fait un bruit terrible.",["Monter à bord","bonus+|capture",["Vol parfait. Le pilote vous offre un cadeau.","Le bruit attire l'ennemi. Quelqu'un ne remonte pas à temps…"]],["Continuer à pied","none",["Vos mollets vous détestent, mais tout va bien."]]],
 ["La dernière boîte de raviolis est périmée depuis 2009.",["La manger","heart+|heart-",["Étonnamment délicieuse. Le moral remonte !","C'était une très mauvaise idée."]],["La jeter à l'ennemi","bonus+",["En plein dans le mille. L'ennemi laisse tomber un objet utile."]]],
 ["Un enfant vous propose une carte au trésor contre toutes vos chaussettes.",["Accepter l'échange","bonus+",["La carte est vraie ! Vos pieds, eux, sont gelés."]],["Refuser","none",["Il vous regarde partir, déçu, avec déjà 40 paires de chaussettes."]]],
-["Les envahisseurs proposent une trêve : une danse contre la paix, pour cinq minutes.",["Danser tous ensemble","heart+",["Dansez pour de vrai, dix secondes ! L'ennemi est ému et vous rend des forces."]],["Refuser fièrement","heart-",["Ils sont vexés. Très vexés."]]],
+["Les envahisseurs proposent une trêve : une danse contre la paix, pour cinq minutes.",["Danser tous ensemble","heart+",["Vous dansez très mal. L'ennemi est ému et vous rend des forces."]],["Refuser fièrement","heart-",["Ils sont vexés. Très vexés."]]],
 ["Vous pouvez dormir dans un palace abandonné ou dans une cave humide.",["Le palace","heart+|capture",["Draps en soie, petit déjeuner : vous revivez.","Le service d'étage était assuré par l'ennemi."]],["La cave","none",["Personne ne vous a trouvés. L'odeur, elle, vous a trouvés."]]],
 ["Une radio crache un message : « Rendez-vous au stade, venez seuls. »",["Y aller","bonus+|heart-",["Un ravitaillement vous attendait au milieu du terrain !","C'était une tombola truquée par l'ennemi."]],["Éteindre la radio","none",["Le message suivant disait : « Tant pis, on garde les pizzas. »"]]],
 ["Un distributeur fonctionne encore. Il reste une seule pièce.",["Barre chocolatée","heart+",["Une demi-bouchée chacun. C'est le plus beau jour de l'invasion."]],["Boîte mystère","bonus+|none",["Un vrai kit de survie !","Un porte-clés. C'est… un porte-clés."]]],
 ["Votre voiture peut embarquer soit l'essence, soit la trousse de secours.",["L'essence","bonus+",["Vous roulez loin devant l'ennemi."]],["La trousse","heart+",["Tout le monde a droit à un pansement à motifs."]]],
-["Une vieille dame bloque la route avec une fourche et exige un compliment.",["La complimenter","heart+",["Faites-lui un vrai compliment à voix haute ! Elle vous offre de la soupe."]],["Contourner","heart-",["Elle vise très bien."]]],
+["Une vieille dame bloque la route avec une fourche et exige un compliment.",["La complimenter","heart+",["« Quelle belle fourche. » Elle rougit et vous offre de la soupe."]],["Contourner","heart-",["Elle vise très bien."]]],
 ["Vous découvrez le journal intime du chef des envahisseurs.",["Le lire à voix haute","bonus+",["Page 12 : il a peur du noir. Voilà qui est utile."]],["Le rendre poliment","heart+",["Il est touché et ordonne un cessez-le-feu, très bref."]]],
 ];
 
 /* Sauvetages : [consigne, durée] ; {P} = prisonnier */
 const RESCUES = [
 ["{P} mime la cachette de la clé : un objet de cette pièce. Le groupe doit le trouver.",45],
-["Tout le groupe pousse le cri de l'envahisseur en même temps pour créer une diversion. {P} juge s'il est convaincant.",30],
 ["{P} mime trois animaux à la suite. Le groupe doit les trouver tous les trois.",45],
 ["{A} affronte le geôlier : pierre-feuille-ciseaux contre {B}, en deux manches gagnantes. Si {A} gagne, {P} est libre.",40],
 ["Le groupe doit toucher cinq objets rouges différents dans la pièce, puis revenir à sa place.",40],
-["Faites une chaîne humaine jusqu'à {P} sans qu'aucune main ne se lâche.",30],
 ["{P} mime son plat préféré. Le groupe a trois essais pour le trouver.",45],
 ["Citez dix villes françaises à tour de rôle, sans répétition et sans hésiter.",35],
 ["{A} doit faire rire {P} sans le toucher. {P} résiste comme il peut.",40],

@@ -33,7 +33,7 @@ function duelEnd(w,c={}){const D=G.duo,T=D.teams,l=1-w,k=D.mise,dit=[];D.dueled=
  else if(k==='coeur'){perd(l);dit.push(`${Les(l)} perdent un cœur.`)}
  else if(k==='vol'){perd(l);T[w].hearts=Math.min(maxH(),T[w].hearts+1);dit.push(`${Les(w)} volent un cœur aux <span class="eq${l}">${T[l].name}</span>.`)}
  else if(k==='bonus'){gainT(w,2);dit.push(`${Les(w)} gagnent deux éclats de bonus.`)}
- else if(k==='gage')dit.push(`<span class="who">${esc(pick(T[l].names))}</span> paie pour toute l'équipe et ${draw(FORFEITS,'gage')}`);
+ else if(k==='gage')dit.push(`<span class="who">${esc(pick(T[l].names))}</span> paie pour toute l'équipe et ${draw(FORFEITS,'gage2')}`);
  else if(T[w].sab<SAB_MAX){T[w].sab++;dit.push(`${Les(w)} gagnent un sabotage, à lancer quand ils veulent.`)}else dit.push('Leur réserve de sabotages est déjà pleine.');
  if(w>=0&&c.sabs&&c.sabs[l]==='prix'&&!T[l].out&&T[l].hearts>0){perd(l);dit.push(`Double peine : ${les(l)} perdent un cœur de plus.`)}
  if(w>=0){Scene.cheer=2;Scene.confetti();Snd.good()}else Snd.boom();G.phase='duo';save();hud();

@@ -30,17 +30,12 @@ const SOLOS = [
 ["Le visage de marbre","{A} garde son sérieux pendant 25 secondes. Tout le groupe essaie de déclencher un rire, sans toucher.",35],
 ["Le vendeur de l'extrême","{A} vend l'objet le plus proche comme s'il allait sauver l'humanité. Le groupe décide s'il achète.",45],
 ["Mémoire de chef","{A} ferme les yeux et cite de mémoire un vêtement porté par cinq personnes différentes, avec sa couleur.",50],
-["Le bruiteur","{A} imite trois bruits avec sa bouche. Le groupe doit tous les reconnaître.",50],
 ["L'interview exclusive","{A} répond à cinq questions du groupe sans jamais dire « oui » ni « non ».",50],
-["Le monologue tragique","{A} lit à voix haute son dernier message anodin comme si c'était une scène de film dramatique.",45],
 ["Le mime minute","{A} mime son métier ou sa passion. Le groupe doit trouver en moins d'une minute.",60],
 ["Dix en vingt","{A} cite dix choses qui commencent par la première lettre de son prénom.",40],
-["Le compliment en série","{A} fait un compliment sincère et différent à chaque personne, sans pause de plus de trois secondes.",60],
 ["Le guide touristique","{A} fait visiter la pièce comme un monument historique, avec au moins trois dates inventées.",50],
 ["L'imitateur","{A} imite quelqu'un de connu ou un invité. Le groupe doit trouver qui c'est.",50],
 ["La tirade à l'envers","{A} compte de 40 à 0, de quatre en quatre, sans se tromper.",35],
-["Le doubleur","{A} invente les pensées de l'envahisseur affiché à l'écran pendant 20 secondes, avec la voix.",40],
-["La signature","{A} invente une pose de super-héros et un nom de super-héros. Le groupe valide si c'est crédible.",35],
 ["L'équilibriste","{A} traverse la pièce avec un objet sans danger posé sur la tête, sans les mains.",40],
 ];
 

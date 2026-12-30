@@ -29,11 +29,7 @@ Object.assign(ACCEPT,{"Ton prénom":["prenom","nom","ton nom","mon prenom"],"Une
 
 /* Défis de scène : [titre, consigne, secondes]. La salle vote, donc la consigne dit ce qui compte. */
 CHALLENGES.push(
-["Chorégraphie express","{A}, {B} et {C} enchaînent quatre mouvements, deux fois de suite, à l'identique. Le moindre décalage fait tout rater.",60],
-["Squats synchronisés","{A}, {B} et {C} font 10 squats en se tenant par les épaules, sans se désynchroniser. On peut remplacer les squats par des applaudissements en rythme.",45],
 ["La caricature","{A} imite quelqu'un de la pièce, sans parler. {B} et {C} ont deux essais pour trouver qui c'est.",45],
 ["Une phrase chacun","{A}, {B} et {C} racontent une histoire de neuf phrases, une chacun, sans hésiter plus de trois secondes.",60],
-["Course au ralenti","{A}, {B} et {C} miment une course au ralenti. Le dernier arrivé gagne, mais personne ne doit s'arrêter de bouger.",45],
-["Météo de l'apocalypse","{A} présente la météo pendant 20 secondes. {B} et {C} glissent chacun un mot absurde, et {A} doit placer les deux.",60],
-["Photo ratée","Au bout de cinq secondes, tout le groupe se fige dans la pose la plus ridicule possible. Personne ne rit ni ne bouge pendant 15 secondes.",40]
+["Météo de l'apocalypse","{A} présente la météo pendant 20 secondes. {B} et {C} glissent chacun un mot absurde, et {A} doit placer les deux.",60]
 );
