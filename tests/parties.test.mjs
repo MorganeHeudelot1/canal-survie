@@ -78,10 +78,32 @@ test('les cœurs restants aident au combat final, sauf en cauchemar', async () =
 test('la difficulté change les cœurs, les chronos et le nombre de questions', async () => {
   const p = await nav.newPage(); await p.goto(page);
   const r = await p.evaluate(() => ['detente', 'normal', 'cauchemar'].map(l => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = l; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'quiz', cat: 'quiz', lv: 1, done() {} }); C.go(); return [G.hearts, C.time, document.querySelectorAll('#cb .pips i').length]; }));
-  assert.deepEqual(r, [[5, 88, 3], [4, 68, 4], [3, 56, 4]]);
+  assert.deepEqual(r, [[5, 32, 3], [4, 23, 4], [3, 17, 4]]);
   await p.close();
 });
 
+test('chrono par question : une question ratée au temps ne termine pas le quiz', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(async () => { conf.names = ['Léa', 'Karim', 'Jules']; conf.duo = false; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'quiz', cat: 'quiz', lv: 2, risky: false, done() {} }); C.go(); const t = C.time; C.left = .05;
+    await new Promise(r => setTimeout(r, 400)); const apres = [!!C, document.querySelectorAll('#cb .pips .k').length]; C.left = 3; document.querySelector('#cf .main').click(); return [...apres, C.left === t, C.hold]; });
+  assert.deepEqual(r, [true, 1, true, false]); await p.close();
+});
+test('les défis physiques gardent leur durée, même en cauchemar', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = 'cauchemar'; setup(); start(); clearT(); G.inv = 'toast'; let ok = true; for (let i = 0; i < 40; i++) { challenge({ kind: 'challenge', cat: 'defi', lv: 2, risky: false, done() {} }); ok = ok && CHALLENGES.some(x => x[2] === C.time && UI.textContent.includes(x[0].slice(0, 6))); } return ok; });
+  assert.ok(r); await p.close();
+});
+test('zone rouge : annoncée une fois, puis un échec coûte deux cœurs et une réussite donne un éclat', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], expertAt: [], chef: 'Léa', mandat: 99, solo: null, step: 6 }); Scene.wideTo = 0;
+    const o = { kind: 'quiz', cat: 'quiz', risky: false }; hub(); const l = [red(), document.querySelector('.paths') !== null]; G.step = 7; hub(); l.push(UI.textContent.includes('Fini de rire')); hub(); l.push(document.querySelector('.paths') !== null); result.c = null; result(false, o); l.push(G.hearts); result.c = null; result(true, o); l.push(G.frag, G.hearts); return l; });
+  assert.deepEqual(r, [false, true, true, true, 2, 1, 2]); await p.close();
+});
+test('capture : c\'est la personne qui s\'est le plus trompée', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; return [...Array(20)].every(() => { G.caught = []; for (const n in G.stats) G.stats[n].caught = 0; return capture({ fautes: { Karim: 1, Tom: 3 } }) === 'Tom'; }); });
+  assert.ok(r); await p.close();
+});
 test('variété : un seul quiz classique, pas deux épreuves de la même famille à la suite', async () => {
   const p = await nav.newPage(); await p.goto(page);
   const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; let suite = 0; const cats = ['enigme', 'defi', 'enigme', 'quiz', 'enigme'];

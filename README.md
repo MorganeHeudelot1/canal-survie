@@ -38,6 +38,13 @@ Avec les téléphones, le chef n'a aucun bouton « Réussi ».
 - **Mimes, mots interdits, dessins :** la première bonne réponse écrite compte.
 - **Défis physiques :** le jeu ne peut pas les voir. Les invités qui ne participent pas votent anonymement, et il faut deux tiers de « Réussi ».
 
+### Ce qui met la pression
+
+- **Un chrono par question :** environ 13 secondes au quiz et 10 au vrai ou faux en Corsé, moins ensuite. Une question sans réponse est perdue, mais l'épreuve continue.
+- **Une vraie part du groupe doit trouver :** un tiers en Détente, la moitié en Corsé, 60 % en Féroce, deux tiers en Cauchemar. Ne pas répondre compte comme une erreur.
+- **Le moins bon est capturé** quand une épreuve risquée de connaissances ou de mémoire est ratée.
+- **Zone rouge :** dans le dernier tiers de la route, un échec coûte un cœur de plus et une réussite rapporte un éclat (sauf en Détente).
+
 ### Les tournées du groupe
 
 Une à trois fois par partie, l'envahisseur exige 2, 3 ou 4 verres selon le nombre d'invités. Chacun répond en secret 0, 1 ou 2, et la télé ne montre jamais qui a dit 0. Le contenu du verre est libre : alcool, sirop, soda, citron. S'il manque des verres, une épreuve les remplace. Une personne prend au plus 2 verres par tournée et 3 par partie. Pas d'alcool pour les conducteurs ni les mineurs.

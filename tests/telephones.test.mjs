@@ -38,17 +38,25 @@ const jouer = (kind, extra = {}) => tv.evaluate(([kind, extra]) => {
   window.fin = null; challenge({ kind, cat: 'quiz', risky: false, lv: 1, seul: kind === 'solo' ? ['Karim'] : undefined, ...extra, done: ok => { window.fin = { ok }; } }); (C.prep || C.go)();
 }, [kind, extra]);
 
-test('quiz : la majorité décide et chacun voit son résultat', { timeout: 60000 }, async () => {
+test('quiz : chacun voit son résultat', { timeout: 60000 }, async () => {
   await jouer('quiz');
   const bonne = await tv.evaluate(() => C.answer);
   assert.ok(!(await tel.content()).includes('"answer"'));
   await tel.waitForFunction(() => document.querySelectorAll('main .col button').length === 4); await tel.locator('main .col button').nth(bonne).click();
-  await tv.waitForSelector('.tally div');
   await tv.waitForSelector('#ui .good', { timeout: 8000 });
   await tel.waitForSelector('text=Bien vu !');
   assert.equal(await tv.evaluate(() => G.stats.Morgane.good), 1);
 });
 
+test('quiz : la réponse la plus donnée ne suffit plus, il faut la moitié du groupe', { timeout: 30000 }, async () => {
+  for (const [justes, attendu] of [[2, 'k'], [3, 'g']]) {
+    await tv.evaluate(() => { stopC(); G.level = 'normal'; }); await jouer('quiz'); await tel.waitForSelector('.tps i');
+    await tv.evaluate(justes => { const o = Tel.cur.options, bon = o[C.answer].v, faux = o.filter(x => x.v !== bon); Tel.ans = Object.fromEntries(Tel.voters().map((n, i) => [n, i < justes ? bon : faux[i % 3].v])); Tel.decide(); }, justes);
+    assert.equal(await tv.locator('#cb .pips i').first().getAttribute('class'), attendu); assert.match(await tv.locator('#cb .hint').first().innerText(), /il en fallait 3/);
+    assert.equal(await tv.evaluate(() => Object.keys(C.fautes).length), 6 - justes);
+  }
+  await tv.evaluate(() => { stopC(); show(''); });
+});
 test('mots interdits : le mot reste secret et la bonne réponse écrite compte', { timeout: 30000 }, async () => {
   await jouer('taboo');
   const { mot, qui } = await tv.evaluate(() => ({ mot: Object.values(Tel.cur.prive)[0].q.split(' : ')[1], qui: Object.keys(Tel.cur.prive)[0] }));
