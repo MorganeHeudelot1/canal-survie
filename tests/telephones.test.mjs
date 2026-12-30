@@ -34,7 +34,7 @@ test('les invités apparaissent à la télé en rejoignant', async () => {
 });
 
 const jouer = (kind, extra = {}) => tv.evaluate(([kind, extra]) => {
-  if (!G.on) { start(); clearT(); G.inv = 'alien'; Scene.setInv('alien'); Scene.wideTo = 0; Scene.side = 0; Scene.showPeople = 1; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; syncPeople(); }
+  if (!G.on) { start(); clearT(); G.inv = 'alien'; Scene.setInv('alien'); Scene.wideTo = 0; Scene.side = 0; Scene.showPeople = 1; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; syncPeople(); }
   window.fin = null; challenge({ kind, cat: 'quiz', risky: false, lv: 1, seul: kind === 'solo' ? ['Karim'] : undefined, ...extra, done: ok => { window.fin = { ok }; } }); (C.prep || C.go)();
 }, [kind, extra]);
 
@@ -192,7 +192,7 @@ test('coffre : une égalité déclenche un second vote', { timeout: 40000 }, asy
 });
 
 test('le chemin se vote et la mission secrète arrive en privé', { timeout: 40000 }, async () => {
-  await tv.evaluate(() => { stopC(); G.events = []; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; hub(); }); await tel.waitForSelector('text=on va où');
+  await tv.evaluate(() => { stopC(); G.events = []; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; hub(); }); await tel.waitForSelector('text=on va où');
   await tel.locator('main .col button').first().click(); await tv.waitForFunction(() => Scene.cb || C || UI.querySelector('.arrive'), null, { timeout: 8000 });
   await tv.evaluate(() => { Scene.cb = null; Scene.walk = 0; stopC(); G.mission = { who: 'Morgane', txt: 'Mission test', end: 99 }; hub(); });
   await tel.waitForSelector('text=Ma mission secrète');
