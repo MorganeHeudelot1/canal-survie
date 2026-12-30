@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
-const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX,ANAGRAMMES}')();
+const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX,ANAGRAMMES,THEMES,PRIX,CLINS,PAREIL}')();
 const sansDoublon = (l, nom) => assert.equal(new Set(l).size, l.length, `doublon dans ${nom}`);
 
 test('quiz : 4 réponses différentes et un niveau de 1 à 3', () => {
@@ -64,4 +64,9 @@ test('les anagrammes acceptées ont bien les lettres du mot', () => {
 
 test('chaque réponse corrigée à la main a sa variante acceptée', () => {
   for (const rep of Object.keys(D.ACCEPT)) assert.ok(D.RIDDLES.some(r => r[2] === rep), rep);
+});
+
+test('galerie : sujets, prix et légendes sans doublon ni balise inconnue', () => {
+  for (const k of ['THEMES', 'PRIX', 'CLINS', 'PAREIL']) { sansDoublon(D[k], k); for (const x of D[k]) assert.ok(!/\{(?![PATXI]\})/.test(x), x); }
+  assert.ok(D.THEMES.every(x => !/\{[ATXI]\}/.test(x)) && D.PRIX.length >= 8 && D.CLINS.filter(x => !/\{[PX]\}/.test(x)).length >= 10);
 });

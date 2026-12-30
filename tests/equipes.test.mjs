@@ -139,7 +139,7 @@ test('reprendre une partie, ajouter un retardataire, garder trois personnes par 
   await partie(); await tv.click('text=En route'); const r = await tv.evaluate(() => { const d = JSON.parse(localStorage.getItem('canal-survie-partie')); halt(); resume(d); addGuest('Zoé'); G.stats['Zoé'] = { caught: 0, drinks: 0, picked: 0 }; return [G.duo.cur, G.names.length, roster().length, canDrop('Sofia'), canDrop('Zoé')]; });
   assert.deepEqual(r, [0, 4, 7, false, true]); await tv.evaluate(() => { dropGuest('Zoé'); });
 });
-for (const kind of ['d_ordre', 'd_temoin', 'd_fils', 'd_accord', 'd_pareil', 'd_liste', 'd_dessin', 'd_mime', 'd_mytho', 'd_reflexe', 'd_experts', 'd_chefs'])
+for (const kind of ['d_ordre', 'd_temoin', 'd_fils', 'd_accord', 'd_pareil', 'd_liste', 'd_dessin', 'd_mime', 'd_mytho', 'd_reflexe', 'd_experts', 'd_chefs', 'd_galerie'])
   test(`${kind} : se joue jusqu'au bout au téléphone et tient à l'écran`, { timeout: 60000 }, async () => {
     await partie(); await tv.evaluate(kind => { G.duo.mises = ['sab']; duel({ kind }); }, kind); await W(100); await tv.click('.foot .main'); const fin = Date.now() + 50000, trop = new Set(); let tour = 0;
     while (await tv.evaluate(() => !!C)) {
@@ -151,6 +151,21 @@ for (const kind of ['d_ordre', 'd_temoin', 'd_fils', 'd_accord', 'd_pareil', 'd_
     }
     assert.deepEqual([...trop], [], 'déborde'); assert.equal(await tv.evaluate(() => G.duo.dueled), 0); assert.ok(await tv.locator('h1.verdict').count());
   });
+test('galerie : tout le monde dessine, deux prix, puis les dessins ressurgissent partout', { timeout: 60000 }, async () => {
+  await partie(); await tv.evaluate(() => { G.duo.mises = ['sab']; duel({ kind: 'd_galerie' }); }); await W(100); await tv.click('.foot .main'); await W(250); await photo('70');
+  await tel.waitForSelector('.toile'); const b = await tel.locator('.toile').boundingBox(); await tel.mouse.move(b.x + 30, b.y + 30); await tel.mouse.down(); for (let i = 1; i < 14; i++) { await tel.mouse.move(b.x + 30 + i * 15, b.y + 30 + (i % 4) * 25); await W(25); } await tel.mouse.up(); await W(300); await tel.click('text=J\'ai fini'); await tel.waitForSelector('text=C\'est dans la boîte');
+  for (const [i, n] of [...A.slice(1), ...B].entries()) { await envoyer(n, `~${10 + i * 9},10;${20 + i * 9},60;${15 + i * 9},80;50,50;20,30`); await W(110); await envoyer(n, 'J\'ai fini'); }
+  await tv.waitForSelector('.expo'); assert.equal(await tv.locator('.expo img').count(), 6); assert.ok(!/Morgane|Karim|Sofia/.test(await tv.locator('#cb').innerText()), 'dessins anonymes'); await photo('71');
+  await voit('Karim', 't', 'choix'); assert.equal(dernier('Karim').o.length, 5); assert.ok(!dernier('Karim').o.some(o => o.v === 'Karim'), 'pas son propre dessin');
+  for (let tour = 0; tour < 2; tour++) { await tel.click('.col button >> nth=0'); const g = tour ? 'Tom' : 'Sofia'; for (const n of [...A.slice(1), ...B]) await envoyer(n, n === g ? 'Karim' : g); await tv.waitForSelector('.laureat'); assert.match(await tv.locator('.laureat').innerText(), new RegExp(g)); if (!tour) await photo('72'); await tv.click('#cf .main'); await W(250); }
+  await tv.waitForSelector('h1.verdict'); assert.deepEqual(await tv.evaluate(() => [G.album.length, G.album.filter(d => d.prix).map(d => d.n).sort(), G.duo.teams[1].sab]), [6, ['Sofia', 'Tom'], 1]);
+  assert.ok(await tv.evaluate(() => { clinT = -1e9; clinN = 9; clin(); return new Promise(r => setTimeout(() => r(!document.querySelector('#clin')), 1200)); }), 'pas de rappel juste après');
+  await tv.evaluate(() => { G.nch++; clinT = -1e9; clinN = 9; clin(); }); await tv.waitForSelector('#clin img', { timeout: 4000 }); await photo('73'); assert.ok(!/\{|undefined/.test(await tv.locator('#clin').innerText()));
+  await tv.evaluate(() => { duel({ kind: 'd_reflexe' }); C.go(); }); assert.equal(await tv.locator('#clin').count(), 0, 'rien par-dessus une épreuve'); assert.equal(await tv.evaluate(() => intrusDessin(3).length), 3); await tv.evaluate(() => stopC());
+  const q = await tv.evaluate(() => { memo('« Qui ? » Qui avez-vous désigné ?', 'Karim'); memo('Vrai ?', true, [{ v: true, t: 'Vraie' }, { v: false, t: 'Inventée' }]); return questionsSoir().map(x => [x.opts.some(o => o.v === x.good), new Set(x.opts.map(o => o.v)).size === x.opts.length]); }); assert.equal(q.length, 4); assert.ok(q.flat().every(Boolean));
+  await tv.evaluate(() => { G.duo.gal = 1; G.duo.round = G.total - 3; G.duo.teams.forEach(t => t.step = G.total - 3); G.duo.plan = [...'C'.repeat(G.total)]; hub(); }); assert.equal(await tv.evaluate(() => C.o.kind), 'd_souvenir'); await tv.click('.foot .main'); await W(200); await photo('74'); await tv.evaluate(() => { stopC(); G.duo.teams[0].out = true; G.duo.teams[1].out = true; everyone(); finish(false); });
+  await tv.click('text=Voir l\'album'); assert.equal(await tv.locator('#modal .expo img').count(), 6); await photo('75'); await tv.click('text=Fermer l\'album');
+});
 test('une partie à deux équipes se joue sans toucher à l\'ordinateur', { timeout: 280000 }, async () => {
   const e = await nav.newPage({ viewport: { width: 1280, height: 720 } }); e.on('pageerror', x => erreurs.push('partie : ' + x.message)); await e.goto(base); await e.waitForFunction(() => Tel.room); const salle = await e.evaluate(() => Tel.room.code);
   await e.evaluate(() => { conf.names = []; conf.len = 'court'; conf.duo = true; conf.level = 'detente'; const s = setTimeout; window.setTimeout = (f, ms) => s(f, Math.min(ms || 0, 40 + (ms || 0) / 12)); Scene.go = (p, cb) => { Scene.place = p; s(cb, 30); }; window.vus = []; const d = duel; duel = o => { d(o); vus.push(C.o.kind); }; setup(); });

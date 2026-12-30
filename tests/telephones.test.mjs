@@ -207,14 +207,14 @@ test('la saisie en cours survit à l\'arrivée des autres réponses', { timeout:
   await new Promise(r => setTimeout(r, 1200)); assert.equal(await tel.locator('main input').inputValue(), 'une réponse en cou');
 });
 
-for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai', 'rebus', 'zoom', 'bombe', 'tele', 'dossier', 'mytho', 'auteur', 'chrono', 'temoin', 'ordre', 'indice', 'tete', 'dessin', 'fragments', 'dilemma', 'challenge', 'solo', 'mime', 'taboo', 'liste', 'memo', 'intrus', 'maze'])
+for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai', 'rebus', 'zoom', 'bombe', 'tele', 'dossier', 'mytho', 'auteur', 'chrono', 'temoin', 'ordre', 'indice', 'tete', 'dessin', 'galerie', 'fragments', 'dilemma', 'challenge', 'solo', 'mime', 'taboo', 'liste', 'memo', 'intrus', 'maze'])
   test(`${kind} va jusqu'au bout avec des téléphones`, { timeout: 90000 }, async () => {
     await jouer(kind);
     const fin = Date.now() + 80000;
     while (!(await tv.evaluate(() => window.fin))) {
       assert.ok(Date.now() < fin, `${kind} bloqué : ${await tv.locator('#ui').innerText()}`);
       await tel.evaluate(() => { const b = document.querySelector('main .stop, main .col button:not(.on)'); if (b && !document.querySelector('main button.on')) b.click(); const i = document.querySelector('main input[type=text]'); if (i && !i.dataset.f) { i.dataset.f = 1; i.value = '123'; i.form.requestSubmit(); } const g = document.querySelector('main .col button.go, main form button.go, main .z > button.go'); if (g && !i && !g.dataset.f) { g.dataset.f = 1; g.click(); } });
-      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime', 'dessin', 'ordre', 'temoin', 'tete', 'dossier', 'mytho', 'auteur'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
+      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime', 'dessin', 'ordre', 'temoin', 'tete', 'dossier', 'mytho', 'auteur', 'galerie'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
       await new Promise(r => setTimeout(r, 400));
     }
   });

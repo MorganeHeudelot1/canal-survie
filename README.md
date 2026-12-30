@@ -77,6 +77,12 @@ Les épreuves risquées, solos, experts et missions rapportent un éclat. Trois 
 
 Sans téléphones, le mode marche aussi : les duels se jouent à l'oral ou en face à face, sans pronostics ni hantise.
 
+### La galerie et les souvenirs
+
+Avec les téléphones, une fois en début de partie, tout le monde dessine le même sujet (« Karim un lundi matin », « Un cheval, de mémoire »). Les dessins sont exposés sans les noms, puis le groupe remet deux prix. Ces dessins ressurgissent ensuite sans prévenir : fausses informations à côté de l'écran, leurres dans les réflexes, parasites, drapeau du chef final. Vers la fin, le quiz de la soirée pose des questions sur ce qui a été dessiné, voté, raconté et écrit. L'album complet s'ouvre depuis l'écran de fin. Tout reste sur l'ordinateur qui fait tourner le jeu.
+
+Sujets, prix et légendes : `THEMES`, `PRIX` et `CLINS` dans `src/contenu-pop.js`.
+
 ### Le chef, les experts et les solos
 
 - **Chef :** élu par le groupe, il change plusieurs fois par partie. Il tranche les égalités et passe une épreuve en solo.
@@ -124,6 +130,7 @@ npm run test:parties
 | `src/contenu-roles.js` | Spécialités des experts et épreuves en solo |
 | `src/contenu-epreuves.js` | Questions difficiles, classements, mots à dessiner, réponses acceptées par énigme |
 | `src/epreuves.js` | Vérification des réponses écrites, éclats de bonus, tournées, nouvelles épreuves |
+| `src/souvenirs.js` | Galerie de dessins, prix, rappels surprises, quiz de la soirée, album |
 | `src/communes.js` | Manches communes : enjeux, sabotages, duels, tournée des deux camps, déroulé des parties (`PLAN`) |
 | `src/equipes.js` | Mode deux équipes : tours, duels, sabotages, fantômes, alliance ou trahison |
 | `src/contenu-perso.js`, `src/perso.js` | Dossiers : questions sur les invités et leurs trois épreuves |
