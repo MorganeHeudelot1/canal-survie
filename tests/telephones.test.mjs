@@ -138,7 +138,7 @@ test('épreuve du chef : une seule personne répond', { timeout: 60000 }, async 
   await tv.waitForFunction(() => window.fin && window.fin.ok);
 });
 test('expert : la spécialité annoncée est prise en compte, avec l\'avis du groupe', { timeout: 60000 }, async () => {
-  await tv.evaluate(() => { stopC(); clearT(); const r = Math.random; Math.random = () => 0.1; G.experts = []; G.themes = []; G.spec = { Morgane: 'Les volcans' }; expert(); Math.random = r; });
+  await tv.evaluate(() => { stopC(); clearT(); const r = Math.random; Math.random = () => 0.1; G.experts = []; G.themes = []; G.xp = false; G.spec = { Morgane: 'Les volcans' }; expert(); Math.random = r; });
   await tv.waitForSelector('text=Les volcans'); await tel.click('.cmds >> text=Passer l\'examen'); await tel.click('.cmds >> text=Lancer le chrono');
   await tel.click('.cmds >> text=Demander l\'avis du groupe');
   await tv.waitForFunction(() => C && C.hold === false && document.querySelector('#cb .tally'), null, { timeout: 12000 });
@@ -179,7 +179,7 @@ for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai'
     while (!(await tv.evaluate(() => window.fin))) {
       assert.ok(Date.now() < fin, `${kind} bloqué : ${await tv.locator('#ui').innerText()}`);
       await tel.evaluate(() => { const b = document.querySelector('main .stop, main .col button:not(.on)'); if (b && !document.querySelector('main button.on')) b.click(); const i = document.querySelector('main input[type=text]'); if (i && !i.dataset.f) { i.dataset.f = 1; i.value = '123'; i.form.requestSubmit(); } const g = document.querySelector('main .col button.go, main form button.go, main .z > button.go'); if (g && !i && !g.dataset.f) { g.dataset.f = 1; g.click(); } });
-      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime', 'dessin'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
+      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime', 'dessin', 'ordre', 'temoin', 'tete'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
       await new Promise(r => setTimeout(r, 400));
     }
   });
