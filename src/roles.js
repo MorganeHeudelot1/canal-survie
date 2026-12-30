@@ -9,13 +9,13 @@ const bump=(n,k,v=1)=>{const s=G.stats[n];if(s)s[k]=(s[k]||0)+v};
 
 /* qui tient la télécommande : l'hôte choisi, sinon le premier téléphone connecté */
 Tel.remote=function(){const l=this.players.filter(p=>p.la).map(p=>p.name||p.nom);return l.includes(conf.hote)?conf.hote:l[0]};
-Tel.commands=function(){const m=!!MO.innerHTML,l=[...document.querySelectorAll(m?'#modal button':G&&!G.on&&$('#nm')?'#ui .foot .main':'#ui .foot button, #ui .hero .row button, #curse button')].filter(b=>!b.disabled).map(b=>({t:b.textContent.replace(/\s+/g,' ').trim(),on:b.classList.contains('on'),m:b.classList.contains('main'),b}));
+Tel.commands=function(){const m=!!MO.innerHTML,l=[...document.querySelectorAll(m?'#modal button':G&&!G.on&&$('.lobby')?'#ui .foot .main':'#ui .foot button, #ui .hero .row button, #curse button')].filter(b=>!b.disabled).map(b=>({t:b.textContent.replace(/\s+/g,' ').trim(),on:b.classList.contains('on'),m:b.classList.contains('main'),b}));
  if(!m&&C&&C.running&&!C.paused&&!C.hold&&!C.nochrono)l.push({t:'Pause',b:{click(){if(C){C.paused=true;C.draw()}}}});if(!m&&Pilote.actif()&&!Pilote.stop&&Pilote.sig&&Pilote.sig.classList)l.push({t:'Attendre un peu',b:{click(){Pilote.attendre()}}});return l.filter((x,i)=>x.t&&l.findIndex(y=>y.t===x.t)===i).slice(0,30)};
 
-/* vote du groupe pour choisir une personne ; à l'oral, on touche son prénom */
-function vote({titre,texte,q,noms,cb,col}){if(noms.length===1)return cb(noms[0]);G.phase='vote';const live=Tel.live();
- show(`<div class="panel"><div class="head" ${col?`style="background:${col};color:#fff"`:''}><h2>${titre}</h2></div><div class="body"><p class="q">${texte}</p>${live?'<div id="tl"></div>':`<p class="lead">À trois, chacun montre quelqu'un du doigt. Touchez le prénom choisi.</p>`}</div><div class="foot" id="tf">${live?'':noms.map(n=>btn(esc(n),()=>cb(n))).join('')}</div></div>`,1);
- if(live){Tel.ask({key:'v'+(++uid),type:'choix',q,s:'Vote secret. Vous ne pouvez pas voter pour vous.',sansSoi:1,egal:1,options:noms.map(n=>({v:n,t:n})),done:cb});Tel.draw()}}
+/* vote du groupe pour choisir une personne */
+function vote({titre,texte,q,noms,cb,col}){if(noms.length===1)return cb(noms[0]);G.phase='vote';
+ show(`<div class="panel"><div class="head" ${col?`style="background:${col};color:#fff"`:''}><h2>${titre}</h2></div><div class="body"><p class="q">${texte}</p><div id="tl"></div></div><div class="foot" id="tf"></div></div>`,1);
+ Tel.ask({key:'v'+(++uid),type:'choix',q,s:'Vote secret. Vous ne pouvez pas voter pour vous.',sansSoi:1,egal:1,options:noms.map(n=>({v:n,t:n})),done:cb});Tel.draw()}
 
 /* grand portrait animé */
 function portrait(n,titre,texte,foot,mode){Snd.good();Scene.confetti();Scene.hot=[n];
@@ -34,7 +34,7 @@ function election(){const old=G.chef,lost=old&&G.caught.includes(old),gone=old&&
 /* ---- épreuve en solo ---- */
 function solo(){G.solo=null;save();const n=G.chef;Snd.siren();
  plain('L\'épreuve du chef',`<p class="q"><span class="who">${esc(n)}</span>, c'est le moment de briller. Une épreuve pour une seule personne.</p><p class="lead">Réussie, elle rapporte un éclat de bonus au groupe. Ratée, un simple gage. Le chef peut aussi envoyer quelqu'un d'autre.</p>`,btn('J\'y vais',()=>soloGo(n),'main')+btn('Je désigne quelqu\'un',()=>plain('Qui le chef envoie-t-il ?',`<p class="q">${esc(n)} choisit une personne de confiance.</p>`,free().filter(x=>x!==n).map(x=>btn(esc(x),()=>soloGo(x))).join('')+btn('Finalement, j\'y vais',()=>soloGo(n),'quiet'))))}
-function soloGo(n){G.phase='jeu';mark([n]);const k=least((Tel.live()?['solo','solo','chrono','calc','temoin','estim','vrai','ordre']:['solo','solo','solo','chrono','calc','temoin','estim','vrai']).filter(k=>k!==G.lastSolo));G.lastSolo=k;
+function soloGo(n){G.phase='jeu';mark([n]);const k=least(['solo','solo','chrono','calc','temoin','estim','vrai','ordre'].filter(k=>k!==G.lastSolo));G.lastSolo=k;
  challenge({kind:k,cat:'quiz',risky:false,lv:1,seul:[n],solo:1,titre:`${n} en solo`,done:(ok,c)=>{if(ok)bump(n,'solo');soloEnd(n,ok,c)}})}
 /* réussite : bonus et portrait ; échec : un gage, jamais de cœur perdu */
 function soloEnd(n,ok,c){const w=ok?gain():'';save();hud();const m=c.msg?esc(c.msg)+' ':'';

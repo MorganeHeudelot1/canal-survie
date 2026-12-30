@@ -4,7 +4,7 @@
    les votes se dépouillent tout seuls, et une décision qui traîne ouvre la télécommande à tout le monde. */
 const Pilote={vite:1,relais:false,sig:'',t0:0,stop:false,btn:null,
  RELAIS:20,
- actif(){return conf.auto===true&&!!(G&&G.on)&&Tel.live()},
+ actif(){return conf.auto===true&&!!(G&&G.on)},
  /* temps de lecture : plus l'écran est long, plus on attend ; les gages et les défis physiques demandent de la place */
  duree(b){const t=UI.textContent;if(/gage/i.test(b.textContent)||C&&!C.running&&['challenge','solo'].includes(C.o.kind))return 20;return clamp(3.5+t.split(/\s+/).length*.24,6,15)},
  /* le seul bouton évident de l'écran, jamais un bouton qui engage quelqu'un (boire, se porter volontaire) */

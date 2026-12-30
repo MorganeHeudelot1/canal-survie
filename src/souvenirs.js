@@ -38,7 +38,7 @@ const KIND6={
 };
 /* quand la galerie et le quiz de la soirée tombent-ils ? */
 function momentGalerie(cat){if(!G||G.duo||Tel.here().length<3)return null;if(!G.gal&&G.step>0&&(cat==='defi'||cat==='perso')){G.gal=1;return'galerie'}if(!G.souv&&G.step>=G.total*.6&&questionsSoir().length>3){G.souv=1;return'souvenir'}return null}
-function mancheSouvenir(){const D=G.duo;if(!duoLive())return null;if(!D.gal&&D.round>=(D.galAt||1)){D.gal=1;return'd_galerie'}if(!D.souv&&D.round>=G.total-3&&questionsSoir().length>3){D.souv=1;return'd_souvenir'}return null}
+function mancheSouvenir(){const D=G.duo;if(!D.gal&&D.round>=(D.galAt||1)){D.gal=1;return'd_galerie'}if(!D.souv&&D.round>=G.total-3&&questionsSoir().length>3){D.souv=1;return'd_souvenir'}return null}
 
 /* ---- le clin d'œil : un ancien dessin ressurgit à côté de l'écran, sans rien bloquer ---- */
 let clinT=0,clinN=0;

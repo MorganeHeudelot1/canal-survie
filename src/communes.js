@@ -23,9 +23,9 @@ function sabCommun(c){const D=G.duo,T=D.teams,qui=[0,1].filter(i=>(T[i].out||T[i
 function brouille(n,q,w){const k=C&&C.running&&C.sabs&&C.sabs[teamOf(n)];if(!k)return w;if(k==='gel'&&performance.now()-(q.t0||0)<5000)return{t:'info',q:'Doigts gelés !',s:'Votre téléphone dégèle dans quelques secondes…'};if(k==='flou'&&w.o&&w.o.length<5)return{...w,q:'Lunettes sales !',s:'Lisez à la télé, puis choisissez la bonne lettre.',o:w.o.map((o,i)=>({...o,l:undefined,t:o.l||'ABCD'[i]}))};return w}
 
 /* ---- une manche ---- */
-function duel(o={}){const D=G.duo;everyone();G.phase='duo';save();const live=duoLive();let l=o.final?['d_vite']:live?COMMUNES.filter(k=>!(D.faits=D.faits||[]).includes(k)):['d_vite','d_face','d_face'].filter(k=>k!==D.lastDuel);if(!l.length){D.faits=[];l=COMMUNES}
- const kind=o.kind||(!o.final&&mancheSouvenir())||(live?least(l):pick(fits(l)));D.lastDuel=kind;if(live&&!o.final)D.faits.push(kind);if(!o.final){D.mise=enjeu();Scene.go(PLACES[Math.floor(rnd(PLACES.length))],()=>{})}Snd.siren();
- challenge({kind,cat:'quiz',risky:false,lv:2,duel:1,final:o.final,adv:o.adv,mise:D.mise,titre:o.final?'Le duel final':`Manche ${D.round+1} : ${TITLE[kind].toLowerCase()}`,done:(_,c)=>o.final?duelFinal(c.win,o.adv):duelEnd(c.win,c)});if(live)sabCommun(C)}
+function duel(o={}){const D=G.duo;everyone();G.phase='duo';save();let l=o.final?['d_vite']:COMMUNES.filter(k=>!(D.faits=D.faits||[]).includes(k));if(!l.length){D.faits=[];l=COMMUNES}
+ const kind=o.kind||(!o.final&&mancheSouvenir())||least(l);D.lastDuel=kind;if(!o.final)D.faits.push(kind);if(!o.final){D.mise=enjeu();Scene.go(PLACES[Math.floor(rnd(PLACES.length))],()=>{})}Snd.siren();
+ challenge({kind,cat:'quiz',risky:false,lv:2,duel:1,final:o.final,adv:o.adv,mise:D.mise,titre:o.final?'Le duel final':`Manche ${D.round+1} : ${TITLE[kind].toLowerCase()}`,done:(_,c)=>o.final?duelFinal(c.win,o.adv):duelEnd(c.win,c)});sabCommun(C)}
 function duelEnd(w,c={}){const D=G.duo,T=D.teams,l=1-w,k=D.mise,dit=[];D.dueled=D.round;D.mise=null;if(D.mises)D.mises.shift();T.forEach((t,i)=>{t.step=D.round+1;t.log.push(w<0||w===i?1:0)});
  const perd=i=>{T[i].hearts=Math.max(0,T[i].hearts-1)};
  if(w<0)dit.push('Personne ne gagne rien. L\'envahisseur se régale.');

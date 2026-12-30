@@ -9,30 +9,29 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 - Un seul groupe, ou deux équipes rivales qui peuvent s'allier ou se trahir
 - Parties de 6, 10 ou 16 étapes, en détente, corsé, féroce ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
-- Avec les téléphones, le jeu vérifie les réponses écrites et le chef ne valide rien
-- Chaque invité peut répondre en secret sur son téléphone, sans compte ni application
-- Sans téléphones, un seul fichier HTML suffit, même sans connexion
+- Un téléphone par personne, sans compte ni application : le jeu vérifie les réponses écrites
 
 ## Jouer
 
-1. Relier l'ordinateur à la télé en HDMI.
-2. Ouvrir le jeu dans Chrome ou Edge.
-3. Appuyer sur `F` pour le plein écran.
-
-### Répondre avec les téléphones
+Chaque invité a besoin de son téléphone. L'ordinateur branché à la télé fait tourner le jeu et relie les téléphones.
 
 1. Installer [Node.js](https://nodejs.org) 20 ou plus récent, une seule fois.
-2. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac ou Linux, lancer `npm start`, puis ouvrir l'adresse affichée. Le numéro de version est visible en bas de l'accueil.
-3. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
-4. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne et entre son prénom.
+2. Relier l'ordinateur à la télé en HDMI.
+3. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac ou Linux, lancer `npm start`, puis ouvrir l'adresse affichée dans Chrome ou Edge. Le numéro de version est visible en bas de l'accueil.
+4. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
+5. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne et entre son prénom. `F` met la télé en plein écran.
+
+La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lancent pas de partie : ils expliquent seulement comment démarrer.
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
-Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le chef tranche les égalités. Les votes sur un défi réussi ou raté restent anonymes. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. Il faut au moins deux téléphones connectés. Les invités sans téléphone jouent avec un voisin.
+Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le chef tranche les égalités. Les votes sur un défi réussi ou raté restent anonymes. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. 
+
+**Un téléphone perdu :** batterie vide ou écran verrouillé, le jeu continue tant que la suite ne dépend pas de cette personne. Sinon, il se met en pause, affiche le QR code et repart tout seul à son retour. On peut aussi choisir quelqu'un d'autre. Les retardataires scannent le QR code du menu, même en pleine partie.
 
 ### Qui valide les épreuves ?
 
-Avec les téléphones, le chef n'a aucun bouton « Réussi ».
+Le chef n'a aucun bouton « Réussi ».
 
 - **Énigmes, rébus, zooms, codes :** chacun écrit sa réponse, le jeu vérifie la plus donnée. Les petites fautes de frappe passent.
 - **Mimes, mots interdits, dessins :** la première bonne réponse écrite compte.
@@ -75,11 +74,9 @@ Les épreuves risquées, solos, experts et missions rapportent un éclat. Trois 
 - **Élimination :** une équipe sans cœur devient fantôme. Elle continue de jouer les manches communes du côté de l'envahisseur, sabote l'autre équipe et hante ses épreuves.
 - **Fin :** si les deux équipes survivent, elles votent en secret. Deux alliances mènent à un combat final commun. Une trahison lance un duel, avec un point d'avance pour les traîtres. Le perdant devient fantôme, le gagnant affronte seul l'envahisseur.
 
-Sans téléphones, le mode marche aussi : les duels se jouent à l'oral ou en face à face, sans pronostics ni hantise.
-
 ### La galerie et les souvenirs
 
-Avec les téléphones, une fois en début de partie, tout le monde dessine le même sujet (« Karim un lundi matin », « Un cheval, de mémoire »). Les dessins sont exposés sans les noms, puis le groupe remet deux prix. Ces dessins ressurgissent ensuite sans prévenir : fausses informations à côté de l'écran, leurres dans les réflexes, parasites, drapeau du chef final. Vers la fin, le quiz de la soirée pose des questions sur ce qui a été dessiné, voté, raconté et écrit. L'album complet s'ouvre depuis l'écran de fin. Tout reste sur l'ordinateur qui fait tourner le jeu.
+Une fois en début de partie, tout le monde dessine le même sujet (« Karim un lundi matin », « Un cheval, de mémoire »). Les dessins sont exposés sans les noms, puis le groupe remet deux prix. Ces dessins ressurgissent ensuite sans prévenir : fausses informations à côté de l'écran, leurres dans les réflexes, parasites, drapeau du chef final. Vers la fin, le quiz de la soirée pose des questions sur ce qui a été dessiné, voté, raconté et écrit. L'album complet s'ouvre depuis l'écran de fin. Tout reste sur l'ordinateur qui fait tourner le jeu.
 
 Sujets, prix et légendes : `THEMES`, `PRIX` et `CLINS` dans `src/contenu-pop.js`.
 
@@ -91,17 +88,12 @@ Sujets, prix et légendes : `THEMES`, `PRIX` et `CLINS` dans `src/contenu-pop.js
 - **Épreuve du chef :** une épreuve pour une seule personne. Réussie, elle rapporte un éclat de bonus. Ratée, un gage.
 - **Expert :** avant la partie, chacun choisit une spécialité loufoque sur son téléphone (les pigeons, le papier toilette, les moustaches…). Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe. En deux équipes, cela devient le duel d'experts.
 
-Sans téléphones, l'hôte est la personne qui tient la souris.
-
 | Touche | Action |
 | --- | --- |
 | `Espace` | Valider le bouton principal |
 | `F` | Plein écran |
 | `P` | Mettre le chrono en pause |
 | `M` | Couper le son |
-| Flèches | Se déplacer dans le labyrinthe |
-
-Pour jouer sans connexion, lancer `npm run build` et garder le fichier `dist/Canal-Survie.html`.
 
 ## Développer
 
@@ -109,11 +101,11 @@ Il faut [Node.js](https://nodejs.org) 20 ou plus récent. Le jeu lui-même n'a a
 
 ```bash
 npm start              # jeu et téléphones, recharger la page après une modification
-npm run build          # crée dist/index.html et dist/Canal-Survie.html
+npm run build          # crée dist/index.html et dist/telephone.html
 npm test               # vérifie les questions et le serveur
 ```
 
-Pour faire jouer des parties entières à un robot, avec et sans téléphones :
+Pour faire jouer des parties entières à des invités simulés :
 
 ```bash
 npm install
@@ -166,7 +158,7 @@ L'objet `RULES`, au début de `src/game.js`, règle les niveaux de difficulté (
 
 Le jeu n'utilise aucune API extérieure. Avec les téléphones, les prénoms et les réponses passent par le Wi-Fi jusqu'à l'ordinateur, restent en mémoire et disparaissent à la fermeture du serveur. Rien n'est envoyé sur Internet.
 
-Sans téléphones, rien ne quitte le navigateur. Les prénoms, la partie en cours et les questions déjà vues restent dans le navigateur (`localStorage`).
+Rien ne sort de votre réseau : les réponses passent des téléphones à votre ordinateur. Les prénoms, la partie en cours et les questions déjà vues restent dans le navigateur (`localStorage`).
 
 ## Polices
 

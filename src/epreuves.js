@@ -9,7 +9,7 @@ function written(v,ans,part=.6,extra){const n=norm(v),a=norm(ans.replace(/\(.*?\
  if(extra)return extra.map(norm).some(one);if(one(a))return true;
  const w=a.split(' ').filter(x=>x.length>2&&!STOP.has(x)),t=n.split(' ');return w.length>1&&w.filter(x=>t.some(y=>near(y,x))).length>=Math.ceil(w.length*part)}
 /* enchaîne tout seul après une réponse, sans attendre le chef */
-const auto=(c,f,ms=3600)=>{if(conf.auto!==true)return;if(!Tel.live())return;const u=c.uid,go=()=>{if(c.dead||c.over||C!==c||c.uid!==u)return;if(MO.innerHTML||c.paused)return void(c.au=later(go,400));f()};clearTimeout(c.au);c.au=later(go,ms)};
+const auto=(c,f,ms=3600)=>{if(conf.auto!==true)return;const u=c.uid,go=()=>{if(c.dead||c.over||C!==c||c.uid!==u)return;if(MO.innerHTML||c.paused)return void(c.au=later(go,400));f()};clearTimeout(c.au);c.au=later(go,ms)};
 
 /* ===== BONUS : il faut 3 éclats pour un bonus ===== */
 const SHARDS=3;
@@ -21,13 +21,12 @@ function gain(){const cap=level().cap;if(G.tokens>=cap){G.frag=0;return' Votre r
 const GLASS_MAX=2;
 const quota=()=>{const n=G.names.length,q=(n<5?2:n<8?3:4);return Math.min(q,G.names.reduce((s,x)=>s+room(x),0))};
 const room=n=>Math.max(0,Math.min(GLASS_MAX,RULES.maxDrinksPerPerson-((G.stats[n]||{}).drinks||0)));
-function tribute(retry,kept){const need=quota(),I=INVADERS[G.inv];if(need<1)return hub();G.phase='jeu';const live=Tel.live(),left=need-(kept?Object.values(kept).reduce((a,b)=>a+b,0):0);if(!retry){Snd.siren();Scene.talk=2;Scene.shake=.6}
+function tribute(retry,kept){const need=quota(),I=INVADERS[G.inv];if(need<1)return hub();G.phase='jeu';const left=need-(kept?Object.values(kept).reduce((a,b)=>a+b,0):0);if(!retry){Snd.siren();Scene.talk=2;Scene.shake=.6}
  const what=G.alc?'shooters':'verres mystère',txt=retry?`Il manque encore <span class="who">${left}</span>. Des volontaires ? Sinon, aucun souci : une épreuve les remplacera.`:`${I.one} barre la route et exige <span class="who">${need} ${what}</span> pour laisser passer le groupe. À vous de vous les répartir.`;
  const info=G.alc?'Personne n\'est obligé, 0 est une réponse normale. Le contenu du verre est libre : alcool, sirop, jus de citron. Zéro alcool pour les conducteurs.':'Sirop, citron, café froid, mélange douteux mais buvable : à vous de composer. Personne n\'est obligé.';
  const swap=btn('Relever une épreuve à la place',()=>swapTribute());
- if(live){plain('La tournée du groupe',`<p class="q">${txt}</p><p class="lead">${info}</p><div id="tl"></div>`,'<span class="row" id="tf"></span>'+swap,'#e8202f');
+ plain('La tournée du groupe',`<p class="q">${txt}</p><p class="lead">${info}</p><div id="tl"></div>`,'<span class="row" id="tf"></span>'+swap,'#e8202f');
   Tel.ask({key:'to'+(++uid),type:'choix',direct:1,q:`Combien en prenez-vous ? Le groupe doit en boire ${left}.`,s:'Réponse secrète : la télé ne montre jamais qui a dit 0. '+(G.alc?'Avec ou sans alcool, c\'est votre choix.':''),options:[0,1,2].map(n=>({v:n,t:n?`J'en prends ${n}`:'Pas cette fois'})),done:(_,a)=>share(a,kept,need)});Tel.draw()}
- else{const sel={...(kept||{})};const d=()=>{const t=Object.values(sel).reduce((a,b)=>a+b,0);plain('La tournée du groupe',`<p class="q">${txt}</p><p class="lead">${info} Touchez un prénom pour ajouter un verre.</p><div class="names">${G.names.map(n=>btn(`${esc(n)}${sel[n]?' : '+sel[n]:''}`,()=>{sel[n]=((sel[n]||0)+1)%(room(n)+1);d()},sel[n]?'on':'',room(n)?'':'disabled')).join('')}</div>`,btn(`C'est bu (${t} sur ${need})`,()=>drunk(sel,need),'main',t===need?'':'disabled')+swap,'#e8202f')};d()}}
 /* répartit les verres entre volontaires, en commençant par un chacun */
 function share(a,kept,need){const got={...(kept||{})},sum=()=>Object.values(got).reduce((x,y)=>x+y,0);const want=shuf(Object.keys(a)).map(n=>[n,Math.min(+a[n],room(n)-(got[n]||0))]);
  for(let r=0;r<GLASS_MAX;r++)for(const w of want)if(w[1]>0&&sum()<need){got[w[0]]=(got[w[0]]||0)+1;w[1]--}
@@ -68,8 +67,8 @@ const KIND2={
   const next=()=>{if(sel===null)return;const g=log.filter(Boolean).length;if(g>=need)return c.end(true);if(log.length-g>1)return c.end(false);i++;sel=null;seq='';set();c.left=c.time;c.hold=false;c.hint='';c.draw()};
   c.bon=v=>v===c.answer;c.pick=v=>{if(sel!==null)return;sel=v;c.qn=1;c.hold=true;c.info=Tel.score(x=>x===c.answer);c.heros=Tel.heros;const g=v===c.answer;log.push(g);g?Snd.good():Snd.bad();if(g)Scene.cheer=1.2;c.draw();auto(c,next,4600)};
   c.tel=()=>sel!==null?{key:'r'+i,type:'info',q:'Le bon ordre : '+c.answer,s:W[i][1].join(', puis '),prive:c.info}:{key:'o'+i,type:'tri',second:'Quel ordre propose-t-on ?',q:W[i][0],s:'Touchez les éléments dans le bon ordre.',options:mix.map((x,k)=>({v:'ABCD'[k],l:'ABCD'[k],t:W[i][1][x]})),done:c.pick};
-  c.view=()=>`<div class="pips">${W.map((_,k)=>`<i class="${log[k]===undefined?'':log[k]?'g':'k'}"></i>`).join('')}</div><p class="q">${W[i][0]}</p><div class="opts">${mix.map((x,k)=>{const L='ABCD'[k],p=sel!==null?c.answer.indexOf(L)+1:seq.indexOf(L)+1;return btn(`<b>${L}</b>${W[i][1][x]}${p?`<em class="rank">${p}</em>`:''}`,()=>{if(Tel.live()||seq.includes(L))return;seq+=L;if(seq.length===4)c.pick(seq);else c.draw()},sel===null?'':sel===c.answer?'good':'wrong',sel!==null?'disabled':'')}).join('')}</div>${sel===null?'':`<p class="ans">Le bon ordre : ${c.answer}${sel===c.answer?'':`. Vous aviez répondu ${esc(sel)}`}.</p>`+heros(c)}`;
-  c.acts=()=>sel!==null?btn('Suite',next,'main'):Tel.live()?'':btn('Recommencer la liste',()=>{seq='';c.draw()},'quiet')},
+  c.view=()=>`<div class="pips">${W.map((_,k)=>`<i class="${log[k]===undefined?'':log[k]?'g':'k'}"></i>`).join('')}</div><p class="q">${W[i][0]}</p><div class="opts">${mix.map((x,k)=>{const L='ABCD'[k],p=sel!==null?c.answer.indexOf(L)+1:0;return btn(`<b>${L}</b>${W[i][1][x]}${p?`<em class="rank">${p}</em>`:''}`,()=>{},sel===null?'':sel===c.answer?'good':'wrong',sel!==null?'disabled':'')}).join('')}</div>${sel===null?'':`<p class="ans">Le bon ordre : ${c.answer}${sel===c.answer?'':`. Vous aviez répondu ${esc(sel)}`}.</p>`+heros(c)}`;
+  c.acts=()=>sel!==null?btn('Suite',next,'main'):''},
 
  /* un seul indice : les indices identiques s'annulent */
  indice(c){const A=(c.T=team(1))[0],n=3,need=2;let i=0,ph=1,w=draw(CLUEWORDS,'clues'),clues=[],res=null,given='';const log=[];const strict=level().strict;c.time=strict?125:125;c.rule=`<span class="who">${esc(A)}</span> doit deviner trois mots. Tous les autres reçoivent le mot et écrivent un seul indice, en secret. Attention : les indices identiques s'annulent ! Il faut deux mots sur trois.`;

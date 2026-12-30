@@ -107,13 +107,9 @@ const RIDDLES = [
 [2,"Une moisissure double de taille chaque jour. Elle recouvre le bunker en 48 jours. Quand en recouvrait-elle la moitié ?","Le 47e jour","Partez de la fin et reculez."],
 [2,"5 machines font 5 masques en 5 minutes. Combien de temps faut-il à 100 machines pour faire 100 masques ?","5 minutes","Combien de temps met une seule machine pour un seul masque ?"],
 [2,"Un escargot est au fond d'un puits de 10 m. Le jour il monte de 3 m, la nuit il glisse de 2 m. Quel jour sort-il ?","Le 8e jour","Le dernier jour, il ne glisse pas."],
-[2,"Vous avez un bidon de 3 litres et un de 5 litres. Comment mesurer exactement 4 litres ?","Remplir le 5 L, verser dans le 3 L (reste 2 L), vider le 3 L, y mettre les 2 L, remplir le 5 L et compléter le 3 L : il reste 4 L","Commencez par remplir le grand et essayez d'isoler 2 litres."],
-[2,"Trois interrupteurs dans le couloir, une seule ampoule dans la pièce fermée. Vous n'entrez qu'une fois. Comment trouver le bon interrupteur ?","Allumer le 1er dix minutes, l'éteindre, allumer le 2e, entrer : allumée = 2e, éteinte et chaude = 1er, froide = 3e","Une ampoule ne donne pas que de la lumière."],
 [2,"Complétez la suite : 1, 11, 21, 1211, 111221, … ?","312211","Lisez chaque ligne à voix haute : « un 1 », « deux 1 »…"],
 [2,"Quelle lettre vient ensuite : U, D, T, Q, C, S, S, … ?","H (comme Huit)","Comptez sur vos doigts."],
 [2,"Quelle lettre vient ensuite : J, F, M, A, M, J, J, … ?","A (comme Août)","Il y en a douze en tout, et ça recommence chaque année."],
-[2,"Vous devez faire traverser une rivière à un chien, une poule et un sac de grains, un seul à la fois. Le chien mange la poule, la poule mange les grains. Dans quel ordre ?","La poule ; puis le chien, en ramenant la poule ; puis les grains ; puis la poule","Rien n'interdit de ramener quelqu'un."],
-[2,"Deux gardiens, deux portes : l'une mène dehors. L'un dit toujours vrai, l'autre ment toujours. Quelle unique question poser ?","« Quelle porte l'autre me conseillerait-il ? », puis prendre l'opposée","Faites parler un gardien de l'autre gardien."],
 ];
 
 /* Autres mots valables avec les mêmes lettres : le jeu les accepte aussi */

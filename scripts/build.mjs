@@ -21,7 +21,7 @@ export function construire() {
     .replace('<!--SCRIPTS-->', () => scripts)
     .replace('__VERSION__', () => VERSION);
   mkdirSync(new URL('dist/', racine), { recursive: true });
-  for (const f of ['index.html', 'Canal-Survie.html']) writeFileSync(new URL('dist/' + f, racine), html);
+  writeFileSync(new URL('dist/index.html', racine), html);
   writeFileSync(new URL('dist/telephone.html', racine), texte('src/telephone.html').replace('/*POLICES*/', () => polices));
   return html.length;
 }
