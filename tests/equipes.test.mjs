@@ -8,6 +8,8 @@ import { telephone } from './outils-telephone.mjs';
 let s, base, nav, tv, tel, faux = [];
 const erreurs = [], W = ms => new Promise(r => setTimeout(r, ms)), A = ['Morgane', 'Karim', 'Jules'], B = ['Sofia', 'Tom', 'Inès'];
 const dernier = n => faux.find(f => f.nom === n).recus.at(-1), envoyer = (n, v) => { const f = faux.find(f => f.nom === n); return f.envoyer(dernier(n).k, v); };
+/* le message met un instant à arriver sur le téléphone */
+const voit = async (n, k, v) => { const ok = () => v instanceof RegExp ? v.test(dernier(n)?.[k]) : dernier(n)?.[k] === v; for (let i = 0; i < 80 && !ok(); i++) await W(50); assert.ok(ok(), `${n} voit : ${JSON.stringify(dernier(n))}`); };
 const photo = async n => { if (process.env.PHOTOS) { await tv.screenshot({ path: `${process.env.PHOTOS}/s${n}.png` }); await tel.screenshot({ path: `${process.env.PHOTOS}/p${n}.png` }); } };
 /* une partie fraîche, équipes et tirages connus */
 const partie = (extra = '') => tv.evaluate(([A, B, extra]) => {
@@ -33,16 +35,16 @@ test('réglages, puis composition des équipes', async () => {
   assert.ok(await tv.locator('button:has-text("Équipes prêtes")').isDisabled());
 });
 test('chacun son tour : seule l\'équipe qui joue peut répondre', { timeout: 20000 }, async () => {
-  await partie(); await tv.waitForSelector('text=Au tour des'); await photo('03'); assert.match(dernier('Sofia').q, /Au tour des/);
+  await partie(); await tv.waitForSelector('text=Au tour des'); await photo('03'); await voit('Sofia', 'q', /Au tour des/);
   await tv.click('text=En route'); await tv.waitForSelector('.paths'); await W(300); await photo('04');
-  assert.equal(dernier('Karim').t, 'choix'); assert.equal(dernier('Sofia').t, 'info'); assert.deepEqual(await tv.evaluate(() => Tel.voters().sort()), [...A].sort());
+  await voit('Karim', 't', 'choix'); await voit('Sofia', 't', 'info'); assert.deepEqual(await tv.evaluate(() => Tel.voters().sort()), [...A].sort());
   await faux.find(f => f.nom === 'Sofia').envoyer(dernier('Karim').k, 0); await W(200); assert.equal(await tv.evaluate(() => Object.keys(Tel.ans).length), 0);
   await tv.evaluate(() => { result(false, { risky: false }); }); await tv.click('text=Reprendre la route'); await tv.waitForFunction(() => G.duo.cur === 1);
   assert.deepEqual(await tv.evaluate(() => [G.duo.teams[0].hearts, G.hearts, G.step, G.names]), [3, 4, 0, B]);
 });
 test('pronostics : deux bons donnent un sabotage', { timeout: 20000 }, async () => {
   await partie('D.teams[1].prono=1'); await tv.click('text=En route'); await tv.evaluate(() => challenge({ kind: 'quiz', cat: 'quiz', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }));
-  await W(200); assert.match(dernier('Sofia').q, /vont-ils réussir/); assert.equal(dernier('Karim').t, 'info');
+  await W(200); await voit('Sofia', 'q', /vont-ils réussir/); await voit('Karim', 't', 'info');
   for (const n of B) await envoyer(n, '0'); await W(200); await tv.evaluate(() => { C.go(); C.end(false); });
   assert.equal(await tv.evaluate(() => G.duo.teams[1].sab), 1); await tv.click('text=Reprendre la route'); await tv.waitForSelector('text=gagnent un sabotage');
 });
@@ -63,7 +65,7 @@ test('duels : les cinq vont au bout, le vainqueur gagne un sabotage', { timeout:
   await photo(i);
 });
 test('sabotage : l\'équipe choisit, la victime le subit une seule fois', { timeout: 30000 }, async () => {
-  await partie('D.teams[1].sab=1'); await tv.waitForSelector('text=Sabotage !'); await W(200); await photo('30'); assert.equal(dernier('Sofia').t, 'choix'); assert.equal(dernier('Karim').t, 'info');
+  await partie('D.teams[1].sab=1'); await tv.waitForSelector('text=Sabotage !'); await W(200); await photo('30'); await voit('Sofia', 't', 'choix'); await voit('Karim', 't', 'info');
   await tv.evaluate(() => turn(0, 'only')); await tv.waitForSelector('text=Bouches cousues'); const deux = await tv.evaluate(() => G.mods.only); assert.equal(deux.length, 2);
   await tv.click('text=En route'); await tv.evaluate(() => { challenge({ kind: 'quiz', cat: 'quiz', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }); C.go(); });
   assert.deepEqual((await tv.evaluate(() => Tel.voters())).sort(), [...deux].sort()); await tv.evaluate(() => C.end(true)); assert.equal(await tv.evaluate(() => G.mods.only), undefined);
@@ -71,10 +73,10 @@ test('sabotage : l\'équipe choisit, la victime le subit une seule fois', { time
 });
 test('équipe éliminée : elle sabote et hante l\'autre', { timeout: 40000 }, async () => {
   await partie('D.teams[1].hearts=1;D.first=1'); await tv.click('text=En route'); await tv.evaluate(() => result(false, { risky: false })); await tv.click('text=Voir la suite');
-  await tv.waitForSelector('text=Équipe éliminée'); await photo('40'); await tv.click('text=Hanter la partie'); await tv.waitForSelector('text=Les fantômes complotent'); await W(200);
+  await tv.waitForSelector('text=Équipe éliminée'); await photo('40'); await tv.click('text=Hanter la partie'); await tv.waitForSelector('text=Les fantômes complotent'); for (const n of B) await voit(n, 't', 'choix');
   for (const n of B) await envoyer(n, dernier(n).o[0].v); await tv.waitForSelector('text=Au tour des'); await tv.click('text=En route');
   await tv.evaluate(() => { stopC(); G.mods = {}; challenge({ kind: 'quiz', cat: 'quiz', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }); C.go(); }); await tv.waitForSelector('#haunt'); await W(200);
-  const avant = await tv.evaluate(() => C.left); assert.match(dernier('Tom').q, /Hantez/);
+  const avant = await tv.evaluate(() => C.left); await voit('Tom', 'q', /Hantez/);
   for (let k = 0; k < 13; k++) { for (const n of B) envoyer(n, 'Hanter !'); await W(90); }
   await tv.waitForSelector('.spook'); await W(900); await photo('41'); assert.ok(avant - await tv.evaluate(() => C.left) > 5);
   await tv.evaluate(() => C.end(true)); assert.equal(await tv.locator('#haunt').count(), 0);
@@ -88,8 +90,8 @@ test('double alliance : combat final tous ensemble', { timeout: 30000 }, async (
 test('trahison : un point d\'avance, les perdants hantent le combat final', { timeout: 40000 }, async () => {
   await voter('a', 't'); await photo('53'); await tv.click('text=Que le duel commence'); assert.deepEqual(await tv.evaluate(() => C.pts), [0, 1]); await photo('54');
   await tv.evaluate(() => { C.win = 1; C.end(true); }); await tv.waitForSelector('text=La trahison a payé'); await photo('55'); await tv.click('text=Vers le combat final'); await tv.waitForSelector('text=Dernière ligne droite');
-  assert.deepEqual(await tv.evaluate(() => [G.names, G.hearts, G.duo.teams[0].out]), [B, 3, true]); await tv.click('.foot .main'); await tv.waitForFunction(() => C); await W(200); assert.match(dernier('Karim').q, /Hantez/);
-  await tv.evaluate(() => { stopC(); finish(false); }); await tv.waitForSelector('text=Les fantômes gagnent'); await W(200); assert.equal(dernier('Karim').q, 'Vengeance réussie !'); assert.equal(dernier('Sofia').q, 'La Terre est envahie'); await photo('56');
+  assert.deepEqual(await tv.evaluate(() => [G.names, G.hearts, G.duo.teams[0].out]), [B, 3, true]); await tv.click('.foot .main'); await tv.waitForFunction(() => C); await W(200); await voit('Karim', 'q', /Hantez/);
+  await tv.evaluate(() => { stopC(); finish(false); }); await tv.waitForSelector('text=Les fantômes gagnent'); await W(200); await voit('Karim', 'q', 'Vengeance réussie !'); await voit('Sofia', 'q', 'La Terre est envahie'); await photo('56');
 });
 test('reprendre une partie, ajouter un retardataire, garder trois personnes par équipe', { timeout: 20000 }, async () => {
   await partie(); await tv.click('text=En route'); const r = await tv.evaluate(() => { const d = JSON.parse(localStorage.getItem('canal-survie-partie')); halt(); resume(d); addGuest('Zoé'); G.stats['Zoé'] = { caught: 0, drinks: 0, picked: 0 }; return [G.duo.cur, G.names.length, roster().length, canDrop('Sofia'), canDrop('Zoé')]; });
