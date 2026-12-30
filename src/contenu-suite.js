@@ -6,7 +6,7 @@ QUIZ.push(
 [1,"Combien de minutes dure un match de football, sans les arrêts de jeu ?","90","60","80","100"],
 [1,"Quel pays a offert la statue de la Liberté aux États-Unis ?","La France","L'Angleterre","L'Espagne","L'Italie"],
 [1,"Quelle est la capitale du Canada ?","Ottawa","Toronto","Montréal","Vancouver"],
-[1,"Quelle est la capitale de la Turquie ?","Ankara","Istanbul","Izmir","Antalya"],
+[1,"Quelle est la capitale du Maroc ?","Rabat","Casablanca","Marrakech","Fès"],
 [1,"Quelle est la capitale du Portugal ?","Lisbonne","Porto","Faro","Madrid"],
 [1,"Quel est le plus petit nombre premier ?","2","1","3","0"],
 [1,"Quel gaz les plantes absorbent-elles pour la photosynthèse ?","Le dioxyde de carbone","L'azote","L'hélium","Le méthane"],

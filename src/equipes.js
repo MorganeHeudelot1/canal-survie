@@ -2,7 +2,7 @@
    Chaque équipe a ses cœurs, son chef, ses bonus et sa route. L'équipe qui joue est copiée dans G (play),
    puis rangée (stow) : toutes les règles du mode normal s'appliquent donc à elle sans changement.
    stage() met sur scène d'autres personnes : tout le monde pour un duel, les saboteurs pour un vote. */
-const DUO={court:{n:8,txt:'environ 30 min'},normal:{n:15,txt:'environ 1 h'},long:{n:22,txt:'environ 1 h 30'}};
+const DUO={court:{n:8,txt:'20 à 30 min'},normal:{n:15,txt:'35 min à 1 h'},long:{n:22,txt:'45 min à 1 h 30'}};
 const DUO_MIN=6,SAB_MAX=2,PRONOS=2,TEAM_COL=['#ffa62b','#4fd0ff'];
 const TEAM_NAMES=[['Castors','Flamants'],['Cornichons','Radis'],['Mouflons','Loutres'],['Boulons','Ressorts'],['Hamsters','Homards']];
 const TF=['names','caught','hearts','tokens','frag','tributes','events','expertAt','experts','chef','chefs','mandat','solo','curse','mission','mods','next','step','log','lastSolo','red','perso'];

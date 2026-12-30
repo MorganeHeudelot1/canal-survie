@@ -7,7 +7,7 @@ const PLAN={court:'CCCSCTCC',normal:'CCCSCCTCCCSCCCC',long:'CCCSCCTCCCCSCCCTCCCS
 const ENJEUX={sab:['g','Victoire : un sabotage'],bonus:['g','Victoire : deux éclats de bonus'],coeur:['k','Défaite : un cœur en moins'],gage:['m','Défaite : un gage'],vol:['g','Victoire : un cœur volé à l\'adversaire'],hante:['k','Les fantômes gagnent : les survivants perdent un cœur']};
 /* autant de manches à un cœur que de cœurs au départ, réparties sur la partie ; la dernière est un vol */
 const mises=n=>{const h=Math.min(level().duo,Math.floor((n-1)/2)),l=Array.from({length:n},(_,i)=>['sab','bonus','gage'][i%3]);for(let i=1;i<=h;i++)l[Math.round(i*(n-1)/(h+1))]='coeur';l[0]='sab';l[n-1]='vol';return l};
-function enjeu(){const D=G.duo,T=D.teams;if(T.some(t=>t.out))return'hante';const k=(D.mises=D.mises&&D.mises.length?D.mises:mises(4))[0];return(k==='coeur'||k==='vol')&&Math.min(T[0].hearts,T[1].hearts)<2&&D.round<G.total*.7?'sab':k}
+function enjeu(){const D=G.duo,T=D.teams;if(T.some(t=>t.out))return'hante';const k=(D.mises=D.mises&&D.mises.length?D.mises:mises(4))[0];return(k==='coeur'||k==='vol')&&Math.min(T[0].hearts,T[1].hearts)<2&&D.round<G.total*.7?'sab':k==='bonus'&&T.some(t=>t.tokens>=level().cap)?'gage':k}
 /* éclats donnés à une équipe, qu'elle soit en train de jouer ou non */
 function gainT(i,n=1){const t=tv_(i),cap=level().cap;while(n--){if(t.tokens>=cap){t.frag=0;continue}t.frag=(t.frag||0)+1;if(t.frag>=SHARDS){t.frag=0;t.tokens++}}}
 /* la personne d'une équipe la moins mise en avant jusqu'ici */

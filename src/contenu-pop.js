@@ -40,7 +40,7 @@ const DROLES = [
 [2,"Que vole Vincenzo Peruggia au Louvre en 1911 ?","La Joconde","La Vénus de Milo","Un sarcophage","Le Régent"],
 [2,"Quel pays a perdu une « guerre » contre des émeus en 1932 ?","L'Australie","L'Afrique du Sud","L'Argentine","La Nouvelle-Zélande"],
 [2,"Avec quoi gommait-on le crayon avant le caoutchouc ?","De la mie de pain","Du fromage","De la cire d'oreille","Du savon"],
-[2,"Quel était le prénom de la première brebis clonée ?","Dolly","Molly","Shaun","Blanquette"],
+[2,"Dans quel pays le jeu Tetris a-t-il été créé ?","L'Union soviétique","Le Japon","Les États-Unis","La Corée du Sud"],
 [3,"À quelle chanteuse la brebis Dolly doit-elle son prénom ?","Dolly Parton","Dolly Bell","Hello Dolly","Dolly Pop"],
 [3,"À qui sont les mains qui dessinent Rose dans « Titanic » ?","À James Cameron","À Leonardo DiCaprio","À Steven Spielberg","À un faussaire"],
 [3,"Quel cocktail boit sans arrêt le Duc dans « The Big Lebowski » ?","Un White Russian","Un mojito","Un cosmopolitan","Un Bloody Mary"],
@@ -92,8 +92,8 @@ ESTIM.push(
 );
 ORDERS.push(
 ["Du film le plus ancien au plus récent",["Retour vers le futur","Jurassic Park","Matrix","Avatar"]],
-["De la console la plus ancienne à la plus récente",["Game Boy","PlayStation","Wii","Switch"]],
-["Du réseau social le plus ancien au plus récent",["Facebook","Twitter","Instagram","TikTok"]],
+["Du produit le plus ancien au plus récent",["Le Nokia 3310","Le premier iPhone","Le premier iPad","La première Apple Watch"]],
+["De l'application la plus ancienne à la plus récente",["Skype","WhatsApp","Snapchat","Discord"]],
 ["Du tube le plus ancien au plus récent",["Thriller","Wannabe","Poker Face","Despacito"]],
 ["Du plus rapide au plus lent",["Un guépard","Une autruche","Usain Bolt","Une tortue"]]
 );
