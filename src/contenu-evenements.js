@@ -48,29 +48,16 @@ const WHO = ["serait capturé en premier ?","oublierait les provisions dans le b
 /* Listes : [thème, objectif facile, objectif risqué] */
 const LISTS = [["choses qu'on trouve dans une cuisine",15,20],["animaux qui vivent dans l'eau",10,14],["pays d'Europe",14,19],["fromages",10,14],["films avec un méchant célèbre",7,10],["objets qui tiennent dans une poche",12,17],["choses rouges",12,16],["métiers en uniforme",9,13],["sports qui se jouent avec une balle ou un ballon",9,12],["fruits",14,18],["raisons d'arriver en retard",9,13],["choses à emporter sur une île déserte",12,16],["prénoms qui commencent par M",14,19],["marques de voitures",12,16],["choses qui font du bruit la nuit",9,13],["plats avec des pommes de terre",8,11],["capitales du monde",13,18],["super-héros",9,13],["mots qui riment avec « mutant »",7,10],["instruments de musique",13,18],["choses qu'on dit à un chien",8,11],["chanteurs et chanteuses français",12,16],["excuses pour ne pas faire la vaisselle",8,11],["villes françaises de plus de deux syllabes",9,13]];
 
-/* Règles maudites : valables deux étapes */
-const CURSES = [["Le « oui » est interdit","Personne n'a le droit de dire « oui »."],["Le « non » est interdit","Personne n'a le droit de dire « non »."],["Vouvoiement obligatoire","Tout le monde se vouvoie, comme au château."],["Prénoms interdits","Personne ne doit prononcer le prénom d'un invité."],["Mains occupées","Interdit de croiser les bras ou de mettre les mains dans les poches."],["Chuchotement","L'ennemi écoute : pendant les épreuves, on chuchote."],["Le mot tabou","Le mot « pigeon » est interdit. Le chef aussi est concerné."]];
-
-/* Gages pour les infractions */
-const FORFEITS = ["raconte sa pire honte en une phrase.","garde un objet en équilibre sur la tête pendant une minute.","invente un slogan pour vendre des raviolis périmés.","change de place avec la personne de son choix.","sert à boire à tout le monde, avec le sourire.","répond à une question du groupe, joker autorisé.","joue la prochaine épreuve debout.","parle à la troisième personne jusqu'à la prochaine étape.","défend en une phrase le pire film jamais tourné.","n'a plus le droit de se plaindre jusqu'à la prochaine étape.","avoue son achat le plus inutile.","vouvoie tout le monde jusqu'à la prochaine étape."];
+/* Gages */
+const FORFEITS = ["raconte sa pire honte en une phrase.","garde un objet en équilibre sur la tête pendant une minute.","invente un slogan pour vendre des raviolis périmés.","change de place avec la personne de son choix.","sert à boire à tout le monde, avec le sourire.","répond à une question du groupe, avec le droit de passer.","joue la prochaine épreuve debout.","parle à la troisième personne jusqu'à la prochaine étape.","défend en une phrase le pire film jamais tourné.","n'a plus le droit de se plaindre jusqu'à la prochaine étape.","avoue son achat le plus inutile.","vouvoie tout le monde jusqu'à la prochaine étape."];
 
 /* Missions secrètes */
 const MISSIONS = ["Faire dire le mot « raviolis » à quelqu'un.","Obtenir une poignée de main de deux personnes.","Faire regarder le plafond à au moins deux personnes.","Faire avouer à quelqu'un sa série honteuse.","Échanger ta place avec un autre invité.","Faire répéter la même phrase deux fois à quelqu'un.","Faire rire quelqu'un en parlant très sérieusement.","Placer le mot « hélicoptère » dans trois phrases.","Obtenir que quelqu'un t'apporte à boire, de l'eau par exemple.","Faire dire « j'avoue » à quelqu'un.","Faire deviner ton signe du zodiaque à quelqu'un.","Recevoir un compliment sans le demander."];
 
 /* Événements : id, titre, texte, météo */
 const EVENTS = [
-["colis","Largage surprise","Une caisse parachutée s'écrase devant vous. Elle fait tic-tac, mais c'est peut-être une montre.","rain"],
-["panne","Panne de courant","Toute la ville s'éteint. Une seule lampe torche fonctionne encore.","storm"],
 ["attaque","Attaque éclair","Un essaim fonce sur vous ! À vous de tirer avant d'être débordés.","meteor"],
-["maudit","Règle maudite","L'ennemi brouille les esprits. Une règle s'impose à tous pendant deux étapes.","ash"],
 ["mission","Mission secrète","Un message codé arrive pour une seule personne.","rain"],
-["marchand","Le marchand ambulant","Un homme sort d'un buisson avec un manteau rempli de choses douteuses.","none"],
-["pari","Pari avec l'ennemi","L'envahisseur s'ennuie. Il vous propose un pari sur la prochaine épreuve.","storm"],
-["voix","Porte-parole","La radio ne laisse passer qu'une seule voix.","ash"],
-["brume","Brouillard toxique","Il faut faire vite : le chrono de la prochaine épreuve est réduit d'un quart. En cas de réussite, un éclat de bonus vous attend.","ash"],
-["souris","Coup d'État","La foule gronde et réclame une élection immédiate.","none"],
-["chaises","Tremblement de terre","Le sol bouge ! Tout le monde doit changer de place avant la fin du compte à rebours.","meteor"],
-["maudit","Règle maudite","Une onde étrange traverse la ville. Une règle s'impose à tous pendant deux étapes.","storm"],
 ];
 
 CHALLENGES.push(

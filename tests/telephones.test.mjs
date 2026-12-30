@@ -34,7 +34,7 @@ test('les invités apparaissent à la télé en rejoignant', async () => {
 });
 
 const jouer = (kind, extra = {}) => tv.evaluate(([kind, extra]) => {
-  if (!G.on) { start(); clearT(); G.inv = 'alien'; Scene.setInv('alien'); Scene.wideTo = 0; Scene.side = 0; Scene.showPeople = 1; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; G.perso = []; syncPeople(); }
+  if (!G.on) { start(); clearT(); G.inv = 'alien'; Scene.setInv('alien'); Scene.wideTo = 0; Scene.side = 0; Scene.showPeople = 1; G.soloAt = []; G.jokAt = []; G.expertAt = []; G.tributes = []; G.perso = []; syncPeople(); }
   window.fin = null; challenge({ kind, cat: 'quiz', risky: false, lv: 1, seul: kind === 'solo' ? ['Karim'] : undefined, ...extra, done: ok => { window.fin = { ok }; } }); (C.prep || C.go)();
 }, [kind, extra]);
 
@@ -78,7 +78,7 @@ test('appuyer sur « suivante » avant l\'enchaînement automatique ne saute auc
   await tv.click('#cf .main'); await new Promise(r => setTimeout(r, 4200)); assert.equal(await tv.locator('#cb .pips .g, #cb .pips .k').count(), 1);
   await tv.evaluate(() => { stopC(); show(''); });
 });
-test('énigme écrite : le jeu vérifie seul, le chef n\'a aucun bouton pour valider', { timeout: 40000 }, async () => {
+test('énigme écrite : le jeu vérifie seul, personne n\'a aucun bouton pour valider', { timeout: 40000 }, async () => {
   await jouer('riddle'); await tel.waitForSelector('main input'); const bon = await tv.evaluate(() => RIDDLES.find(r => document.querySelector('#cb .q').textContent.replace(/\u00a0/g, ' ') === r[1])).then(r => r[2]);
   const mot = await tv.evaluate(b => (ACCEPT[b] || [b])[0], bon);
   assert.ok(!/Réussi|Raté|Révéler/.test(await tv.locator('#cf').innerText()));
@@ -111,14 +111,13 @@ test('le dessin : ce que trace le doigt arrive à la télé', { timeout: 40000 }
 });
 
 const boutons = () => tel.locator('.cmds button').allInnerTexts();
-test('élection : chacun vote, sauf pour soi, et le chef reçoit la télécommande', { timeout: 40000 }, async () => {
-  await tv.evaluate(() => { stopC(); clearT(); G.chef = null; G.chefs = []; G.events = []; G.step = 0; hub(); });
-  await tel.waitForSelector('text=Qui voulez-vous comme chef ?');
+test('vote : personne ne vote pour soi, et seul l\'hôte reçoit la télécommande', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => { stopC(); clearT(); G.events = []; G.step = 0; vote({ titre: 'Essai', texte: '', q: 'Qui part devant ?', noms: G.names, cb: n => portrait(n, 'est parti', '', btn('En route', hub, 'main')) }); });
+  await tel.waitForSelector('text=Qui part devant ?');
   assert.ok(!(await tel.locator('main').innerText()).includes('Morgane'), 'on ne vote pas pour soi');
   assert.ok(faux[0].recus.at(-1).o.some(o => o.v === 'Morgane'));
   await tv.evaluate(() => { Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, n === 'Morgane' ? 'Karim' : 'Morgane'])); Tel.decide(); });
-  await tv.waitForSelector('.star canvas'); assert.equal(await tv.evaluate(() => G.chef), 'Morgane');
-  await tel.waitForSelector('text=Vous êtes chef du groupe'); await tel.waitForSelector('.cmds >> text=En route');
+  await tv.waitForSelector('.star canvas'); await tel.waitForSelector('text=Vous êtes l\'hôte'); await tel.waitForSelector('.cmds >> text=En route');
   assert.ok(!faux[0].recus.at(-1).extra.cmd, 'les autres n\'ont pas la télécommande');
 });
 test('la télécommande fait avancer le jeu, celle des autres est ignorée', { timeout: 40000 }, async () => {
@@ -126,8 +125,8 @@ test('la télécommande fait avancer le jeu, celle des autres est ignorée', { t
   assert.ok(await tv.locator('.star').count(), 'un autre joueur a pu commander');
   await tel.click('.cmds >> text=En route'); await tv.waitForSelector('.paths');
 });
-test('épreuve du chef : une seule personne répond', { timeout: 60000 }, async () => {
-  await tv.evaluate(() => { clearT(); Tel.idle(); G.solo = 0; hub(); });
+test('épreuve en solo : une seule personne répond', { timeout: 60000 }, async () => {
+  await tv.evaluate(() => { clearT(); Tel.idle(); G.soloAt = [0]; hub(); });
   await tel.click('.cmds >> text=J\'y vais');
   await tv.evaluate(() => { stopC(); challenge({ kind: 'quiz', cat: 'quiz', lv: 1, seul: ['Morgane'], solo: 1, titre: 'Morgane en solo', done: ok => { window.fin = { ok }; } }); window.fin = null; });
   await tel.click('.cmds >> text=Lancer le chrono'); await tv.waitForSelector('#cb .opts');
@@ -153,14 +152,14 @@ test('exposé de l\'expert : ses mots restent secrets, le groupe les écrit', { 
 });
 test('mission secrète : le groupe vote sans les noms, et l\'agent ne vote pas', { timeout: 40000 }, async () => {
   for (const [oui, titre] of [[3, 'Mission ratée'], [4, 'Mission accomplie']]) {
-    await tv.evaluate(() => { stopC(); clearT(); G.frag = 0; G.tokens = 0; G.mission = { who: 'Morgane', txt: 'Mission test', end: 0 }; missionEnd(); });
+    await tv.evaluate(() => { stopC(); clearT(); G.tokens = 0; G.mission = { who: 'Morgane', txt: 'Mission test', end: 0 }; missionEnd(); });
     assert.equal(await tv.evaluate(() => Tel.voters().includes('Morgane')), false);
     await tv.evaluate(oui => { Tel.ans = Object.fromEntries(Tel.voters().map((n, i) => [n, i < oui ? 'ok' : 'ko'])); Tel.decide(); }, oui);
     assert.ok(!/Karim|Jules/.test(await tv.locator('.tally').innerText())); await tv.waitForSelector(`h2:has-text("${titre}")`, { timeout: 8000 });
   }
 });
 const voix = m => tv.evaluate(m => { Tel.ans = m; Tel.decide(); }, m);
-test('grand déballage : votes secrets, anecdote de la personne la plus citée, joker, casier', { timeout: 40000 }, async () => {
+test('grand déballage : votes secrets, anecdote de la personne la plus citée, droit de passer, casier', { timeout: 40000 }, async () => {
   await tv.evaluate(() => { stopC(); G.casier = []; G.caught = []; }); await jouer('dossier');
   for (let k = 0; k < 3; k++) {
     await tv.waitForFunction(k => Tel.cur && Tel.cur.type === 'choix' && Tel.cur.key.endsWith('-v' + k), k); await new Promise(r => setTimeout(r, 200));
@@ -169,7 +168,7 @@ test('grand déballage : votes secrets, anecdote de la personne la plus citée, 
     await tv.waitForSelector('.tally'); const t = await tv.locator('#cb').innerText(); assert.ok(!/Sofia.*Sofia/s.test(t)); await tv.click('#cf .main');
   }
   await tv.waitForSelector('text=à la barre'); const qui = await tv.evaluate(() => Tel.cur.pour[0]); assert.ok(['Morgane', 'Karim'].includes(qui));
-  await tv.evaluate(n => Tel.cur.on(n, 'Joker'), qui); const autre = await tv.evaluate(() => Tel.cur.pour[0]); assert.notEqual(autre, qui);
+  await tv.evaluate(n => Tel.cur.on(n, 'Je passe'), qui); const autre = await tv.evaluate(() => Tel.cur.pour[0]); assert.notEqual(autre, qui);
   await tv.evaluate(n => Tel.cur.on(n, 'J\'ai fini'), autre); await tv.waitForFunction(() => window.fin); assert.equal(await tv.evaluate(() => window.fin.ok), true);
   assert.equal(await tv.evaluate(() => G.casier.length), 2); assert.match(await tv.locator('#tk').innerText(), /Dernière minute/i);
 });
@@ -235,7 +234,7 @@ test('coffre : une égalité déclenche un second vote', { timeout: 40000 }, asy
 });
 
 test('le chemin se vote et la mission secrète arrive en privé', { timeout: 40000 }, async () => {
-  await tv.evaluate(() => { stopC(); G.events = []; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; G.perso = []; hub(); }); await tel.waitForSelector('text=on va où');
+  await tv.evaluate(() => { stopC(); G.events = []; G.soloAt = []; G.jokAt = []; G.expertAt = []; G.tributes = []; G.perso = []; hub(); }); await tel.waitForSelector('text=on va où');
   await tel.locator('main .col button').first().click(); await tv.waitForFunction(() => Scene.cb || C || UI.querySelector('.arrive'), null, { timeout: 8000 });
   await tv.evaluate(() => { Scene.cb = null; Scene.walk = 0; stopC(); G.mission = { who: 'Morgane', txt: 'Mission test', end: 99 }; hub(); });
   await tel.waitForSelector('text=Ma mission secrète');
@@ -257,7 +256,7 @@ for (const [n, nom] of [[6, 'court'], [10, 'normal']])
     const ecran = await nav.newPage({ viewport: { width: 1280, height: 720 } }); ecran.on('pageerror', e => erreurs.push('partie : ' + e.message));
     await ecran.goto(base); await ecran.waitForFunction(() => Tel.room); const salle = await ecran.evaluate(() => Tel.room.code);
     await ecran.evaluate(nom => { conf.names = []; conf.len = nom; conf.level = 'detente'; const s = setTimeout; window.setTimeout = (f, ms) => s(f, Math.min(ms || 0, 40 + (ms || 0) / 12)); Scene.go = (p, cb) => { Scene.place = p; s(cb, 30); };
-      window.suivi = { chefs: new Set(), roles: [] }; const e = expert; expert = () => { suivi.roles.push('expert'); e(); }; const so = solo; solo = () => { suivi.roles.push('solo'); so(); }; setup(); }, nom);
+      window.suivi = { roles: [] }; const e = expert; expert = () => { suivi.roles.push('expert'); e(); }; const so = solo; solo = () => { suivi.roles.push('solo'); so(); }; setup(); }, nom);
     const joueurs = []; let commandes = 0;
     /* chaque joueur répond ; celui qui a la télécommande appuie sur ses boutons */
     const jouer = i => (m, rep) => {
@@ -274,25 +273,25 @@ for (const [n, nom] of [[6, 'court'], [10, 'normal']])
     while (!fini) {
       assert.ok(Date.now() < limite, 'partie bloquée : ' + await ecran.locator('#ui').innerText());
       for (const j of joueurs) { const cmd = j.recus.at(-1)?.extra?.cmd; if (!cmd) continue;
-        const l = cmd.map(c => c.t).filter(t => !/Retour|Accueil|Quitter|Annuler|Pause|Rejouer|Pris !|Bonus|Passer \(|Moins|Plus|Finalement/.test(t)); if (!l.length) continue;
+        const l = cmd.map(c => c.t).filter(t => !/Retour|Accueil|Quitter|Annuler|Pause|Rejouer|Pris !|Jouer le joker|Passer \(|Moins|Plus|Finalement/.test(t)); if (!l.length) continue;
         commandes++; await j.envoyer('cmd', l[Math.floor(Math.random() * l.length)]); }
-      fini = await ecran.evaluate(() => { if (G.chef) suivi.chefs.add(G.chef); if (C && C.running && !C.hold && C.left > 6) C.left -= 5; return !!G.fin; });
+      fini = await ecran.evaluate(() => { if (C && C.running && !C.hold && C.left > 6) C.left -= 5; return !!G.fin; });
       await new Promise(r => setTimeout(r, 130));
     }
-    const s = await ecran.evaluate(() => ({ etapes: G.log.length, total: G.total, chefs: suivi.chefs.size, roles: suivi.roles, titres: Object.keys(G.fin.titles).length }));
-    console.log(nom, JSON.stringify(s), commandes, 'commandes'); assert.equal(s.titres, 5); if (s.etapes === s.total) assert.equal(s.roles.filter(r => r === 'expert').length, n === 6 ? 1 : 2); if (s.etapes === s.total) assert.ok(s.chefs >= 2, 'un seul chef sur toute la partie');
+    const s = await ecran.evaluate(() => ({ etapes: G.log.length, total: G.total, roles: suivi.roles, titres: Object.keys(G.fin.titles).length }));
+    console.log(nom, JSON.stringify(s), commandes, 'commandes'); assert.equal(s.titres, 5); if (s.etapes === s.total) assert.equal(s.roles.filter(r => r === 'expert').length, n === 6 ? 1 : 2); if (s.etapes === s.total) assert.equal(s.roles.filter(r => r === 'solo').length, n === 6 ? 0 : 1);
     joueurs.forEach(j => j.fermer()); await ecran.close();
   });
-test('hôte : lui seul lance la suite, même quand quelqu\'un d\'autre est chef, et le jeu attend', { timeout: 40000 }, async () => {
-  await tv.evaluate(() => { stopC(); clearT(); if (!G.on) { start(); clearT(); G.inv = 'toast'; } conf.auto = false; conf.hote = 'Karim'; G.chef = 'Jules'; hud(); Tel.push(); });
+test('hôte : fixé au départ, lui seul lance la suite, et le jeu attend', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => { stopC(); clearT(); if (!G.on) { start(); clearT(); G.inv = 'toast'; } conf.auto = false; G.hote = 'Karim'; conf.hote = 'Jules'; hud(); Tel.push(); });
   await new Promise(r => setTimeout(r, 300)); const f = n => faux.find(f => f.nom === n), x = n => f(n).recus.at(-1).extra;
-  assert.deepEqual([x('Karim').hote, x('Jules').hote, x('Jules').chef], [true, false, true]); assert.ok(!x('Jules').cmd);
+  assert.deepEqual([x('Karim').hote, x('Jules').hote], [true, false], 'le réglage ne change plus rien en cours de partie'); assert.equal(await tv.evaluate(() => canDrop('Karim')), false); assert.ok(!x('Jules').cmd);
   await tv.evaluate(() => { stopC(); G.mods = {}; challenge({ kind: 'quiz', cat: 'quiz', lv: 1, risky: false, done() {} }); C.go(); Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, Tel.cur.options[0].v])); Tel.decide(); });
   const passees = () => tv.locator('#cb .pips .g, #cb .pips .k').count(), attend = () => tv.evaluate(() => !!C && C.hold);
   await new Promise(r => setTimeout(r, 6000)); assert.deepEqual([await passees(), await attend()], [1, true], 'le jeu a avancé sans l\'hôte');
-  await f('Jules').envoyer('cmd', 'Question suivante'); await new Promise(r => setTimeout(r, 300)); assert.equal(await attend(), true, 'le chef a pu avancer');
+  await f('Jules').envoyer('cmd', 'Question suivante'); await new Promise(r => setTimeout(r, 300)); assert.equal(await attend(), true, 'un autre a pu avancer');
   await f('Karim').envoyer('cmd', 'Question suivante'); await tv.waitForFunction(() => C && !C.hold);
-  await tv.evaluate(() => { stopC(); show(''); conf.auto = true; conf.hote = 'Morgane'; G.chef = 'Morgane'; Tel.push(); });
+  await tv.evaluate(() => { stopC(); show(''); conf.auto = true; conf.hote = G.hote = 'Morgane'; Tel.push(); });
 });
 test('pilote automatique : la partie se termine même si l\'hôte n\'appuie sur rien', { timeout: 280000 }, async () => {
   const e = await nav.newPage({ viewport: { width: 1280, height: 720 } }); e.on('pageerror', x => erreurs.push('pilote : ' + x.message)); await e.goto(base); await e.waitForFunction(() => Tel.room); const salle = await e.evaluate(() => Tel.room.code);
@@ -302,9 +301,9 @@ test('pilote automatique : la partie se termine même si l\'hôte n\'appuie sur 
   await e.waitForFunction(() => Tel.here().length === 5); await e.click('text=Lancer l\'invasion');
   const limite = Date.now() + 260000; let fini = false, relais = 0;
   while (!fini) {
-    assert.ok(Date.now() < limite, 'partie bloquée : ' + await e.locator('#ui').innerText()); const chef = await e.evaluate(() => Tel.remote());
-    // personne ne touche la télécommande du chef ; les autres n'agissent que lorsque le jeu le leur propose
-    const j = js.find(j => j.nom !== chef && j.recus.at(-1)?.extra?.tous); if (j) { const l = j.recus.at(-1).extra.cmd.map(c => c.t).filter(t => !/Retour|Accueil|Quitter|Annuler|Pause|Pris !|Attendre|Finalement/.test(t)); if (l.length) { relais++; await j.envoyer('cmd', l[Math.floor(Math.random() * l.length)]); } }
+    assert.ok(Date.now() < limite, 'partie bloquée : ' + await e.locator('#ui').innerText()); const hote = await e.evaluate(() => Tel.remote());
+    // personne ne touche la télécommande de l'hôte ; les autres n'agissent que lorsque le jeu le leur propose
+    const j = js.find(j => j.nom !== hote && j.recus.at(-1)?.extra?.tous); if (j) { const l = j.recus.at(-1).extra.cmd.map(c => c.t).filter(t => !/Retour|Accueil|Quitter|Annuler|Pause|Pris !|Attendre|Finalement/.test(t)); if (l.length) { relais++; await j.envoyer('cmd', l[Math.floor(Math.random() * l.length)]); } }
     fini = await e.evaluate(() => { if (C && C.running && !C.hold && C.left > 6) C.left -= 5; return !!G.fin; }); await new Promise(r => setTimeout(r, 130));
   }
   const autos = await e.evaluate(() => window.autos); console.log('pilote', autos, 'avances', relais, 'relais'); assert.ok(autos > 15); js.forEach(j => j.fermer()); await e.close();

@@ -47,7 +47,7 @@ test('sans serveur, l\'accueil explique comment lancer le jeu et ne propose pas 
 test('téléphone perdu : le jeu attend si la suite en dépend, puis repart tout seul', async () => {
   const p = await ouvrir({ viewport: { width: 1280, height: 720 } });
   const la = (n, v) => p.evaluate(([n, v]) => { Tel.players.find(x => x.name === n).la = v; }, [n, v]);
-  const A = await p.evaluate(() => { Perdu.DELAI = 200; conf.names = ['Léa', 'Karim', 'Jules', 'Sofia', 'Tom', 'Inès']; conf.duo = false; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'mime', cat: 'defi', lv: 1, risky: false, done() {} }); C.go(); return C.T[0]; });
+  const A = await p.evaluate(() => { Perdu.DELAI = 200; conf.hote = 'Inès'; conf.names = ['Léa', 'Karim', 'Jules', 'Sofia', 'Tom', 'Inès']; conf.duo = false; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'mime', cat: 'defi', lv: 1, risky: false, done() {} }); C.go(); return C.T[0]; });
   const autre = ['Léa', 'Karim'].find(n => n !== A); await la(autre, false); await p.waitForTimeout(1200); assert.equal(await p.locator('#perdu').count(), 0, 'un spectateur absent ne bloque rien');
   await la(autre, true); await la(A, false); await p.waitForSelector('#perdu'); assert.ok(await p.evaluate(() => C.paused)); assert.match(await p.locator('#perdu').textContent(), new RegExp(A));
   await la(A, true); await p.waitForSelector('#perdu', { state: 'detached' }); assert.equal(await p.evaluate(() => C.paused), false);
@@ -55,25 +55,22 @@ test('téléphone perdu : le jeu attend si la suite en dépend, puis repart tout
   await p.close();
 });
 
-test('panne de courant : écran noir, puis retour de la lumière', async () => {
+
+test('hôte perdu : le jeu l\'attend, ou continue à la souris', async () => {
   const p = await ouvrir({ viewport: { width: 1280, height: 720 } });
-  await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Sofia']; setup(); start(); clearT(); G.inv = 'toast'; Scene.wideTo = 0; G.step = 2; G.log = [1, 1]; G.events = [2]; G.chef = 'Léa'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; G.perso = [];
-    seen.events2 = EVENTS.map((e, i) => i).filter(i => EVENTS[i][0] !== 'panne'); hub(); });
-  const noir = () => p.evaluate(() => getComputedStyle(document.querySelector('#torch')).display === 'block');
-  await p.waitForTimeout(1800); assert.equal(await noir(), true);
-  await p.click('#ui .main'); await p.click('.path'); await p.waitForFunction(() => C); assert.equal(await noir(), true);
-  await p.evaluate(() => C.end(true)); assert.equal(await noir(), false);
+  await p.evaluate(() => { Perdu.DELAI = 200; conf.names = ['Léa', 'Karim', 'Jules', 'Sofia']; conf.duo = false; conf.auto = false; conf.hote = 'Karim'; setup(); start(); clearT(); show('<p>pause</p>'); Tel.players[1].la = false; });
+  assert.equal(await p.evaluate(() => Tel.remote()), 'Karim'); await p.waitForSelector('#perdu'); await p.click('text=Continuer à la souris'); await p.waitForTimeout(1200); assert.equal(await p.locator('#perdu').count(), 0);
   await p.close();
 });
 
-test('les cœurs restants aident au combat final, sauf en cauchemar', async () => {
+test('les cœurs restants aident au combat final, en Détente seulement', async () => {
   const p = await ouvrir({ viewport: { width: 1280, height: 720 } });
   const r = await p.evaluate(() => {
     const perdre = () => C.end(false), essai = (niveau, coeurs) => {
       conf.names = ['Léa', 'Karim', 'Jules']; conf.level = niveau; setup(); start(); clearT(); G.inv = 'toast'; G.hearts = coeurs; G.step = G.total;
       bossIntro(); bossNext(); perdre(); const s = [G.boss.lose, !!G.boss.used]; bossNext(); perdre(); return [...s, G.boss.lose];
     };
-    return [essai('normal', 4), essai('normal', 1), essai('cauchemar', 3)];
+    return [essai('detente', 3), essai('detente', 1), essai('normal', 3)];
   });
   assert.deepEqual(r, [[0, true, 1], [1, false, 2], [1, false, 2]]);
   await p.close();
@@ -82,7 +79,7 @@ test('les cœurs restants aident au combat final, sauf en cauchemar', async () =
 test('la difficulté change les cœurs, les chronos et le nombre de questions', async () => {
   const p = await ouvrir();
   const r = await p.evaluate(() => ['detente', 'normal', 'cauchemar'].map(l => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = l; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'quiz', cat: 'quiz', lv: 1, done() {} }); C.go(); return [G.hearts, C.time, document.querySelectorAll('#cb .pips i').length]; }));
-  assert.deepEqual(r, [[5, 21, 3], [4, 15, 4], [3, 11, 4]]);
+  assert.deepEqual(r, [[4, 21, 3], [3, 15, 4], [2, 11, 4]]);
   await p.close();
 });
 
@@ -97,15 +94,9 @@ test('les défis physiques gardent leur durée, même en cauchemar', async () =>
   const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = 'cauchemar'; setup(); start(); clearT(); G.inv = 'toast'; let ok = true; for (let i = 0; i < 40; i++) { challenge({ kind: 'challenge', cat: 'defi', lv: 2, risky: false, done() {} }); ok = ok && CHALLENGES.some(x => x[2] === C.time && UI.textContent.includes(x[0].slice(0, 6))); } return ok; });
   assert.ok(r); await p.close();
 });
-test('zone rouge : annoncée une fois, puis un échec coûte deux cœurs et une réussite donne un éclat', async () => {
-  const p = await ouvrir();
-  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], perso: [], expertAt: [], chef: 'Léa', mandat: 99, solo: null, step: 6 }); Scene.wideTo = 0;
-    const o = { kind: 'quiz', cat: 'quiz', risky: false }; hub(); const l = [red(), document.querySelector('.paths') !== null]; G.step = 7; hub(); l.push(UI.textContent.includes('Fini de rire')); hub(); l.push(document.querySelector('.paths') !== null); result.c = null; result(false, o); l.push(G.hearts); result.c = null; result(true, o); l.push(G.frag, G.hearts); return l; });
-  assert.deepEqual(r, [false, true, true, true, 2, 1, 2]); await p.close();
-});
 test('passage obligé : le dossier arrive sans choix de chemin', async () => {
   const p = await ouvrir();
-  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], expertAt: [], perso: [2], chef: 'Léa', mandat: 99, solo: null, step: 1, gal: 1 }); Scene.wideTo = 0; Scene.go = (p, cb) => cb();
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], expertAt: [], perso: [2], soloAt: [], jokAt: [], step: 1, gal: 1 }); Scene.wideTo = 0; Scene.go = (p, cb) => cb();
     hub(); const l = [document.querySelectorAll('.path').length]; G.step = 2; hub(); return [...l, FAMILY[C.o.kind], G.perso.length, G.lastCat]; });
   assert.deepEqual(r, [2, 'perso', 0, 'perso']); await p.close();
 });
@@ -123,14 +114,17 @@ test('variété : un seul quiz classique, pas deux épreuves de la même famille
 });
 test('calendrier : les rendez-vous changent, sans jamais tomber le même jour', async () => {
   const p = await ouvrir();
-  const r = await p.evaluate(() => [2, 4, 6, 10, 16].map(n => { const vus = new Set(); let choc = 0, hors = 0; for (let i = 0; i < 300; i++) { const c = calendar(n), l = [...c.tributes, ...c.expertAt]; vus.add(l.join()); if (new Set(l).size < l.length) choc++; if (l.some(x => x < 1 || x >= n)) hors++; } return [vus.size > (n === 2 ? 0 : 3), choc, hors]; }));
+  const r = await p.evaluate(() => [6, 10, 16].map(n => { const vus = new Set(); let choc = 0, hors = 0; for (let i = 0; i < 300; i++) { const c = calendar(n), l = [...c.tributes, ...c.expertAt, ...c.soloAt]; vus.add(l.join()); if (new Set(l).size < l.length) choc++; if (l.some(x => x < 1 || x >= n)) hors++; } return [vus.size > 3, choc, hors]; }));
   for (const x of r) assert.deepEqual(x, [true, 0, 0]); await p.close();
 });
 
-test('bonus : trois éclats pour un bonus, et la réserve est limitée', async () => {
+test('joker : un seul en réserve, gagné sur les chemins qui l\'annoncent, jamais quand on en a déjà un', async () => {
   const p = await ouvrir();
-  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = 'normal'; setup(); start(); clearT(); const l = []; for (let i = 0; i < 7; i++) { gain(); l.push(G.tokens + '/' + G.frag); } return l; });
-  assert.deepEqual(r, ['0/1', '0/2', '1/0', '1/0', '1/0', '1/0', '1/0']);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = 'normal'; conf.len = 'normal'; conf.duo = false; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], perso: [], expertAt: [], soloAt: [], jokAt: [1, 5], hearts: 2 });
+    const l = []; for (const [step, tokens] of [[0, 0], [1, 0], [2, 0], [5, 1], [6, 0]]) { G.step = step; G.tokens = tokens; G.next = null; hub(); l.push(G.next.opts.filter(o => o.j).length); }
+    G.tokens = 0; for (let i = 0; i < 4; i++) { gain(); l.push(G.tokens + '/' + G.hearts); }
+    result.c = null; G.tokens = 0; result(true, { risky: true, cat: 'quiz' }); l.push(G.tokens); result.c = null; result(true, { risky: true, j: 1, cat: 'quiz' }); l.push(G.tokens); return l; });
+  assert.deepEqual(r, [0, 1, 0, 0, 1, '1/2', '1/3', '1/3', '1/3', 0, 1]);
   await p.close();
 });
 

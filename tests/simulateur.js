@@ -15,10 +15,10 @@ window.jouerParties=async cfg=>{
  const PS={code:.55,calc:.7,memo:.55,intrus:.7,anagram:.65,rebus:.75,zoom:.7,bombe:.65,mime:.65,taboo:.65,maze:.65,liste:.7,chrono:.55,tele:.5,challenge:.72,rescue:.6,solo:.7,dessin:.65,fragments:.5,riddle:.5};
  const know=(q,k)=>{const x=QUIZ.find(y=>y[1]===q);if(x)return DROLES.includes(x)?[0,.85,.64,.45][x[0]]:[0,.88,.58,.4][x[0]];return{vrai:.68,d_vf:.68,temoin:.52,ordre:.45,tete:.48}[k]||.5};
  const words=()=>UI.textContent.trim().split(/\s+/).length;
- const out=[];
+ const out=[];let gagnes=0;{const g0=gain;gain=()=>{const a=G.tokens,r=g0();if(G.tokens>a)gagnes++;return r}}
  for(let g=0;g<cfg.games;g++){
   conf.names=[...N];conf.len=cfg.len;conf.level=cfg.level;conf.alc=!!cfg.alc;conf.duo=!!cfg.duo;clearT();setup();clearT();start();
-  const t0=__now(),plans=new Map(),done=new Set(),kinds=[],over={};let lastUI='',safety=0,finT=0,etat='';
+  const t0=__now(),plans=new Map(),done=new Set(),kinds=[],over={},g0=gagnes,J=[0,0];let lastUI='',safety=0,finT=0,etat='';
   const send=(n,v,k)=>{Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
   const at=(key,s,f)=>{if(!plans.has(key))plans.set(key,{at:__now()+s*1000,f})};
   while(safety++<40000){
@@ -51,16 +51,18 @@ window.jouerParties=async cfg=>{
      // l'hôte compte les votes si ça traîne : non simulé
     }
     if(G.duo&&G.duo.side){const s=G.duo.side,L=phones(s.i);if(s.t==='miroir'){if(run&&q&&!q.fini&&q.type!=='info'&&!q.parent&&!(q.pour&&q.pour.length===1))L.forEach(n=>{const K='I'+q.key+n;if(done.has(K))return;done.add(K);at(K,LN(7,.4),()=>{if(c.bon){const m=s.rep[q.key]=s.rep[q.key]||{};m[n]=R()<.55}})})}else if(s.t==='choix'){if(run)L.forEach(n=>{const K='S'+s.k+n;if(done.has(K))return;done.add(K);at(K,LN(5,.4),()=>{Tel.recv({id:N.indexOf(n),k:s.k,v:R()<.6?'1':'0'})})})}else L.forEach(n=>{if(run&&R()<.75){Tel.recv({id:N.indexOf(n),k:s.k,v:'x'})}})}
-    if(!openQ||(c&&!c.running)){const F=[...UI.querySelectorAll('.foot button,.hero .row button,.path')].filter(b=>!b.disabled&&!/Retour|Accueil|Quitter|Compter|Relancer|Bonus|Mélanger|Retirer|Passer \(/.test(b.textContent)&&!b.closest('#curse'));
+    if(!openQ||(c&&!c.running)){const F=[...UI.querySelectorAll('.foot button,.hero .row button,.path')].filter(b=>!b.disabled&&!/Retour|Accueil|Quitter|Compter|Relancer|Jouer le joker|Mélanger|Retirer|Passer \(/.test(b.textContent)&&!b.closest('#curse'));
      if(F.length&&!(run&&!c.hold&&k!=='dilemma')&&!Scene.cb){const w=words(),phys=/bu$/.test(F[0].textContent.trim())?U(30,55):/gage/i.test(F.map(b=>b.textContent).join())?U(12,30):0;
       const d=run?U(4,9):phys||Math.min(34,3+w*.32)*U(.9,1.6);at('B',d,()=>{const m=F.filter(b=>b.classList.contains('main'));const b=m.length&&R()<.9?m[0]:P(F);if(b.isConnected)b.click()})}}
    }
    for(const[x,p]of[...plans])if(now>=p.at){plans.delete(x);p.f()}
+   if(run&&!c.hold&&!c.nobonus&&!MO.innerHTML&&G.tokens&&c.left<c.time*.4&&R()<.03)joker(c);
    // --- contrôles
    const bd=UI.querySelector('.body');if(newScreen&&bd&&innerWidth>700&&bd.scrollHeight>bd.clientHeight+3)over[(UI.querySelector('h2,h1')||{}).textContent+(c?' ('+k+')':'')]=`${bd.scrollHeight-bd.clientHeight} px, zoom ${bd.style.zoom||1}, ${bd.textContent.slice(0,300)}`;
    if(G.on&&(G.hearts<0||G.hearts>G.max||G.tokens<0||isNaN(G.hearts)))etat=JSON.stringify([G.hearts,G.max,G.tokens]);
+   if(G.tokens>1)etat='trop de jokers';if(G.duo&&G.on)[0,1].forEach(i=>{const x=tv_(i).tokens;if(x>(J[i]||0))gagnes++;J[i]=x});
    if(run&&kinds[kinds.length-1]?.u!==c.uid)kinds.push({u:c.uid,k})
   }
-  out.push({fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
+  out.push({fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,win:G.fin&&G.fin.win,jokers:gagnes-g0,coeurs:G.hearts,out:G.duo&&G.duo.teams.map(t=>t.out),kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
   await new Promise(r=>__real(r,0));title()}
  return out};

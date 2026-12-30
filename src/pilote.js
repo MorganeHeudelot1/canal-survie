@@ -17,12 +17,11 @@ const Pilote={vite:1,relais:false,sig:'',t0:0,stop:false,btn:null,
   if(sig!==this.sig){this.sig=sig;this.t0=now;this.stop=false;this.partage(false);if(b){this.d=this.duree(b);b.classList.add('auto');b.style.setProperty('--d',this.d/this.vite+'s');Tel.push()}return}
   const s=now-this.t0;if(sig==='jeu'||this.stop)return;
   if(b){if(s>=this.d){this.sig='';b.click()}return}
-  if(q){const n=Object.keys(Tel.ans).length,chef=q.pour&&q.pour.length===1&&/-2$/.test(q.key);
-   if(chef&&!n&&s>12){q.fini=true;q.done(pick(q.options).v,{});return}
+  if(q){const n=Object.keys(Tel.ans).length;
    if(n&&s>=(q.jury?35:/Tournée|verre/i.test(UI.textContent)?35:22)){this.sig='';Tel.decide()}return}
   if(s>this.RELAIS)this.partage(true)},
  attendre(){this.stop=true;if(this.sig.classList){this.sig.classList.remove('auto')}Tel.push()}};
 /* ===== HÔTE =====
-   Une personne qui joue comme les autres et garde la télécommande toute la partie. Par défaut, le premier téléphone connecté. */
-function hostPick(back){const l=Tel.players.filter(p=>p.la&&p.name).map(p=>p.name),h=Tel.remote();modal(`<div class="head"><h2>Qui est l'hôte ?</h2></div><div class="body"><p class="lead">L'hôte joue comme tout le monde, mais son téléphone est le seul à lancer la suite. Choisissez quelqu'un de fiable jusqu'au bout de la soirée.</p><div class="names">${l.map(n=>btn(esc(n),()=>{conf.hote=n;store.set('reglages',conf);Snd.good();Tel.push();back()},n===h?'on':'')).join('')}</div></div><div class="foot">${btn('Garder cet hôte',back,'main')}</div>`)}
+   Une personne qui joue comme les autres et garde la télécommande toute la partie. Elle est désignée avant le départ. */
+function hostPick(back){const l=Tel.players.filter(p=>p.la&&p.name).map(p=>p.name),h=Tel.remote();modal(`<div class="head"><h2>Qui est l'hôte ?</h2></div><div class="body"><p class="lead">L'hôte joue comme tout le monde, mais son téléphone est le seul à lancer la suite. Une fois la partie lancée, on ne peut plus en changer. Le plus simple : la personne qui reçoit.</p><div class="names">${l.map(n=>btn(esc(n),()=>{conf.hote=n;store.set('reglages',conf);Snd.good();Tel.push();back()},n===h?'on':'')).join('')}</div></div><div class="foot">${btn('Garder cet hôte',back,'main')}</div>`)}
 setInterval(()=>{try{Pilote.tick()}catch(e){console.error(e)}},250);

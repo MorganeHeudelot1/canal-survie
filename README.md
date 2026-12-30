@@ -4,8 +4,8 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 ![Écran d'accueil de Canal Survie](docs/accueil.png)
 
-- De 3 à 20 invités, avec un hôte qui joue comme les autres et lance la suite, et un chef élu
-- 4 envahisseurs, 29 types d'épreuves, 19 manches à deux équipes et des événements surprise
+- De 3 à 20 invités, avec un hôte qui joue comme les autres et lance la suite
+- 4 envahisseurs, 29 types d'épreuves, 19 manches à deux équipes et des surprises en route
 - Un seul groupe, ou deux équipes rivales qui peuvent s'allier ou se trahir
 - Parties de 6, 10 ou 16 étapes, en détente, corsé, féroce ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
@@ -25,13 +25,13 @@ La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lan
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
-Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le chef tranche les égalités. Les votes sur un défi réussi ou raté restent anonymes. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. 
+Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le hasard tranche les égalités. Les votes sur un défi réussi ou raté restent anonymes. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. 
 
 **Un téléphone perdu :** batterie vide ou écran verrouillé, le jeu continue tant que la suite ne dépend pas de cette personne. Sinon, il se met en pause, affiche le QR code et repart tout seul à son retour. On peut aussi choisir quelqu'un d'autre. Les retardataires scannent le QR code du menu, même en pleine partie.
 
 ### Qui valide les épreuves ?
 
-Le chef n'a aucun bouton « Réussi ».
+Personne n'a de bouton « Réussi », pas même l'hôte.
 
 - **Énigmes, rébus, zooms, codes :** chacun écrit sa réponse, le jeu vérifie la plus donnée. Les petites fautes de frappe passent.
 - **Mimes, mots interdits, dessins :** la première bonne réponse écrite compte.
@@ -52,25 +52,23 @@ Le bandeau d'infos et les titres de fin reprennent ce que le groupe a voté. Les
 - **Un chrono par question :** environ 13 secondes au quiz et 10 au vrai ou faux en Corsé, moins ensuite. Une question sans réponse est perdue, mais l'épreuve continue.
 - **Une vraie part du groupe doit trouver :** un tiers en Détente, la moitié en Corsé, 60 % en Féroce, deux tiers en Cauchemar. Ne pas répondre compte comme une erreur.
 - **Le moins bon est capturé** quand une épreuve risquée de connaissances ou de mémoire est ratée.
-- **Zone rouge :** dans le dernier tiers de la route, un échec coûte un cœur de plus et une réussite rapporte un éclat (en un seul groupe, sauf en Détente).
 
 ### Les tournées du groupe
 
 Une à trois fois par partie, l'envahisseur exige 2, 3 ou 4 verres selon le nombre d'invités. Chacun répond en secret 0, 1 ou 2, et la télé ne montre jamais qui a dit 0. Le contenu du verre est libre : alcool, sirop, soda, citron. S'il manque des verres, une épreuve les remplace. Une personne prend au plus 2 verres par tournée et 3 par partie. Pas d'alcool pour les conducteurs ni les mineurs.
 
-### Les bonus
+### Le joker
 
-Les épreuves risquées, solos, experts et missions rapportent un éclat. Trois éclats forment un bonus. La réserve contient un seul bonus, ou deux en détente.
+Un joker donne un indice ou du temps en plus. Le groupe n'en garde jamais plus d'un, et il est rare : quelques chemins risqués l'annoncent (un en partie courte, deux en normale, trois en longue), et une mission secrète ou certains dilemmes peuvent en rapporter. Si le groupe en a déjà un, il regagne un cœur à la place.
 
 ### Jouer en deux équipes
 
 À partir de 6 invités, choisir « Deux équipes » dans les réglages. Le tirage est au hasard, et on peut toucher un prénom pour le changer de camp.
 
-- **Manches communes :** l'essentiel de la partie. Les deux camps jouent la même épreuve en même temps, avec un enjeu annoncé : un cœur, un cœur volé, un sabotage, deux éclats ou un gage. Il existe 17 manches, plus la galerie et le quiz de la soirée : quiz, vrai ou faux, estimations, vitesse, tir à la corde, classement, témoins, déminage, « qui de nous tous », pensez pareil, surenchère, dessins croisés, mimes face à face, mytho contre mytho, réflexes, duel d'experts et duel des chefs.
-- **Tours d'équipe :** une fois en partie courte, deux en normale, trois en longue, chaque équipe choisit son chemin et passe une épreuve seule. L'autre reçoit les mêmes questions sur ses téléphones : avec la moitié de bonnes réponses, elle vole un éclat. Quand l'épreuve ne s'y prête pas, elle parie sur le résultat, et deux bons pronostics donnent un sabotage.
-- **Tournée des deux camps :** un éclat pour chaque équipe qui boit sa part. Refuser ne coûte rien.
-- **Sabotages de manche :** lancés en secret pendant l'annonce. Doigts gelés, lunettes sales, banc de touche ou double peine.
-- **Sabotages de tour :** dix coups possibles, trois proposés à chaque fois, sans resservir le même : chrono réduit, bouches cousues, route barrée, panne de courant, télé à l'envers, nuée de parasites, vœu de silence (l'autre équipe surveille), double peine, épreuve imposée et vol de bonus.
+- **Manches communes :** l'essentiel de la partie. Les deux camps jouent la même épreuve en même temps, avec un enjeu annoncé : un cœur en moins pour les perdants, ou un sabotage pour les gagnants. Il existe 17 manches, plus la galerie et le quiz de la soirée : quiz, vrai ou faux, estimations, vitesse, tir à la corde, classement, témoins, déminage, « qui de nous tous », pensez pareil, surenchère, dessins croisés, mimes face à face, mytho contre mytho, réflexes, duel d'experts et duel des chefs.
+- **Tours d'équipe :** une fois en partie courte, deux en normale, trois en longue. Une équipe passe une épreuve, et l'autre reçoit les mêmes questions sur ses téléphones. Si elle fait mieux, elle gagne un joker.
+- **Tournée des deux camps :** un sabotage pour chaque équipe qui boit sa part. Refuser ne coûte rien.
+- **Sabotages :** une seule liste de six. Doigts gelés, lunettes sales, tout à l'envers, nuée de bestioles, banc de touche et double peine. Une équipe en garde deux au maximum, et les lance pendant l'annonce d'une manche ou avant un tour adverse.
 - **Élimination :** une équipe sans cœur devient fantôme. Elle continue de jouer les manches communes du côté de l'envahisseur, sabote l'autre équipe et hante ses épreuves.
 - **Fin :** si les deux équipes survivent, elles votent en secret. Deux alliances mènent à un combat final commun. Une trahison lance un duel, avec un point d'avance pour les traîtres. Le perdant devient fantôme, le gagnant affronte seul l'envahisseur.
 
@@ -80,12 +78,11 @@ Une fois en début de partie, tout le monde dessine le même sujet (« Karim un 
 
 Sujets, prix et légendes : `THEMES`, `PRIX` et `CLINS` dans `src/contenu-pop.js`.
 
-### Le chef, les experts et les solos
+### L'hôte, les experts et les solos
 
-- **Chef :** il tranche les égalités. En un seul groupe, il change plusieurs fois par partie et passe une épreuve en solo. En deux équipes, chaque camp élit le sien une fois, et les deux s'affrontent dans le duel des chefs.
-- **Hôte :** il joue aussi, mais lui seul a la télécommande. Tant qu'il n'appuie pas, le jeu attend : c'est la façon la plus simple de faire une pause. Par défaut, c'est le premier téléphone connecté ; on le change dans les réglages ou dans Menu, Téléphones.
+- **Hôte :** il joue aussi, mais lui seul a la télécommande. Tant qu'il n'appuie pas, le jeu attend : c'est la façon la plus simple de faire une pause. On le désigne avant de lancer la partie (par défaut, le premier téléphone connecté), et il ne change plus. Si son téléphone lâche, le jeu l'attend, ou continue à la souris.
 - **Avance automatique :** une option du menu, coupée par défaut. Les écrans et les votes s'enchaînent seuls, et si une décision traîne, tout le monde peut appuyer.
-- **Épreuve du chef :** une épreuve pour une seule personne. Réussie, elle rapporte un éclat de bonus. Ratée, un gage.
+- **Seul contre tous :** une épreuve pour une seule personne. Réussie, elle rend un cœur au groupe. Ratée, un gage.
 - **Expert :** avant la partie, chacun choisit une spécialité loufoque sur son téléphone (les pigeons, le papier toilette, les moustaches…). Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe. En deux équipes, cela devient le duel d'experts.
 
 | Touche | Action |
@@ -121,7 +118,7 @@ npm run test:parties
 | `src/contenu-pop.js` | Questions drôles et pop culture : quiz, vrai ou faux, estimations, classements |
 | `src/contenu-roles.js` | Spécialités des experts et épreuves en solo |
 | `src/contenu-epreuves.js` | Questions difficiles, classements, mots à dessiner, réponses acceptées par énigme |
-| `src/epreuves.js` | Vérification des réponses écrites, éclats de bonus, tournées, nouvelles épreuves |
+| `src/epreuves.js` | Vérification des réponses écrites, joker, tournées, nouvelles épreuves |
 | `src/souvenirs.js` | Galerie de dessins, prix, rappels surprises, quiz de la soirée, album |
 | `src/communes.js` | Manches communes : enjeux, sabotages, duels, tournée des deux camps, déroulé des parties (`PLAN`) |
 | `src/equipes.js` | Mode deux équipes : tours, duels, sabotages, fantômes, alliance ou trahison |
