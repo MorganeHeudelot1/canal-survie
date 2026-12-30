@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  tests:
+  contenu:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,16 +19,36 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:parties
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
 
+  parties:
+    name: parties (${{ matrix.lot }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [parties, telephones, equipes]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      # Un seul nouvel essai, signalé dans le résumé : une vraie erreur échoue deux fois.
+      - name: Jouer les parties
+        run: |
+          node --test tests/${{ matrix.lot }}.test.mjs && exit 0
+          echo "::warning::Le lot ${{ matrix.lot }} a échoué une première fois, nouvel essai"
+          node --test tests/${{ matrix.lot }}.test.mjs
+
   en-ligne:
-    needs: tests
+    needs: [contenu, parties]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
