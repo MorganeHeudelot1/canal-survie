@@ -22,7 +22,8 @@ export function adresses() {
 export function demarrer(port = 5173, hote = '0.0.0.0') {
   const salles = new Map();
   const envoyer = (flux, d) => { if (flux && !flux.writableEnded) flux.write(`data: ${JSON.stringify(d)}\n\n`); };
-  const liste = s => [...s.joueurs].map(([id, j]) => ({ id, nom: j.nom, la: !!j.flux }));
+  const liste = s => [...s.joueurs].map(([id, j]) => ({ id, nom: j.nom, av: j.av, la: !!j.flux }));
+  const avatar = v => typeof v === 'string' && /^[0-9a-z]{8,40}$/.test(v) ? v : undefined;
   const vueDe = (s, id) => ({ ...(s.ecran.prive?.[id] || s.ecran.commun), extra: s.ecran.extra?.[id] || null, theme: s.ecran.theme });
 
   const lireCorps = req => new Promise((ok, ko) => { let b = ''; req.on('data', d => { b += d; if (b.length > 40000) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { ko(e); } }); });
@@ -64,12 +65,12 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
       if (p === '/api/tel/rejoindre' && req.method === 'POST') {
         const d = await lireCorps(req), nom = String(d.nom || '').replace(/[\s,;]+/g, ' ').trim().slice(0, 14);
         const ancien = s.joueurs.get(d.id);
-        if (ancien && ancien.jeton === d.jeton) return json(res, 200, { id: d.id, jeton: d.jeton, nom: ancien.nom });
+        if (ancien && ancien.jeton === d.jeton) { ancien.av = avatar(d.avatar) || ancien.av; envoyer(s.tv, { joueurs: liste(s) }); return json(res, 200, { id: d.id, jeton: d.jeton, nom: ancien.nom }); }
         if (!nom) return json(res, 400, { erreur: 'Entrez votre prénom.' });
         const meme = [...s.joueurs].find(([, j]) => j.nom.toLowerCase() === nom.toLowerCase());
         if (meme?.[1].flux) return json(res, 409, { erreur: `« ${nom} » joue déjà. Ajoutez une initiale.` });
         if (!meme && s.joueurs.size >= MAX) return json(res, 409, { erreur: 'La partie est complète.' });
-        const id = meme ? meme[0] : jeton().slice(0, 8), j = { nom: meme ? meme[1].nom : nom, jeton: jeton(), flux: null, dernier: 0 };
+        const id = meme ? meme[0] : jeton().slice(0, 8), j = { nom: meme ? meme[1].nom : nom, av: avatar(d.avatar) || meme?.[1].av, jeton: jeton(), flux: null, dernier: 0 };
         s.joueurs.set(id, j); envoyer(s.tv, { joueurs: liste(s) });
         return json(res, 200, { id, jeton: j.jeton, nom: j.nom });
       }
@@ -77,6 +78,7 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
         const id = q.get('id'), j = s.joueurs.get(id);
         if (!j || j.jeton !== q.get('jeton')) return json(res, 403, { erreur: 'Il faut rejoindre la partie.' });
         if (p === '/api/tel/flux') { const f = flux(req, res, () => { if (j.flux === f) { j.flux = null; envoyer(s.tv, { joueurs: liste(s) }); } }); j.flux?.end(); j.flux = f; envoyer(s.tv, { joueurs: liste(s) }); return envoyer(f, vueDe(s, id)); }
+        if (p === '/api/tel/avatar' && req.method === 'POST') { const v = avatar((await lireCorps(req)).v); if (!v) return json(res, 400, { erreur: 'Avatar illisible.' }); j.av = v; envoyer(s.tv, { joueurs: liste(s) }); return json(res, 200, {}); }
         if (p === '/api/tel/reponse' && req.method === 'POST') {
           const d = await lireCorps(req), t = Date.now(); if (t - j.dernier < 80) return json(res, 429, {}); j.dernier = t;
           const v = typeof d.v === 'number' ? d.v : String(d.v ?? '').slice(0, String(d.v)[0] === '~' ? 4000 : 80);

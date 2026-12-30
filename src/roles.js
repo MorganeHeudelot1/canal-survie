@@ -18,8 +18,8 @@ function vote({titre,texte,q,noms,cb,col}){if(noms.length===1)return cb(noms[0])
 /* grand portrait animé */
 function portrait(n,titre,texte,foot,mode){Snd.good();Scene.confetti();Scene.hot=[n];
  show(`<div class="panel"><div class="body star"><canvas id="po" width="420" height="470" aria-hidden="true"></canvas><div><h1>${esc(n)}</h1><p class="word">${titre}</p><p class="lead">${texte}</p></div></div><div class="foot">${foot}</div></div>`,1);
- const q=$('#po'),c=q.getContext('2d'),P=PAL[G.inv],s={...(G.sprites[n]||makePerson(n,0)),...(mode==='expert'?{hat:7}:{})};let t0=performance.now();
- const f=t=>{if(!q.isConnected)return;const k=(t-t0)/1000;c.setTransform(1,0,0,1,0,0);c.fillStyle=P.sky[1];c.fillRect(0,0,420,470);c.save();c.translate(210,250);c.rotate(calmMotion?0:k*.25);c.fillStyle=P.sky[2];for(let i=0;i<12;i++){c.rotate(TAU/12);c.beginPath();c.moveTo(0,0);c.lineTo(500,-62);c.lineTo(500,62);c.fill()}c.restore();c.fillStyle=P.near;c.beginPath();c.ellipse(210,452,190,34,0,0,TAU);c.fill();c.save();c.translate(210,440);c.scale(2.05,2.05);drawPerson(c,s,k,{ink:P.ink,cheer:!calmMotion&&k<2.6});c.restore();requestAnimationFrame(f)};requestAnimationFrame(f)}
+ const q=$('#po'),c=q.getContext('2d'),P=PAL[G.inv],s={...(G.sprites[n]||makePerson(n,0))};if(mode==='expert')s.av={...Avatar.lire(s.av),chapeau:14};let t0=performance.now();
+ const f=t=>{if(!q.isConnected)return;const k=(t-t0)/1000;c.setTransform(1,0,0,1,0,0);c.fillStyle=P.sky[1];c.fillRect(0,0,420,470);c.save();c.translate(210,250);c.rotate(calmMotion?0:k*.25);c.fillStyle=P.sky[2];for(let i=0;i<12;i++){c.rotate(TAU/12);c.beginPath();c.moveTo(0,0);c.lineTo(500,-62);c.lineTo(500,62);c.fill()}c.restore();c.fillStyle=P.near;c.beginPath();c.ellipse(210,452,190,34,0,0,TAU);c.fill();c.save();c.translate(210,442);c.scale(1.95,1.95);drawPerson(c,s,k,{ink:P.ink,cheer:!calmMotion&&k<2.6});c.restore();requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---- épreuve en solo ---- */
 function solo(){save();const n=team(1)[0];Snd.siren();
@@ -42,7 +42,7 @@ function expert(){G.experts=G.experts||[];G.spec=G.spec||{};let el=fresh(G.exper
 const bas=t=>t[0].toLowerCase()+t.slice(1);
 const e_=i=>EXPERTS[i][0];
 /* avant la partie, chacun annonce sa spécialité sur son téléphone */
-function askSpec(){if(!Tel.room||!G||G.on)return;G.spec=G.spec||{};Tel.ask({key:'spec',type:'choix',q:'Votre spécialité ?',s:'Personne n\'y connaît rien, c\'est fait exprès. Vous pourriez être nommé expert pendant la partie.',options:EXPERTS.map(e=>({v:e[0],t:e[0]})),on:(n,v)=>{G.spec[n]=v;const s=G.sprites[n];if(s)s.gog=true;Scene.cheer=.6}})}
+function askSpec(){if(!Tel.room||!G||G.on)return;G.spec=G.spec||{};Tel.ask({key:'spec',type:'choix',q:'Votre spécialité ?',s:'Personne n\'y connaît rien, c\'est fait exprès. Vous pourriez être nommé expert pendant la partie.',options:EXPERTS.map(e=>({v:e[0],t:e[0]})),on:(n,v)=>{G.spec[n]=v;Scene.cheer=.6}})}
 
 /* titres de fin tirés de ce que chacun a vraiment fait */
 function awards(){const st=G.stats,T={},give=(k,f)=>{G.names.filter(n=>!T[n]&&(st[n][k]||0)>0).sort((a,b)=>st[b][k]-st[a][k]).slice(0,k==='expert'||k==='solo'?20:1).forEach((n,i)=>T[n]=f(n,i))};

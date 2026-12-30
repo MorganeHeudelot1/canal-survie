@@ -38,6 +38,13 @@ details{background:var(--b);color:var(--ink);border-radius:14px;padding:12px 16p
 .pad{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pad button{min-height:90px;font-size:24px}.pad button:first-child,.pad button:last-child{grid-column:1/3}
 .jail{background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700}
 [hidden]{display:none!important}
+/* avatar */
+#me{display:flex;align-items:center;gap:8px}.mini{width:40px;height:40px;margin:-8px 0;background:#fff;border-radius:50%}.modif canvas{width:52px;height:52px;margin:-6px 0}
+body.atelier{height:100dvh;overflow:hidden}body.atelier main{padding:10px 12px 12px;min-height:0;justify-content:flex-start}
+.at{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}.grand{width:min(100%,36dvh);aspect-ratio:1;align-self:center;border:4px solid var(--ink);border-radius:22px;flex:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px 2px 8px;scrollbar-width:none}.tabs button{width:auto;flex:none;min-height:46px;font-size:17px;padding:6px 14px;box-shadow:none;white-space:nowrap}
+.grille{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;padding:2px 2px 6px}.grille button{flex-direction:column;gap:2px;padding:6px 4px;font-size:14px;line-height:1.1;text-align:center;min-height:0;box-shadow:none;justify-content:flex-end}.grille canvas{width:76px;height:auto;flex:none}.grille button.on{outline:4px solid #fff;outline-offset:-1px}
+.grille.coul{grid-template-columns:repeat(5,1fr)}.grille.coul button{aspect-ratio:1;border-radius:50%}.at .two{flex:none}
 /* sabotages */
 body.flou #m{filter:blur(2.6px)}body.envers #m{transform:rotate(180deg)}#m{transition:transform .6s}
 .betes{display:none;position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}body.nuee .betes{display:block}.betes i{position:absolute;left:-90px;font-size:70px;font-style:normal;animation:bete 7s linear infinite}.betes i:nth-child(2n){animation-direction:reverse;animation-duration:9s}.betes i:nth-child(1){top:4%;animation-delay:-0.0s}.betes i:nth-child(2){top:16%;animation-delay:-1.3s}.betes i:nth-child(3){top:28%;animation-delay:-2.6s}.betes i:nth-child(4){top:40%;animation-delay:-3.9s}.betes i:nth-child(5){top:52%;animation-delay:-5.2s}.betes i:nth-child(6){top:64%;animation-delay:-6.5s}.betes i:nth-child(7){top:76%;animation-delay:-7.8s}.betes i:nth-child(8){top:88%;animation-delay:-9.1s}@keyframes bete{50%{transform:translate(55vw,30px) rotate(25deg)}to{transform:translate(calc(100vw + 180px),0)}}
@@ -49,6 +56,9 @@ body.flou #m{filter:blur(2.6px)}body.envers #m{transform:rotate(180deg)}#m{trans
 <style>
 /*POLICES*/
 </style>
+<script>
+/*AVATAR*/
+</script>
 <script>
 {
 const $=s=>document.querySelector(s),M=$('#m');
@@ -66,7 +76,21 @@ function entrerCode(msg){garder(null);const i=el('input',{type:'text',id:'code',
 async function entrerNom(msg,val=''){const r=await fetch(`/api/tel/infos?code=${code}`).catch(()=>null);if(r&&r.status===404)return entrerCode("Cette partie n'existe pas ou plus.");const d=r&&r.ok?await r.json():{libres:[]};
  const i=el('input',{type:'text',id:'nom',maxlength:14,autocomplete:'given-name','aria-label':'Votre prénom',placeholder:'Votre prénom'});i.value=val;const go=n=>rejoindre({nom:n});
  montrer(el('h1',{},'Qui êtes-vous ?'),msg&&el('p',{class:'err',role:'alert'},msg),el('form',{onsubmit:e=>{e.preventDefault();go(i.value)}},i,el('button',{class:'go'},'Rejoindre le groupe')),d.libres.length?el('div',{class:'col'},el('p',{},'Déjà dans la liste ? Touchez votre prénom.'),el('div',{class:'free'},d.libres.map(n=>el('button',{type:'button',onclick:()=>go(n)},n)))):null)}
-async function rejoindre(d){const r=await poste(`/api/tel/rejoindre?code=${code}`,d);if(r.code===404)return entrerCode("Cette partie n'existe pas ou plus.");if(!r.ok)return entrerNom(r.erreur,d.nom);moi={id:r.id,jeton:r.jeton,nom:r.nom};garder(moi);$('#me').textContent=moi.nom;ouvrir()}
+/* ---- l'avatar : gardé sur ce téléphone d'une soirée à l'autre ---- */
+let av=(()=>{try{const v=localStorage.getItem('canal-survie-avatar');return Avatar.valide(v)?v:null}catch(e){return null}})(),neuf=!av,atelier=false,attente=null,tAv=0,encre='#041a16',onglet=0;av=av||Avatar.hasard();
+const garderAv=()=>{try{localStorage.setItem('canal-survie-avatar',av)}catch(e){}};
+const enTete=t=>{const c=el('canvas',{width:88,height:88,class:'mini','aria-hidden':'true'});Avatar.vignette(c,av,{ink:encre});$('#me').replaceChildren(t,c)};
+function envoyerAv(){garderAv();clearTimeout(tAv);tAv=setTimeout(()=>moi&&poste(`/api/tel/avatar?code=${code}&id=${moi.id}&jeton=${moi.jeton}`,{v:av}),160)}
+function ouvrirAtelier(){atelier=true;neuf=false;document.body.classList.add('atelier');const grand=el('canvas',{width:440,height:440,class:'grand','aria-label':'Votre avatar'}),tabs=el('div',{class:'tabs',role:'tablist'}),grille=el('div',{class:'grille'});let saut=0;
+ const poser=(k,i)=>{const o=Avatar.lire(av);o[k]=i;av=Avatar.ecrire(o);saut=performance.now();envoyerAv();dessine()};
+ const dessine=()=>{const[k,nom,l]=Avatar.CATS[onglet],o=Avatar.lire(av),bas=['haut','bas','pieds','main','couleur'].includes(k);
+  tabs.replaceChildren(...Avatar.CATS.map(([,n],i)=>el('button',{type:'button',role:'tab','aria-selected':String(i===onglet),class:i===onglet?'on':'',onclick:()=>{onglet=i;dessine();tabs.children[i].scrollIntoView({block:'nearest',inline:'center'});grille.scrollTop=0}},n)));
+  grille.className='grille'+(Avatar.COUL.has(k)?' coul':'');
+  grille.replaceChildren(...l.map((x,i)=>{const on=o[k]===i,p={type:'button',class:on?'on':'','aria-pressed':String(on),onclick:()=>poser(k,i)};if(Avatar.COUL.has(k))return el('button',{...p,style:`background:${x}`,'aria-label':`${nom} ${i+1}`});const c=el('canvas',{width:132,height:bas?176:132});Avatar.vignette(c,{...o,[k]:i},{ink:encre,entier:bas});return el('button',{...p,title:x},c,el('span',{},x))}))};
+ const boucle=t=>{if(!grand.isConnected)return;const c=grand.getContext('2d'),s=getComputedStyle(document.documentElement),k=t/1000;c.setTransform(1,0,0,1,0,0);c.fillStyle=s.getPropertyValue('--b');c.fillRect(0,0,440,440);c.save();c.translate(220,230);c.rotate(k*.15);c.fillStyle=s.getPropertyValue('--a');for(let i=0;i<10;i++){c.rotate(Math.PI/5);c.beginPath();c.moveTo(0,0);c.lineTo(500,-75);c.lineTo(500,75);c.fill()}c.restore();c.fillStyle=encre;c.globalAlpha=.35;c.beginPath();c.ellipse(220,420,110,13,0,0,7);c.fill();c.globalAlpha=1;c.translate(220,420);c.scale(1.93,1.93);Avatar.dessiner(c,av,k,{ink:encre,cheer:t-saut<700});requestAnimationFrame(boucle)};
+ montrer(el('div',{class:'at'},grand,tabs,grille,el('div',{class:'two'},el('button',{type:'button',style:'justify-content:center',onclick:()=>{av=Avatar.hasard();saut=performance.now();envoyerAv();dessine()}},'Au hasard'),el('button',{type:'button',class:'go',onclick:fermerAtelier},'C\'est moi !'))));dessine();requestAnimationFrame(boucle)}
+function fermerAtelier(){if(!atelier)return;atelier=false;document.body.classList.remove('atelier');garderAv();const d=attente;attente=null;enTete(moi.nom);M.replaceChildren();if(d)recevoir(d);else zones()}
+async function rejoindre(d){const r=await poste(`/api/tel/rejoindre?code=${code}`,{...d,avatar:av});if(r.code===404)return entrerCode("Cette partie n'existe pas ou plus.");if(!r.ok)return entrerNom(r.erreur,d.nom);moi={id:r.id,jeton:r.jeton,nom:r.nom};garder(moi);enTete(moi.nom);ouvrir()}
 function ouvrir(){flux?.close();flux=new EventSource(`/api/tel/flux?code=${code}&id=${moi.id}&jeton=${moi.jeton}`);flux.onmessage=e=>recevoir(JSON.parse(e.data));flux.onerror=()=>{if(flux.readyState===2){setTimeout(()=>rejoindre({id:moi.id,jeton:moi.jeton,nom:moi.nom}),1500)}else etat('Connexion perdue, on réessaie…')}}
 function etat(t){let e=$('#net');if(!t)return e&&e.remove();if(!e)M.prepend(e=el('p',{id:'net',class:'err'}));e.textContent=t}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&(!flux||flux.readyState!==1))ouvrir()});
@@ -76,10 +100,12 @@ async function repondre(v){const k=vue.k;const u=`/api/tel/reponse?code=${code}&
 /* trois zones indépendantes : la saisie en cours n'est jamais effacée par les commandes */
 let zT,zC,zP,zM,dT='',dP='',dM='';
 function zones(){if(zC&&zC.isConnected)return;montrer(zT=el('div',{class:'z'}),zC=el('div',{class:'z'}),zP=el('div',{class:'z'}),zM=el('div',{class:'z cmd'}));dT=dP=dM='';vue=null}
-function recevoir(d){if(d.t==='dehors'){flux.close();garder(null);moi=null;$('#me').textContent='';return entrerNom("Vous avez été retiré de la liste.")}
+function recevoir(d){if(d.t==='dehors'){flux.close();garder(null);moi=null;$('#me').textContent='';atelier=false;document.body.classList.remove('atelier');return entrerNom("Vous avez été retiré de la liste.")}
  if(d.theme)for(const k in d.theme)document.documentElement.style.setProperty('--'+k,d.theme[k]);
- zones();const x=d.extra||{};for(const k of['flou','envers','nuee'])document.body.classList.toggle(k,x.sab===k);etat('');if(x.eq)document.documentElement.style.setProperty('--a',x.eq.c);if(moi)$('#me').textContent=moi.nom+(x.eq?', '+x.eq.n:'');
- const jT=JSON.stringify([x.prison,x.hote]);if(jT!==dT){dT=jT;zT.replaceChildren(...[x.hote&&el('p',{class:'crown',style:'background:var(--a)'},'Vous êtes l\'hôte : vous lancez la suite'),x.prison&&el('p',{class:'jail'},'Vous êtes prisonnier : interdit de parler, mais vous pouvez répondre ici.')].filter(Boolean))}
+ if(d.theme&&d.theme.ink!==encre){encre=d.theme.ink;if(moi)enTete(moi.nom);dT=''}
+ const x=d.extra||{};if(x.salon&&neuf)ouvrirAtelier();if(d.extra&&!x.salon)neuf=false;if(atelier){attente=d;if(d.extra&&!x.salon)fermerAtelier();return}
+ zones();for(const k of['flou','envers','nuee'])document.body.classList.toggle(k,x.sab===k);etat('');if(x.eq)document.documentElement.style.setProperty('--a',x.eq.c);if(moi&&$('#me').firstChild?.textContent!==moi.nom+(x.eq?', '+x.eq.n:''))enTete(moi.nom+(x.eq?', '+x.eq.n:''));
+ const jT=JSON.stringify([x.prison,x.hote,x.salon,x.salon&&av]);if(jT!==dT){dT=jT;zT.replaceChildren(...[x.hote&&el('p',{class:'crown',style:'background:var(--a)'},'Vous êtes l\'hôte : vous lancez la suite'),x.salon&&el('button',{type:'button',class:'modif',onclick:ouvrirAtelier},(()=>{const c=el('canvas',{width:132,height:132});Avatar.vignette(c,av,{ink:encre});return c})(),'Modifier mon avatar'),x.prison&&el('p',{class:'jail'},'Vous êtes prisonnier : interdit de parler, mais vous pouvez répondre ici.')].filter(Boolean))}
  if((x.mission||'')!==dP){dP=x.mission||'';zP.replaceChildren(...(dP?[el('details',{},el('summary',{},'Ma mission secrète'),el('p',{style:'margin-top:8px'},dP))]:[]))}
  const jM=JSON.stringify([x.cmd||[],x.tous]);if(jM!==dM){dM=jM;const l=x.cmd||[];zM.replaceChildren(...(l.length?[el('h2',{},x.tous?'Le jeu attend : tout le monde peut appuyer':'Télécommande'),el('div',{class:'cmds'},l.map(c=>el('button',{type:'button',class:(c.m?'go ':'')+(c.on?'on':''),onclick:()=>poste(`/api/tel/reponse?code=${code}&id=${moi.id}&jeton=${moi.jeton}`,{k:'cmd',v:c.t})},c.t)))]:[]))}
  const cle2=v=>v&&JSON.stringify([v.k,v.t,v.q,v.s,v.o,v.li,v.b,v.titre]);if(cle2(vue)===cle2(d))return void(vue=d);

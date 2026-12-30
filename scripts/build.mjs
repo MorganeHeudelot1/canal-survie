@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const racine = new URL('../', import.meta.url);
 const texte = f => lire(new URL(f, racine), 'utf8');
 
-const SCRIPTS = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js', 'art.js', 'audio.js', 'qr.js', 'telephones.js', 'roles.js', 'epreuves.js', 'equipes.js', 'communes.js', 'souvenirs.js', 'perso.js', 'pilote.js', 'game.js'];
+const SCRIPTS = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js', 'avatar.js', 'art.js', 'audio.js', 'qr.js', 'telephones.js', 'roles.js', 'epreuves.js', 'equipes.js', 'communes.js', 'souvenirs.js', 'perso.js', 'pilote.js', 'game.js'];
 const POLICES = [['Anton', 400, 'Anton-Regular'], ['Fira Sans', 500, 'FiraSans-Medium'], ['Fira Sans', 700, 'FiraSans-Bold']];
 
 export const VERSION = JSON.parse(texte('package.json')).version.replace(/\.0$/, '');
@@ -22,7 +22,7 @@ export function construire() {
     .replace('__VERSION__', () => VERSION);
   mkdirSync(new URL('dist/', racine), { recursive: true });
   writeFileSync(new URL('dist/index.html', racine), html);
-  writeFileSync(new URL('dist/telephone.html', racine), texte('src/telephone.html').replace('/*POLICES*/', () => polices));
+  writeFileSync(new URL('dist/telephone.html', racine), texte('src/telephone.html').replace('/*POLICES*/', () => polices).replace('/*AVATAR*/', () => texte('src/avatar.js')));
   return html.length;
 }
 

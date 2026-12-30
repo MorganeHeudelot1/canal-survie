@@ -9,6 +9,7 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 - Un seul groupe, ou deux équipes rivales qui peuvent s'allier ou se trahir
 - Parties de 6, 10 ou 16 étapes, en détente, corsé, féroce ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
+- Un avatar à composer sur son téléphone, parmi des milliards de combinaisons
 - Un téléphone par personne, sans compte ni application : le jeu vérifie les réponses écrites
 
 ## Jouer
@@ -19,7 +20,7 @@ Chaque invité a besoin de son téléphone. L'ordinateur branché à la télé f
 2. Relier l'ordinateur à la télé en HDMI.
 3. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac ou Linux, lancer `npm start`, puis ouvrir l'adresse affichée dans Chrome ou Edge. Le numéro de version est visible en bas de l'accueil.
 4. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
-5. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne et entre son prénom. `F` met la télé en plein écran.
+5. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne, entre son prénom et compose son avatar. `F` met la télé en plein écran.
 
 La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lancent pas de partie : ils expliquent seulement comment démarrer.
 
@@ -28,6 +29,10 @@ L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'es
 Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le hasard tranche les égalités. Les votes sur un défi réussi ou raté restent anonymes. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. 
 
 **Un téléphone perdu :** batterie vide ou écran verrouillé, le jeu continue tant que la suite ne dépend pas de cette personne. Sinon, il se met en pause, affiche le QR code et repart tout seul à son retour. On peut aussi choisir quelqu'un d'autre. Les retardataires scannent le QR code du menu, même en pleine partie.
+
+### Les avatars
+
+Seize réglages : peau, visage, yeux, bouche, barbe, cheveux, chapeau, lunettes, tenue, chaussures, objet en main… Le personnage apparaît à la télé pendant qu'on le compose, et le téléphone le garde pour la prochaine soirée. À deux équipes, un foulard porte la couleur du camp. Tout est dessiné dans `src/avatar.js` : ajouter une option, c'est ajouter un nom dans la liste et son dessin.
 
 ### Qui valide les épreuves ?
 
@@ -69,6 +74,7 @@ Un joker donne un indice ou du temps en plus. Le groupe n'en garde jamais plus d
 - **Tours d'équipe :** une fois en partie courte, deux en normale, trois en longue. Une équipe passe une épreuve, et l'autre reçoit les mêmes questions sur ses téléphones. Si elle fait mieux, elle gagne un joker.
 - **Tournée des deux camps :** un sabotage pour chaque équipe qui boit sa part. Refuser ne coûte rien.
 - **Sabotages :** une seule liste de six. Doigts gelés, lunettes sales, tout à l'envers, nuée de bestioles, banc de touche et double peine. Une équipe en garde deux au maximum, et les lance pendant l'annonce d'une manche ou avant un tour adverse.
+- **Sprint final :** pendant les trois premiers quarts de la partie, les deux derniers cœurs d'une équipe sont protégés, donc personne n'est éliminé. Ensuite, chaque manche perdue coûte un cœur, et la toute dernière en coûte deux.
 - **Élimination :** une équipe sans cœur devient fantôme. Elle continue de jouer les manches communes du côté de l'envahisseur, sabote l'autre équipe et hante ses épreuves.
 - **Fin :** si les deux équipes survivent, elles votent en secret. Deux alliances mènent à un combat final commun. Une trahison lance un duel, avec un point d'avance pour les traîtres. Le perdant devient fantôme, le gagnant affronte seul l'envahisseur.
 
@@ -125,6 +131,7 @@ npm run test:parties
 | `src/contenu-perso.js`, `src/perso.js` | Dossiers : questions sur les invités et leurs trois épreuves |
 | `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
 | `src/game.js` | Règles, écrans, épreuves |
+| `src/avatar.js` | Avatars, partagés par la télé et les téléphones |
 | `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |
 | `scripts/serveur.mjs` | Serveur local qui relie la télé et les téléphones |
 | `src/art.js` | Décors, envahisseurs et survivants dessinés sur canvas |

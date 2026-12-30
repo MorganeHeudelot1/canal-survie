@@ -28,7 +28,7 @@ after(async () => { faux.forEach(f => f.fermer()); await nav.close(); s.closeAll
 test('les invités apparaissent à la télé en rejoignant', async () => {
   await tv.click('text=Nouvelle partie'); await tv.waitForSelector('#qrbox svg');
   await tel.goto(`${base}/t/${code}`); await tel.fill('#nom', 'Morgane'); await tel.click('text=Rejoindre le groupe');
-  await tel.waitForSelector('text=Votre spécialité ?'); await tel.click('text=Les pigeons'); await tv.waitForFunction(() => G.spec.Morgane === 'Les pigeons');
+  await tel.waitForSelector('.at'); await tel.click('button:has-text("Chapeau")'); await tel.click('button[title="Canard"]'); await tv.waitForFunction(() => G.sprites.Morgane && Avatar.lire(G.sprites.Morgane.av).chapeau === 13); await tel.click('text=C\'est moi'); await tel.waitForSelector('text=Votre spécialité ?'); await tel.click('text=Les pigeons'); await tv.waitForFunction(() => G.spec.Morgane === 'Les pigeons');
   for (const [i, n] of ['Karim', 'Jules', 'Sofia', 'Tom', 'Inès'].entries()) faux.push(await telephone(base, code, n, auto(i + 1)));
   await tv.waitForFunction(() => G.names.length === 6 && Tel.here().length === 6);
 });

@@ -18,7 +18,7 @@ window.jouerParties=async cfg=>{
  const out=[];let gagnes=0;{const g0=gain;gain=()=>{const a=G.tokens,r=g0();if(G.tokens>a)gagnes++;return r}}
  for(let g=0;g<cfg.games;g++){
   conf.names=[...N];conf.len=cfg.len;conf.level=cfg.level;conf.alc=!!cfg.alc;conf.duo=!!cfg.duo;clearT();setup();clearT();start();
-  const t0=__now(),plans=new Map(),done=new Set(),kinds=[],over={},g0=gagnes,J=[0,0];let lastUI='',safety=0,finT=0,etat='';
+  const t0=__now(),plans=new Map(),done=new Set(),kinds=[],over={},g0=gagnes,J=[0,0];let chute=null,lastUI='',safety=0,finT=0,etat='';
   const send=(n,v,k)=>{Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
   const at=(key,s,f)=>{if(!plans.has(key))plans.set(key,{at:__now()+s*1000,f})};
   while(safety++<40000){
@@ -60,9 +60,10 @@ window.jouerParties=async cfg=>{
    // --- contrôles
    const bd=UI.querySelector('.body');if(newScreen&&bd&&innerWidth>700&&bd.scrollHeight>bd.clientHeight+3)over[(UI.querySelector('h2,h1')||{}).textContent+(c?' ('+k+')':'')]=`${bd.scrollHeight-bd.clientHeight} px, zoom ${bd.style.zoom||1}, ${bd.textContent.slice(0,300)}`;
    if(G.on&&(G.hearts<0||G.hearts>G.max||G.tokens<0||isNaN(G.hearts)))etat=JSON.stringify([G.hearts,G.max,G.tokens]);
+   if(chute==null&&G.duo&&!G.duo.fin&&G.duo.teams.some(t=>t.out))chute=G.duo.round/G.total;
    if(G.tokens>1)etat='trop de jokers';if(G.duo&&G.on)[0,1].forEach(i=>{const x=tv_(i).tokens;if(x>(J[i]||0))gagnes++;J[i]=x});
    if(run&&kinds[kinds.length-1]?.u!==c.uid)kinds.push({u:c.uid,k})
   }
-  out.push({fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,win:G.fin&&G.fin.win,jokers:gagnes-g0,coeurs:G.hearts,out:G.duo&&G.duo.teams.map(t=>t.out),kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
+  out.push({fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,win:G.fin&&G.fin.win,jokers:gagnes-g0,coeurs:G.hearts,chute,fin:G.duo&&G.duo.end,out:G.duo&&G.duo.teams.map(t=>t.out),kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
   await new Promise(r=>__real(r,0));title()}
  return out};

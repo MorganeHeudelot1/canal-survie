@@ -4,11 +4,11 @@
 const COMMUNES=['d_quiz','d_vf','d_estim','d_vite','d_corde','d_ordre','d_temoin','d_fils','d_accord','d_pareil','d_liste','d_dessin','d_mime','d_mytho','d_reflexe','d_experts','d_chefs'];
 /* déroulé : C = manche commune, S = tour de chaque équipe, T = tournée des deux camps */
 const PLAN={court:'CCCSCTCC',normal:'CCCSCCTCCCSCCCC',long:'CCCSCCTCCCCSCCCTCCCSCC'};
-const ENJEUX={sab:['g','Victoire : un sabotage'],coeur:['k','Défaite : un cœur en moins'],hante:['k','Les fantômes gagnent : les survivants perdent un cœur']};
-/* deux enjeux seulement ; les manches à un cœur sont réparties sur la partie, la dernière en est toujours une */
-const mises=n=>{const h=Math.min(level().duo-1,Math.floor((n-1)/2)),l=Array(n).fill('sab');for(let i=1;i<=h;i++)l[Math.round(i*(n-1)/(h+1))]='coeur';l[n-1]='coeur';return l};
-/* personne n'est éliminé trop tôt, et on ne promet pas un sabotage à une réserve pleine */
-function enjeu(){const D=G.duo,T=D.teams;if(T.some(t=>t.out))return'hante';const k=(D.mises=D.mises&&D.mises.length?D.mises:mises(4))[0],court=Math.min(T[0].hearts,T[1].hearts)<2;return k==='coeur'?court&&D.round<G.total*.7?'sab':k:T.some(t=>t.sab>=SAB_MAX)&&Math.min(T[0].hearts,T[1].hearts)>2?'coeur':k}
+const ENJEUX={sab:['g','Victoire : un sabotage'],coeur:['k','Défaite : un cœur en moins'],double:['k','Dernière manche : deux cœurs en jeu'],hante:['k','Les fantômes gagnent : les survivants perdent un cœur']};
+/* avant le sprint, une manche sur trois coûte un cœur ; pendant le sprint, toutes, et la dernière en coûte deux */
+const mises=plan=>{const l=[];[...plan].forEach((x,i)=>{if(x==='C')l.push(i>=Math.ceil(plan.length*SPRINT)?'coeur':l.length%3===2?'coeur':'sab')});l[l.length-1]='double';return l};
+/* on ne menace pas des cœurs protégés, et on ne promet pas un sabotage à une réserve pleine */
+function enjeu(){const D=G.duo,T=D.teams;if(T.some(t=>t.out))return'hante';const k=(D.mises=D.mises&&D.mises.length?D.mises:['coeur'])[0],court=Math.min(T[0].hearts,T[1].hearts)<=ABRI;return k!=='sab'?court&&protege()?'sab':k:T.some(t=>t.sab>=SAB_MAX)&&Math.min(T[0].hearts,T[1].hearts)>2?'coeur':k}
 const sabGagne=i=>{const t=G.duo.teams[i];if(t.out||t.sab>=SAB_MAX)return false;t.sab++;return true};
 /* la personne d'une équipe la moins mise en avant jusqu'ici */
 const champion=t=>{const n=shuf(phones(t)).sort((a,b)=>G.stats[a].picked-G.stats[b].picked)[0];if(n)G.stats[n].picked++;return n};
@@ -26,12 +26,12 @@ function duel(o={}){const D=G.duo;everyone();G.phase='duo';save();let l=o.final?
  const kind=o.kind||(!o.final&&mancheSouvenir())||least(l);D.lastDuel=kind;if(!o.final)D.faits.push(kind);if(!o.final){D.mise=enjeu();Scene.go(PLACES[Math.floor(rnd(PLACES.length))],()=>{})}Snd.siren();
  challenge({kind,cat:'quiz',risky:false,lv:2,duel:1,final:o.final,adv:o.adv,mise:D.mise,titre:o.final?'Le duel final':`Manche ${D.round+1} : ${TITLE[kind].toLowerCase()}`,done:(_,c)=>o.final?duelFinal(c.win,o.adv):duelEnd(c.win,c)});sabCommun(C)}
 function duelEnd(w,c={}){const D=G.duo,T=D.teams,l=1-w,k=D.mise,dit=[];D.dueled=D.round;D.mise=null;if(D.mises)D.mises.shift();T.forEach((t,i)=>{t.step=D.round+1;t.log.push(w<0||w===i?1:0)});
- const perd=i=>{T[i].hearts=Math.max(0,T[i].hearts-1)};
+ const perd=i=>{T[i].hearts=protege()?Math.max(Math.min(ABRI,T[i].hearts),T[i].hearts-1):Math.max(0,T[i].hearts-1)};
  if(w<0)dit.push('Personne ne gagne rien. L\'envahisseur se régale.');
  else if(k==='hante'){const f=T[0].out?0:1,s=1-f;if(w===f){if(T[s].hearts>1){perd(s);dit.push(`Les fantômes ont gagné : ${les(s)} perdent un cœur.`)}else{const j=T[s].tokens;T[s].tokens=0;dit.push(`Les fantômes ont gagné : ${les(s)} gardent leur dernier cœur${j?', mais perdent leur joker':''}.`)}}else dit.push(`${Les(s)} repoussent les fantômes.`)}
- else if(k==='coeur'){perd(l);dit.push(`${Les(l)} perdent un cœur.`)}
+ else if(k==='coeur'||k==='double'){perd(l);if(k==='double')perd(l);dit.push(`${Les(l)} perdent ${k==='double'?'deux cœurs':'un cœur'}.`)}
  else dit.push(sabGagne(w)?`${Les(w)} gagnent un sabotage, à lancer quand ils veulent.`:'Leur réserve de sabotages est déjà pleine.');
- if(w>=0&&c.sabs&&c.sabs[l]==='prix'&&!T[l].out&&T[l].hearts>0){perd(l);dit.push(`Double peine : ${les(l)} perdent un cœur de plus.`)}
+ if(w>=0&&c.sabs&&c.sabs[l]==='prix'&&!T[l].out&&T[l].hearts>(protege()?ABRI:0)){perd(l);dit.push(`Double peine : ${les(l)} perdent un cœur de plus.`)}
  if(w>=0){Scene.cheer=2;Scene.confetti();Snd.good()}else Snd.boom();G.phase='duo';save();hud();
  show(`<div class="panel"><div class="body"><h1 class="verdict ${w>=0?'eq'+w:''}" style="font-size:4rem">${w>=0?`Victoire des ${T[w].name} !`:'Égalité !'}</h1>${c.msg?`<p class="lead">${esc(c.msg)}</p>`:''}${dit.map(x=>`<p class="q">${x}</p>`).join('')}</div><div class="foot">${btn('Continuer',hub,'main')}</div></div>`);clin()}
 

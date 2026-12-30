@@ -31,3 +31,9 @@ test('un message privé n\'arrive que sur le bon téléphone', async () => {
   assert.equal(a.recus.at(-1).q, 'SECRET'); assert.equal(b.recus.at(-1).q, 'public'); assert.ok(!JSON.stringify(b.recus).includes('SECRET'));
   a.fermer(); b.fermer();
 });
+test('avatar : transmis à la télé, gardé au retour, et une valeur bizarre est refusée', async () => {
+  const { code, cle } = await post('/api/salle', {}), liste = async () => (await post('/api/salle', { code, cle })).joueurs;
+  const j = await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa', avatar: '<b>non</b>' }), q = `code=${code}&id=${j.id}&jeton=${j.jeton}`; assert.equal((await liste())[0].av, undefined);
+  assert.equal((await post('/api/tel/avatar?' + q, { v: '0123456789abcdef' })).statut, 200); assert.equal((await post('/api/tel/avatar?' + q, { v: 'A"><script>' })).statut, 400); assert.equal((await post(`/api/tel/avatar?code=${code}&id=${j.id}&jeton=faux`, { v: '0123456789abcdef' })).statut, 403);
+  await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa' }); assert.equal((await liste())[0].av, '0123456789abcdef');
+});

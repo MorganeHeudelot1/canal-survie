@@ -172,3 +172,11 @@ test('écran de fin : tout tient, et la star a sa propre case', async () => {
     assert.deepEqual(r, [true, duo ? 3 : 2, n], `${w} duo=${duo} victoire=${win}`); await p.close();
   }
 });
+
+test('avatars : chaque option se dessine, et chaque prénom a un personnage stable', async () => {
+  const p = await ouvrir();
+  const r = await p.evaluate(() => { const q = document.createElement('canvas'); q.width = q.height = 120; const base = Avatar.lire('0'.repeat(Avatar.N)), neutre = { ...base, cheveux: 1 }, pareils = [];
+    for (const [k, , l] of Avatar.CATS) { const vus = new Set(); l.forEach((x, i) => { Avatar.vignette(q, { ...neutre, [k]: i }, { ink: '#000', entier: true }); vus.add(q.toDataURL()); }); if (vus.size !== l.length) pareils.push(k); }
+    const v = Avatar.graine('Léa'); return { pareils, stable: v === Avatar.graine('Léa') && v !== Avatar.graine('Tom'), code: Avatar.valide(v) && Avatar.ecrire(Avatar.lire(v)) === v, faux: Avatar.valide('zz') || Avatar.valide('<'.repeat(16)) }; });
+  assert.deepEqual(r, { pareils: [], stable: true, code: true, faux: false }); await p.close();
+});

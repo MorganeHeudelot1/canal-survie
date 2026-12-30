@@ -38,22 +38,26 @@ function dropGuest(n){if(duo())for(const i of[0,1]){const t=tv_(i);t.names=t.nam
 const canDrop=n=>n!==G.hote&&(duo()?tv_(teamOf(n)).names.length>3:G.names.length>RULES.min);
 
 /* ---- composition des équipes ---- */
-function newDuo(){const nm=pick(TEAM_NAMES),n=DUO[conf.len].n;G.duo={teams:[0,1].map(i=>({...Object.fromEntries(TF.map(k=>[k,Array.isArray(G[k])?[...G[k]]:G[k]])),names:[],caught:[],experts:[],log:[],mods:{},...programme(conf.len),name:nm[i],col:TEAM_COL[i],sab:0,out:false})),cur:null,round:0,first:Math.random()<.5?0:1,dueled:-1,msg:'',plan:[...PLAN[conf.len]],mises:mises([...PLAN[conf.len]].filter(x=>x==='C').length),faits:[],galAt:pick([1,2])};mixTeams()}
+function newDuo(){const nm=pick(TEAM_NAMES),n=DUO[conf.len].n;G.duo={teams:[0,1].map(i=>({...Object.fromEntries(TF.map(k=>[k,Array.isArray(G[k])?[...G[k]]:G[k]])),names:[],caught:[],experts:[],log:[],mods:{},...programme(conf.len),name:nm[i],col:TEAM_COL[i],sab:0,out:false})),cur:null,round:0,first:Math.random()<.5?0:1,dueled:-1,msg:'',plan:[...PLAN[conf.len]],mises:mises(PLAN[conf.len]),faits:[],galAt:pick([1,2])};mixTeams()}
 /* un tour d'équipe se résume à un chemin et une épreuve */
 function programme(){return{tributes:[],perso:[],events:[],expertAt:[],soloAt:[]}}
 function mixTeams(){const l=shuf(roster().length?roster():G.names),h=Math.ceil(l.length/2);G.duo.teams[0].names=l.slice(0,h);G.duo.teams[1].names=l.slice(h);G.names=l}
 function formTeams(){const D=G.duo,T=D.teams;G.phase='roulette';Scene.side=0;Scene.wideTo=0;Scene.showPeople=1;syncPeople();hud();const ok=T.every(t=>t.names.length>2);
- show(`<div class="panel"><div class="head"><h2>Deux équipes de survivants</h2></div><div class="body"><p class="lead">Touchez un prénom pour le changer d'équipe.</p><div class="camps">${T.map((t,i)=>`<div class="camp c${i}"><h2>Les ${t.name}</h2><div class="names">${t.names.map(n=>btn(esc(n),()=>{t.names=t.names.filter(x=>x!==n);T[1-i].names.push(n);formTeams()})).join('')}</div></div>`).join('')}</div></div><div class="foot">${btn('Équipes prêtes',roulette,'main',ok?'':'disabled')}${btn('Mélanger',()=>{mixTeams();Snd.note(3);formTeams()})}${ok?'':'<span>Il faut au moins 3 personnes par équipe.</span>'}</div></div>`,1)}
+ show(`<div class="panel"><div class="head"><h2>Deux équipes de survivants</h2></div><div class="body"><p class="lead">Touchez un prénom pour le changer d'équipe.</p><div class="camps">${T.map((t,i)=>`<div class="camp c${i}"><h2>Les ${t.name}</h2><div class="names">${t.names.map(n=>btn(tete(n)+esc(n),()=>{t.names=t.names.filter(x=>x!==n);T[1-i].names.push(n);formTeams()})).join('')}</div></div>`).join('')}</div></div><div class="foot">${btn('Équipes prêtes',roulette,'main',ok?'':'disabled')}${btn('Mélanger',()=>{mixTeams();Snd.note(3);formTeams()})}${ok?'':'<span>Il faut au moins 3 personnes par équipe.</span>'}</div></div>`,1)}
 
 /* ---- déroulé : chacun son tour, puis un duel ---- */
 function duoHub(){const D=duo();if(!D||D.fin)return false;D.side=null;
  if(D.cur!=null){if(G.hearts<=0){fallen(D.cur);return true}if(G.step<=D.round)return false;
   stow()}
  G.phase='duo';const T=D.teams,k=T.findIndex(t=>!t.out&&t.hearts<=0);if(k>=0){fallen(k);return true}if(T[0].out&&T[1].out){everyone();finish(false);return true}
- for(;;){if(D.round>=G.total){finale();return true}const P=D.plan[D.round]||'C';
+ for(;;){if(D.round>=G.total){finale();return true}const P=D.plan[D.round]||'C';if(!protege()&&!D.annonce&&!T.some(t=>t.out)){D.annonce=1;sprint();return true}
   if(P==='S'){const i=[D.first,1-D.first].find(i=>!T[i].out&&T[i].step<=D.round);if(i!=null){handoff(i);return true}}
   else if(D.dueled!==D.round){P==='T'?tourneeDuo():duel();return true}
   D.round++;if(P==='S')D.first=1-D.first}}
+/* jusqu'au sprint final, les deux derniers cœurs d'une équipe sont protégés : tout le monde joue l'essentiel de la partie */
+const SPRINT=.75,ABRI=2;
+function protege(){return!!(G&&G.duo&&!G.duo.fin&&G.duo.round<Math.ceil(G.total*SPRINT))}
+function sprint(){const T=G.duo.teams;everyone();G.phase='duo';save();Snd.siren();Scene.shake=1;Scene.talk=2;plain('Le sprint final',`<p class="word">Fini de rire</p><p class="q">Chaque manche perdue coûte maintenant un cœur, et la toute dernière en coûte deux. Plus personne n'est protégé.</p><div class="camps">${T.map((t,i)=>`<div class="camp c${i}"><h2>Les ${t.name}</h2><b class="pv" style="font-size:2.6rem">${t.hearts} ${t.hearts>1?'cœurs':'cœur'}</b></div>`).join('')}</div>`,btn('C\'est parti',hub,'main'),'#e8202f')}
 /* avant le tour d'une équipe, l'autre peut la saboter ; une équipe de fantômes sabote à chaque fois */
 function handoff(i){const D=G.duo,j=1-i,o=D.teams[j];if(!o.out&&!o.sab)return turn(i,null);stage(o.names);save();G.phase='duo';Snd.siren();
  const l=coups(),use=k=>{const ok=k in SABOTAGE;if(ok&&!o.out)o.sab--;turn(i,ok?k:null)},opts=[...l.map(k=>({v:k,t:SABOTAGE[k][0]})),...(o.out?[]:[{v:'non',t:'Garder le sabotage pour plus tard'}])];

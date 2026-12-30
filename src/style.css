@@ -245,3 +245,6 @@ button.auto{position:relative;overflow:hidden}button.auto::after{content:"";posi
 @media(min-width:701px){.tally:has(>div:nth-child(5)),.body:has(.piece) .tally{grid-template-columns:1fr 1fr}.tally:has(>div:nth-child(9)){grid-template-columns:1fr 1fr 1fr}.body:has(.tally) .piece img{height:7rem}}
 
 .chip.vide{opacity:.4}.jk{color:var(--a)}
+/* têtes des invités */
+.tt{width:2.7rem;height:2.7rem;flex:none;vertical-align:middle}.names button:has(.tt){display:inline-flex;align-items:center;gap:.35rem;padding-left:.3rem}.names.small .tt{width:1.9rem;height:1.9rem}
+.credits div{display:flex;align-items:center;gap:.5rem}.credits .tt{width:3.1rem;height:3.1rem}.credits.many .tt{width:2.7rem;height:2.7rem}.credits.huge .tt{width:2.1rem;height:2.1rem}.credits.huge div{gap:.3rem}

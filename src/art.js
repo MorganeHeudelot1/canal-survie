@@ -11,9 +11,6 @@ const PAL={
  raclette:{sky:['#0c1f5c','#2b78d6','#c9f0ff'],far:'#2a63b8',mid:'#143a80',near:'#081a40',ink:'#051230',lit:'#ffe57a',ray:'#ffffff',a:'#ffd92e',b:'#ff6f52',panel:'#0e2a68',fog:'#c9f0ff'},
 };
 const BODY=['#ff5a5f','#ffb400','#00c2a8','#4d8dff','#c15cff','#ff7ac6','#9be15d','#ff8c42','#3ddcff','#f4e285'];
-const SKIN=['#f6cfa8','#e3a97c','#c07f52','#8b5535','#fbdcc0'];
-const HAIR=['#2b1a12','#6b3b1c','#d9a441','#b5342c','#1c1c28','#8d8d99'];
-
 /* petit outil : tracer + remplir + contour encre */
 function P(c,fn,fill,ink,lw=9){c.beginPath();fn(c);if(fill){c.fillStyle=fill;c.fill()}if(ink){c.strokeStyle=ink;c.lineWidth=lw;c.lineJoin='round';c.lineCap='round';c.stroke()}}
 const E=(x,y,rx,ry=rx,r=0,a=0,b=TAU)=>c=>c.ellipse(x,y,rx,ry,r,a,b);
@@ -144,33 +141,13 @@ const HEIGHTS={pigeon:890,alien:850,toast:760,raclette:770};
 function drawMini(c,inv,w,odd){const k=PAL[inv].ink;c.save();c.translate(w/2,w*.96);const z=w/HEIGHTS[inv]*.92;c.scale(z,z);
  const s={ink:k,look:odd==='look'?1:-1,mood:odd==='mood'?1:-1,blink:odd==='blink',open:odd==='open'?1:.1};if(odd==='flip')c.scale(-1,1);DRAW[inv](c,1.2,s);c.restore()}
 
-/* Survivants : origine aux pieds, 150 de haut */
-function drawPerson(c,p,t,pose){
- const k=pose.ink,w=pose.walk,ph=p.ph,b=w?Math.abs(Math.sin(t*9+ph))*9:Math.sin(t*2.4+ph)*2,q=w?Math.sin(t*9+ph)*18:0,up=pose.cheer,sc=pose.scared;
- if(sc)c.translate(Math.sin(t*50+ph)*3,0);if(up)c.translate(0,-Math.abs(Math.sin(t*7+ph))*34);
- P(c,L(-13,-46,-13+q,-4),null,k,19);P(c,L(13,-46,13-q,-4),null,k,19);P(c,L(-13,-46,-13+q,-4),null,'#33405e',10);P(c,L(13,-46,13-q,-4),null,'#33405e',10);
- const ay=up?-128:sc?-116:-52+q*.3;
- P(c,L(-28,-82,-46,ay),null,k,18);P(c,L(28,-82,46,up||sc?ay:-52-q*.3),null,k,18);P(c,L(-28,-82,-46,ay),null,p.col,9);P(c,L(28,-82,46,up||sc?ay:-52-q*.3),null,p.col,9);
- P(c,R(-31,-100-b,62,62,22),p.col,k,7);P(c,R(-31,-66-b,62,12),'rgba(0,0,0,.2)');
- const hy=-126-b;P(c,E(0,hy,32,30),p.skin,k,7);
- // cheveux et accessoire
- const h=p.hair;P(c,c=>{c.arc(0,hy-2,31,Math.PI*1.02,Math.PI*1.98);c.quadraticCurveTo(8,hy-16,-10,hy-10);c.closePath()},h,k,5);
- switch(p.crown?4:p.hat){
-  case 0:P(c,c=>{c.arc(0,hy-10,35,Math.PI,0);c.closePath()},'#c9d3e0',k,6);[[-14,-24],[4,-30],[18,-20],[-4,-18]].forEach(([x,y])=>P(c,E(x,hy+y,3.4),k));P(c,L(-42,hy-10,42,hy-10),null,k,8);break;
-  case 1:P(c,R(-33,hy-20,66,13,4),'#ff3d6e',k,5);P(c,Gon(30,hy-16,56,hy-28,52,hy-4),'#ff3d6e',k,5);break;
-  case 2:P(c,c=>{c.arc(0,hy-10,34,Math.PI,0);c.closePath()},'#ffd23f',k,6);P(c,E(0,hy-28,11),'#fff',k,5);P(c,L(-38,hy-10,38,hy-10),null,k,8);break;
-  case 3:P(c,c=>{c.arc(0,hy-8,33,Math.PI,0);c.closePath()},'#5fe3ff',k,6);P(c,R(-34,hy-16,68,12,5),'#fff',k,5);P(c,E(0,hy-44,10),'#fff',k,5);break;
-  case 4:P(c,Gon(-26,hy-24,-30,hy-62,-10,hy-42,0,hy-68,10,hy-42,30,hy-62,26,hy-24),'#ffd23f',k,6);break;
-  case 5:P(c,E(-24,hy-26,15),h,k,5);P(c,E(24,hy-26,15),h,k,5);break;
-  case 7:P(c,R(-24,hy-34,48,20,4),'#2b2f55',k,6);P(c,Gon(-46,hy-42,0,hy-60,46,hy-42,0,hy-24),'#2b2f55',k,6);P(c,L(0,hy-42,36,hy-34,36,hy-14),null,'#ffd23f',5);break;
-  case 6:P(c,c=>{c.moveTo(-30,hy-18);c.lineTo(0,hy-78);c.lineTo(30,hy-18);c.closePath()},'#ff8c42',k,6);P(c,L(-20,hy-36,20,hy-36),null,'#fff',9);break;
- }
- if(p.gog){P(c,E(-12,hy,12),'#bdf3ff',k,5);P(c,E(12,hy,12),'#bdf3ff',k,5)}
- const ey=hy+1;[-12,12].forEach(x=>{if(sc)P(c,E(x,ey,7),'#fff',k,3);P(c,E(x,ey,sc?3:4.4),k)});
- if(up)P(c,c=>{c.arc(0,hy+9,11,0,Math.PI);c.closePath()},'#8c1c1c',k,4);else if(sc)P(c,E(0,hy+16,6,8),'#8c1c1c',k,4);else P(c,c=>c.arc(0,hy+7,9,.3,Math.PI-.3),null,k,4.5);
-}
-function makePerson(name,i){const r=seeded([...name].reduce((a,q)=>a*31+q.charCodeAt(0)|0,7+i*97)&0x7ffffff||1);for(let j=0;j<4;j++)r();
- return{name,col:BODY[i%BODY.length],skin:SKIN[Math.floor(r()*5)],hair:HAIR[Math.floor(r()*6)],hat:i%8===7?9:(i*3)%7,gog:r()<.2,ph:r()*9,x:null}}
+/* Survivants : origine aux pieds, 150 de haut sans le chapeau. L'avatar choisi sur le téléphone, sinon un tirage lié au prénom. */
+const avatarDe=n=>{const p=Tel.players.find(p=>p.name===n||p.nom===n),v=p&&p.av;return Avatar.valide(v)?v:G&&G.av&&Avatar.valide(G.av[n])?G.av[n]:Avatar.graine(n)};
+const makePerson=(name,i)=>({name,av:avatarDe(name),col:null,ph:(i*2.7+name.length)%9,x:null});
+const drawPerson=(c,p,t,pose)=>Avatar.dessiner(c,p.av,t,{...pose,ph:p.ph,eq:p.col});
+/* la tête d'un invité, en image, pour les listes */
+const TETES=new Map();
+function tete(n){const v=(G&&G.sprites&&G.sprites[n]||{}).av||avatarDe(n),k=v+Scene.inv;if(!TETES.has(k)){const q=document.createElement('canvas');q.width=q.height=132;Avatar.vignette(q,v,{ink:PAL[Scene.inv].ink});if(TETES.size>120)TETES.clear();TETES.set(k,q.toDataURL())}return`<img class="tt" src="${TETES.get(k)}" alt="">`}
 
 /* Lieux : origine au sol, au centre, environ 480 × 330 */
 function drawPlace(c,pl,t,k){
@@ -212,8 +189,10 @@ const Scene={inv:'pigeon',weather:'none',people:[],caught:[],place:null,oldPlace
  good(){this.mood=1;this.moodT=3.2;this.cheer=3;this.hurt=1;this.confetti()},
  bad(){this.mood=-1;this.talk=2.4;this.scare=2.6;this.shake=1;this.flash=.6;this.laser=1},
  go(place,cb){this.oldPlace=this.place;this.place=place;this.placeK=0;this.walk=3.1;this.cb=cb},
+ /* au-delà de huit invités, chacun est redessiné une image sur trois : la télé reste fluide */
+ perso(c,q,t,pose,n,i,k){if(n<9)return drawPerson(c,q,t,pose);const W=Math.ceil(300*k),H=Math.ceil(300*k);let o=q.cv;if(!o||o.width!==W||(this.nf+i)%3===0){if(!o||o.width!==W){o=q.cv=document.createElement('canvas');o.width=W;o.height=H}const x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.setTransform(k,0,0,k,150*k,270*k);drawPerson(x,q,t,pose)}c.drawImage(o,-150,-270,W/k,H/k)},nf:0,
  invPos(){const w=this.W/this.u,n=w<900;return{x:lerp(n?w*.5:w*.8,w*.5,this.wide),y:lerp(850,905,this.boss)+(this.hideInv*900),z:lerp(.74,.95,this.boss)*lerp(1,1.04,this.wide)*(n&&w<700?.62:1)}},
- frame(now){const S=this,dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.t+=dt;const t=S.t,c=X,u=S.u*S.k,p=PAL[S.inv],W=S.W/S.u,H=1000;
+ frame(now){const S=this,dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.t+=dt;S.nf++;const t=S.t,c=X,u=S.u*S.k,p=PAL[S.inv],W=S.W/S.u,H=1000;
   for(const q of['cheer','scare','walk','talk','laser'])S[q]=Math.max(0,S[q]-dt);S.shake=Math.max(0,S.shake-dt*1.4);S.flash=Math.max(0,S.flash-dt*1.6);S.hurt=Math.max(0,S.hurt-dt*1.6);
   if(S.moodT>0&&(S.moodT-=dt)<=0)S.mood=-1;
   S.boss=lerp(S.boss,S.bossTo,1-Math.exp(-dt*2));S.wide=lerp(S.wide,S.wideTo,1-Math.exp(-dt*3));S.heli=lerp(S.heli,S.heliTo,1-Math.exp(-dt*1.2));
@@ -237,7 +216,7 @@ const Scene={inv:'pigeon',weather:'none',people:[],caught:[],place:null,oldPlace
   const drawInv=()=>{const st={ink:p.ink,mood:S.mood,blink:(t%3.7)<.13,look:-.6+Math.sin(t*.7)*.5,open:S.talk>0?Math.abs(Math.sin(t*11)):S.mood<0?.12+Math.sin(t)*.1:.5};
    c.save();c.translate(I.x+(S.hurt>0?Math.sin(t*46)*14*S.hurt:0),I.y);c.scale(I.z,I.z*(1+Math.sin(t*2)*.008));DRAW[S.inv](c,t,st);c.restore();
    if(S.laser>0&&!calmMotion){const hx=I.x-40*I.z,hy=I.y-(HEIGHTS[S.inv]-230)*I.z;c.globalAlpha=S.laser;[p.b,'#fff'].forEach((q,i)=>P(c,L(hx,hy,W*(.1+.5*(1-S.laser)),900),null,q,i?10:34));c.globalAlpha=1}
-   S.caught.forEach((q,i)=>{const x=I.x+(i?1:-1)*lerp(290,330,S.boss)*(W<700?.6:1),y=I.y-600*I.z;c.save();c.translate(x,y-40);c.rotate(Math.sin(t*1.8+i)*.14);P(c,L(0,-900,0,-30),null,p.ink,7);P(c,R(-58,-20,116,16,8),'#ffd23f',p.ink,7);c.save();c.translate(0,156);c.scale(.95,.95);drawPerson(c,q,t,{ink:p.ink,scared:1});c.restore();P(c,R(-62,150,124,18,8),'#ffd23f',p.ink,7);for(let b=-52;b<=52;b+=26)P(c,L(b,-6,b,152),null,p.ink,8);S.tag(c,q.name,0,196,'#fff',p.ink);c.restore()})};
+   S.caught.forEach((q,i)=>{const x=I.x+(i?1:-1)*lerp(290,330,S.boss)*(W<700?.6:1),y=I.y-600*I.z;c.save();c.translate(x,y-40);c.rotate(Math.sin(t*1.8+i)*.14);P(c,L(0,-900,0,-30),null,p.ink,7);P(c,R(-58,-20,116,16,8),'#ffd23f',p.ink,7);c.save();c.translate(0,154);c.scale(.8,.8);drawPerson(c,q,t,{ink:p.ink,scared:1});c.restore();P(c,R(-62,150,124,18,8),'#ffd23f',p.ink,7);for(let b=-52;b<=52;b+=26)P(c,L(b,-6,b,152),null,p.ink,8);S.tag(c,q.name,0,196,'#fff',p.ink);c.restore()})};
   if(S.boss<.5)drawInv();
   layer(S.layers[1],.45,S.boss>.5?375+S.boss*60:375);
   if(S.boss>=.5)drawInv();
@@ -255,7 +234,7 @@ const Scene={inv:'pigeon',weather:'none',people:[],caught:[],place:null,oldPlace
   if(S.heli>.01){const x=lerp(-400,W<900?W*.5:W*.81,S.heli),y=lerp(150,430,S.heli)+Math.sin(t*2)*14;c.save();c.translate(x,y);c.scale(-1.25,1.25);c.rotate(-.06);drawHeli(c,t,p.ink);c.restore()}
   // survivants
   if(S.showPeople){const n=S.people.length,x0=60,x1=W<900?W-60:S.wideTo?W-90:W*.64,st=n>1?Math.min(125,(x1-x0)/(n-1)):0,base=S.wideTo?W/2-st*(n-1)/2:x0+20,z=n>14?.78:n>9?.88:1;
-   const tags=[];const ord=S.people.map((q,i)=>[q,i]);if(S.side)ord.reverse();ord.forEach(([q,i])=>{let tx=base+i*st,ty=0;if(S.side&&W>=900){const c0=Math.min(7,n),row=Math.floor(i/7),k=Math.min(7,n-row*7),sp=Math.min(98,W*.36/7);tx=W*.81+(i%7-(k-1)/2)*sp;ty=-row*86+(i%7%2)*14;}q.x=q.x===null?-80-i*30:lerp(q.x,tx,1-Math.exp(-dt*3));const y=S.side&&W>=900?934+ty:932+(i%2)*(n>7?20:8);c.save();c.translate(q.x,y);c.scale(z,z);c.globalAlpha=.3;P(c,E(0,2,40,8),'#000');c.globalAlpha=1;drawPerson(c,q,t,{ink:p.ink,walk:S.walk>0||Math.abs(q.x-tx)>6,cheer:S.cheer>0,scared:S.scare>0});c.restore();tags.push([q,q.x,y-(166+(S.cheer>0?30:0)+(st<84&&!S.side?(i%3)*30:0))*z])});
+   const tags=[];const ord=S.people.map((q,i)=>[q,i]);if(S.side)ord.reverse();ord.forEach(([q,i])=>{let tx=base+i*st,ty=0;if(S.side&&W>=900){const c0=Math.min(7,n),row=Math.floor(i/7),k=Math.min(7,n-row*7),sp=Math.min(98,W*.36/7);tx=W*.81+(i%7-(k-1)/2)*sp;ty=-row*86+(i%7%2)*14;}q.x=q.x===null?-80-i*30:lerp(q.x,tx,1-Math.exp(-dt*3));const y=S.side&&W>=900?934+ty:932+(i%2)*(n>7?20:8);c.save();c.translate(q.x,y);c.scale(z,z);c.globalAlpha=.3;P(c,E(0,2,40,8),'#000');c.globalAlpha=1;S.perso(c,q,t,{ink:p.ink,walk:S.walk>0||Math.abs(q.x-tx)>6,cheer:S.cheer>0,scared:S.scare>0},n,i,z*u);c.restore();tags.push([q,q.x,y-(Avatar.sommet(q.av)+12+(S.cheer>0?30:0)+(st<84&&!S.side?(i%3)*30:0))*z])});
    tags.forEach(([q,x,y])=>S.tag(c,q.name,x,y,S.hot&&S.hot.includes(q.name)?p.a:q.col||'#fff',p.ink))}
   // ambiance qui tombe
   if(!calmMotion&&S.parts.length<46&&Math.random()<.2)S.parts.push({x:rnd(W),y:-20,vx:rnd(-40,20),vy:rnd(50,110),g:0,r:rnd(6,13),a:rnd(TAU),va:rnd(-2,2),l:14,k:1,c:S.inv});
