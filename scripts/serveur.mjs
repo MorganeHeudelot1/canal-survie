@@ -79,7 +79,7 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
         if (p === '/api/tel/flux') { const f = flux(req, res, () => { if (j.flux === f) { j.flux = null; envoyer(s.tv, { joueurs: liste(s) }); } }); j.flux?.end(); j.flux = f; envoyer(s.tv, { joueurs: liste(s) }); return envoyer(f, vueDe(s, id)); }
         if (p === '/api/tel/reponse' && req.method === 'POST') {
           const d = await lireCorps(req), t = Date.now(); if (t - j.dernier < 80) return json(res, 429, {}); j.dernier = t;
-          const v = typeof d.v === 'number' ? d.v : String(d.v ?? '').slice(0, String(d.v)[0] === '~' ? 4000 : 60);
+          const v = typeof d.v === 'number' ? d.v : String(d.v ?? '').slice(0, String(d.v)[0] === '~' ? 4000 : 80);
           envoyer(s.tv, { reponse: { id, k: String(d.k).slice(0, 80), v } }); return json(res, 200, {});
         }
       }

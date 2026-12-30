@@ -5,7 +5,7 @@
 const DUO={court:{n:2,duels:[1,2],txt:'environ 40 min'},normal:{n:4,duels:[1,2,4],txt:'environ 1 h 15'},long:{n:6,duels:[1,2,4,6],txt:'environ 1 h 50'}};
 const DUO_MIN=6,SAB_MAX=2,PRONOS=2,TEAM_COL=['#ffa62b','#4fd0ff'];
 const TEAM_NAMES=[['Castors','Flamants'],['Cornichons','Radis'],['Mouflons','Loutres'],['Boulons','Ressorts'],['Hamsters','Homards']];
-const TF=['names','caught','hearts','tokens','frag','tributes','events','expertAt','experts','chef','chefs','mandat','solo','curse','mission','mods','next','step','log','lastSolo','red'];
+const TF=['names','caught','hearts','tokens','frag','tributes','events','expertAt','experts','chef','chefs','mandat','solo','curse','mission','mods','next','step','log','lastSolo','red','perso'];
 /* sabotages : ils touchent la prochaine étape de l'équipe visée */
 const SABOTAGE={slow:['Chrono saboté','Leur prochaine épreuve dure un tiers de temps en moins.'],only:['Bouches cousues','Deux personnes seulement auront le droit de répondre.'],risk:['Route barrée','Il ne leur reste que des chemins risqués.'],dark:['Panne de courant','Leur écran sera noir, avec une seule lampe torche.']};
 const duo=()=>G&&G.duo,tv_=i=>i===G.duo.cur?G:G.duo.teams[i],les=i=>`<span class="eq${i}">les ${G.duo.teams[i].name}</span>`,Les=i=>`<span class="eq${i}">Les ${G.duo.teams[i].name}</span>`;

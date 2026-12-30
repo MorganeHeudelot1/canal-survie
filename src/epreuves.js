@@ -9,7 +9,7 @@ function written(v,ans,part=.6,extra){const n=norm(v),a=norm(ans.replace(/\(.*?\
  if(extra)return extra.map(norm).some(one);if(one(a))return true;
  const w=a.split(' ').filter(x=>x.length>2&&!STOP.has(x)),t=n.split(' ');return w.length>1&&w.filter(x=>t.some(y=>near(y,x))).length>=Math.ceil(w.length*part)}
 /* enchaîne tout seul après une réponse, sans attendre le chef */
-const auto=(c,f,ms=3600)=>{if(!Tel.live())return;const u=c.uid,go=()=>{if(c.dead||c.over||C!==c||c.uid!==u)return;if(MO.innerHTML||c.paused)return void(c.au=later(go,400));f()};clearTimeout(c.au);c.au=later(go,ms)};
+const auto=(c,f,ms=3600)=>{if(conf.auto!==true)return;if(!Tel.live())return;const u=c.uid,go=()=>{if(c.dead||c.over||C!==c||c.uid!==u)return;if(MO.innerHTML||c.paused)return void(c.au=later(go,400));f()};clearTimeout(c.au);c.au=later(go,ms)};
 
 /* ===== BONUS : il faut 3 éclats pour un bonus ===== */
 const SHARDS=3;
@@ -107,14 +107,14 @@ const KIND2={
 
 /* ===== VARIÉTÉ =====
    Deux épreuves de la même famille ne se suivent pas, et un seul quiz classique par partie. */
-const FAMILY={quiz:'culture',vrai:'culture',estim:'culture',ordre:'culture',liste:'culture',d_quiz:'culture',d_vf:'culture',d_estim:'culture',riddle:'mot',rebus:'mot',zoom:'mot',anagram:'mot',d_vite:'mot',code:'nombre',calc:'nombre',fragments:'nombre',bombe:'nombre',memo:'mémoire',temoin:'mémoire',intrus:'mémoire',mime:'deviner',taboo:'deviner',dessin:'deviner',indice:'deviner'};
+const FAMILY={quiz:'culture',vrai:'culture',estim:'culture',ordre:'culture',liste:'culture',d_quiz:'culture',d_vf:'culture',d_estim:'culture',riddle:'mot',rebus:'mot',zoom:'mot',anagram:'mot',d_vite:'mot',code:'nombre',calc:'nombre',fragments:'nombre',bombe:'nombre',memo:'mémoire',temoin:'mémoire',intrus:'mémoire',mime:'deviner',taboo:'deviner',dessin:'deviner',indice:'deviner',dossier:'perso',mytho:'perso',auteur:'perso',tete:'perso'};
 const QUIZ_MAX=1;
 const fits=l=>{let a=l.filter(k=>k!=='quiz'||(G.quizN||0)<QUIZ_MAX);if(!a.length)a=l;const b=a.filter(k=>!FAMILY[k]||FAMILY[k]!==G.fam);return b.length?b:a};
 /* parmi les épreuves possibles, la moins jouée passe d'abord */
 const least=l=>fits([...new Set(l)]).map(k=>[k,(G.kinds[k]||0)+Math.random()*.9-(l.filter(x=>x===k).length-1)*.5]).sort((a,b)=>a[1]-b[1])[0][0];
 function track(o){if(!G.on)return;G.kinds[o.kind]=(G.kinds[o.kind]||0)+1;G.fam=FAMILY[o.kind]||'';if(o.kind==='quiz'&&!o.qs)G.quizN=(G.quizN||0)+1}
 /* calendrier tiré au sort : une fourchette d'étapes par rendez-vous, jamais deux le même jour */
-const DATES={2:{t:[[1,1]],e:[]},4:{t:[[1,3]],e:[[1,3]]},6:{t:[[1,4]],e:[[2,5]]},10:{t:[[2,5],[6,9]],e:[[1,4],[5,9]]},16:{t:[[2,5],[6,10],[11,15]],e:[[1,4],[5,8],[9,11],[12,15]]}};
-function calendar(n){const D=DATES[n]||DATES[6],used=[],put=([a,b])=>{const l=Array.from({length:b-a+1},(_,i)=>a+i).filter(x=>!used.includes(x));const x=l.length?pick(l):a;used.push(x);return x};return{tributes:D.t.map(put).sort((a,b)=>a-b),expertAt:D.e.map(put).sort((a,b)=>a-b)}}
+const DATES={2:{t:[[1,1]],e:[],p:[[0,1]]},4:{t:[[1,3]],e:[[1,3]],p:[[1,3]]},6:{t:[[1,4]],e:[[2,5]],p:[[1,4]]},10:{t:[[2,5],[6,9]],e:[[1,4],[5,9]],p:[[1,3],[5,8]]},16:{t:[[2,5],[6,10],[11,15]],e:[[1,4],[5,8],[9,11],[12,15]],p:[[1,4],[6,9],[11,14]]}};
+function calendar(n){const D=DATES[n]||DATES[6],used=[],put=([a,b])=>{const l=Array.from({length:b-a+1},(_,i)=>a+i).filter(x=>!used.includes(x));const x=l.length?pick(l):a;used.push(x);return x};return{tributes:D.t.map(put).sort((a,b)=>a-b),expertAt:D.e.map(put).sort((a,b)=>a-b),perso:D.p.map(put).sort((a,b)=>a-b)}}
 /* l'épreuve du chef tombe n'importe quand pendant son mandat */
 function soloDate(){const a=G.step+1,b=Math.min(G.total-1,G.mandat-1);if(a>b)return null;const l=Array.from({length:b-a+1},(_,i)=>a+i),f=l.filter(x=>!(G.tributes||[]).includes(x)&&!(G.expertAt||[]).includes(x));return pick(f.length?f:l)}

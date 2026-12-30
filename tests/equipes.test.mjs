@@ -14,13 +14,13 @@ const photo = async n => { if (process.env.PHOTOS) { await tv.screenshot({ path:
 /* une partie fraîche, équipes et tirages connus */
 const partie = (extra = '') => tv.evaluate(([A, B, extra]) => {
   stopC(); modal(''); if (G.duo) G.names = roster(); conf.duo = true; conf.level = 'normal'; conf.len = 'normal'; start(); clearT(); G.inv = 'toast'; Scene.setInv('toast'); Scene.wideTo = 0; Scene.showPeople = 1; Scene.side = 0;
-  const D = G.duo; D.first = 0; D.teams.forEach((t, i) => Object.assign(t, { names: [...[A, B][i]], events: [], tributes: [], expertAt: [], chef: [A, B][i][0], mandat: 99, solo: null })); G.names = [...A, ...B]; new Function('D', extra)(D); hub();
+  const D = G.duo; D.first = 0; D.teams.forEach((t, i) => Object.assign(t, { names: [...[A, B][i]], events: [], tributes: [], perso: [], expertAt: [], chef: [A, B][i][0], mandat: 99, solo: null })); G.names = [...A, ...B]; new Function('D', extra)(D); hub();
 }, [A, B, extra]);
 before(async () => {
   s = await demarrer(0, '127.0.0.1'); base = `http://127.0.0.1:${s.address().port}`;
   nav = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   tv = await nav.newPage({ viewport: { width: 1280, height: 720 } }); tv.on('pageerror', e => erreurs.push('télé : ' + e.message));
-  await tv.goto(base); await tv.waitForFunction(() => Tel.room); const code = await tv.evaluate(() => Tel.room.code);
+  await tv.goto(base); await tv.waitForFunction(() => Tel.room); await tv.evaluate(() => { conf.auto = true; Pilote.vite = 0; }); const code = await tv.evaluate(() => Tel.room.code);
   tel = await (await nav.newContext({ viewport: { width: 390, height: 780 } })).newPage(); tel.on('pageerror', e => erreurs.push('téléphone : ' + e.message));
   await tv.click('text=Nouvelle partie'); await tel.goto(`${base}/t/${code}`); await tel.fill('#nom', 'Morgane'); await tel.click('text=Rejoindre le groupe');
   for (const n of [...A.slice(1), ...B]) faux.push(await telephone(base, code, n));

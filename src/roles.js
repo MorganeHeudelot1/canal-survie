@@ -1,5 +1,5 @@
 /* ===== RÔLES : chef élu, experts, épreuves en solo =====
-   Personne n'est l'hôte : le téléphone du chef commande la partie. */
+   L'hôte garde la télécommande (voir pilote.js) ; le chef, lui, tranche les égalités et joue en solo. */
 /* durée d'un mandat et étapes où l'on cherche un expert, selon la longueur de la partie */
 const MANDATE={6:3,10:4,16:4};
 const others=n=>G.names.filter(x=>x!==n);
@@ -7,10 +7,10 @@ const others=n=>G.names.filter(x=>x!==n);
 const fresh=done=>{const f=free(),l=f.filter(n=>!(done||[]).includes(n));return l.length?l:f};
 const bump=(n,k,v=1)=>{const s=G.stats[n];if(s)s[k]=(s[k]||0)+v};
 
-/* qui tient la télécommande : le chef, sinon le premier téléphone connecté */
-Tel.remote=function(){if(!G)return this.players.find(p=>p.la)?.nom;const h=this.here();return h.includes(G.chef)?G.chef:h[0]};
+/* qui tient la télécommande : l'hôte choisi, sinon le premier téléphone connecté */
+Tel.remote=function(){const l=this.players.filter(p=>p.la).map(p=>p.name||p.nom);return l.includes(conf.hote)?conf.hote:l[0]};
 Tel.commands=function(){const m=!!MO.innerHTML,l=[...document.querySelectorAll(m?'#modal button':G&&!G.on&&$('#nm')?'#ui .foot .main':'#ui .foot button, #ui .hero .row button, #curse button')].filter(b=>!b.disabled).map(b=>({t:b.textContent.replace(/\s+/g,' ').trim(),on:b.classList.contains('on'),m:b.classList.contains('main'),b}));
- if(!m&&C&&C.running&&!C.paused&&!C.hold&&!C.nochrono)l.push({t:'Pause',b:{click(){if(C){C.paused=true;C.draw()}}}});return l.filter((x,i)=>x.t&&l.findIndex(y=>y.t===x.t)===i).slice(0,30)};
+ if(!m&&C&&C.running&&!C.paused&&!C.hold&&!C.nochrono)l.push({t:'Pause',b:{click(){if(C){C.paused=true;C.draw()}}}});if(!m&&Pilote.actif()&&!Pilote.stop&&Pilote.sig&&Pilote.sig.classList)l.push({t:'Attendre un peu',b:{click(){Pilote.attendre()}}});return l.filter((x,i)=>x.t&&l.findIndex(y=>y.t===x.t)===i).slice(0,30)};
 
 /* vote du groupe pour choisir une personne ; à l'oral, on touche son prénom */
 function vote({titre,texte,q,noms,cb,col}){if(noms.length===1)return cb(noms[0]);G.phase='vote';const live=Tel.live();
@@ -29,7 +29,7 @@ function election(){const old=G.chef,lost=old&&G.caught.includes(old),gone=old&&
  const noms=fresh(G.chefs);Snd.jingle();
  vote({titre:old?'Nouvelle élection':'Élection du chef',texte:lost?`${esc(old)} est prisonnier. Il faut quelqu'un d'autre aux commandes !`:gone||!old?'Qui va mener le groupe ? Chacun peut défendre sa candidature en une phrase.':`Le mandat de ${esc(old)} est terminé, applaudissez ! Qui prend la suite ?`,q:'Qui voulez-vous comme chef ?',noms,cb:n=>{
   G.chef=n;G.chefs.push(n);bump(n,'chef');G.mandat=G.step+(MANDATE[G.total]||4);G.solo=soloDate();syncPeople();save();hud();Snd.say(`${n} prend la tête du groupe.`);
-  portrait(n,'prend la tête du groupe',`${Tel.has(n)?'Son téléphone devient la télécommande du jeu. ':''}Le chef lance les épreuves, tranche les égalités et devra faire ses preuves en solo.`,btn('En route',hub,'main'),'chef')}})}
+  portrait(n,'prend la tête du groupe',`Le chef tranche les égalités et devra faire ses preuves en solo.`,btn('En route',hub,'main'),'chef')}})}
 
 /* ---- épreuve en solo ---- */
 function solo(){G.solo=null;save();const n=G.chef;Snd.siren();

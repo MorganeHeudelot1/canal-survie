@@ -20,7 +20,7 @@ before(async () => {
   s = await demarrer(0, '127.0.0.1'); base = `http://127.0.0.1:${s.address().port}`;
   nav = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   tv = await nav.newPage({ viewport: { width: 1280, height: 720 } }); tv.on('pageerror', e => erreurs.push('télé : ' + e.message));
-  await tv.goto(base); await tv.waitForFunction(() => Tel.room); code = await tv.evaluate(() => Tel.room.code);
+  await tv.goto(base); await tv.waitForFunction(() => Tel.room); await tv.evaluate(() => { conf.auto = true; Pilote.vite = 0; }); code = await tv.evaluate(() => Tel.room.code);
   tel = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage(); tel.on('pageerror', e => erreurs.push('téléphone : ' + e.message));
 });
 after(async () => { faux.forEach(f => f.fermer()); await nav.close(); s.closeAllConnections(); s.close(); });
@@ -34,7 +34,7 @@ test('les invités apparaissent à la télé en rejoignant', async () => {
 });
 
 const jouer = (kind, extra = {}) => tv.evaluate(([kind, extra]) => {
-  if (!G.on) { start(); clearT(); G.inv = 'alien'; Scene.setInv('alien'); Scene.wideTo = 0; Scene.side = 0; Scene.showPeople = 1; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; syncPeople(); }
+  if (!G.on) { start(); clearT(); G.inv = 'alien'; Scene.setInv('alien'); Scene.wideTo = 0; Scene.side = 0; Scene.showPeople = 1; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; G.perso = []; syncPeople(); }
   window.fin = null; challenge({ kind, cat: 'quiz', risky: false, lv: 1, seul: kind === 'solo' ? ['Karim'] : undefined, ...extra, done: ok => { window.fin = { ok }; } }); (C.prep || C.go)();
 }, [kind, extra]);
 
@@ -159,6 +159,41 @@ test('mission secrète : le groupe vote sans les noms, et l\'agent ne vote pas',
     assert.ok(!/Karim|Jules/.test(await tv.locator('.tally').innerText())); await tv.waitForSelector(`h2:has-text("${titre}")`, { timeout: 8000 });
   }
 });
+const voix = m => tv.evaluate(m => { Tel.ans = m; Tel.decide(); }, m);
+test('grand déballage : votes secrets, anecdote de la personne la plus citée, joker, casier', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => { stopC(); G.casier = []; G.caught = []; }); await jouer('dossier');
+  for (let k = 0; k < 3; k++) {
+    await tv.waitForFunction(k => Tel.cur && Tel.cur.type === 'choix' && Tel.cur.key.endsWith('-v' + k), k); await new Promise(r => setTimeout(r, 200));
+    if (!k) { assert.ok(!(await tel.locator('main').innerText()).includes('Morgane'), 'on ne vote pas pour soi'); assert.ok(faux[0].recus.at(-1).o.some(o => o.v === 'Morgane')); }
+    await voix(k < 2 ? { Karim: 'Morgane', Jules: 'Morgane', Sofia: 'Morgane', Tom: 'Karim', 'Inès': 'Karim', Morgane: 'Karim' } : { Karim: 'Jules', Jules: 'Tom', Sofia: 'Tom', Tom: 'Sofia', 'Inès': 'Morgane', Morgane: 'Inès' });
+    await tv.waitForSelector('.tally'); const t = await tv.locator('#cb').innerText(); assert.ok(!/Sofia.*Sofia/s.test(t)); await tv.click('#cf .main');
+  }
+  await tv.waitForSelector('text=à la barre'); const qui = await tv.evaluate(() => Tel.cur.pour[0]); assert.ok(['Morgane', 'Karim'].includes(qui));
+  await tv.evaluate(n => Tel.cur.on(n, 'Joker'), qui); const autre = await tv.evaluate(() => Tel.cur.pour[0]); assert.notEqual(autre, qui);
+  await tv.evaluate(n => Tel.cur.on(n, 'J\'ai fini'), autre); await tv.waitForFunction(() => window.fin); assert.equal(await tv.evaluate(() => window.fin.ok), true);
+  assert.equal(await tv.evaluate(() => G.casier.length), 2); assert.match(await tv.locator('#tk').innerText(), /Dernière minute/i);
+});
+test('vérité ou mytho : la vérité reste secrète jusqu\'au vote, la majorité doit voir juste', { timeout: 40000 }, async () => {
+  for (const [justes, ok] of [[2, false], [3, true]]) {
+    await tv.evaluate(() => { stopC(); for (const n of G.names) G.stats[n].picked = 5; G.stats.Morgane.picked = -9; }); await jouer('mytho');
+    await tel.waitForSelector('text=Quelle histoire'); await tel.locator('main .col button').nth(1).click(); await tel.waitForSelector('text=inventez tout');
+    assert.ok(!/invent/i.test(await tv.locator('#cb').innerText())); assert.ok(!JSON.stringify(faux.map(f => f.recus.at(-1))).includes('inventez'));
+    await tel.click('text=J\'ai fini'); await tv.waitForFunction(() => Tel.cur && Tel.cur.type === 'choix' && !Tel.cur.pour.includes('Morgane'));
+    await tv.evaluate(j => { Tel.ans = Object.fromEntries(Tel.voters().map((n, i) => [n, i >= j])); Tel.decide(); }, justes);
+    await tv.waitForSelector('text=Tout était inventé'); await tv.click('#cf .main'); await tv.waitForFunction(() => window.fin); assert.equal(await tv.evaluate(() => window.fin.ok), ok);
+  }
+  assert.equal(await tv.evaluate(() => G.stats.Morgane.mytho), 1); await tv.evaluate(() => { G.stats.Morgane.picked = 5; });
+});
+test('qui a écrit ça : les textes sont affichés sans auteur, et le vote de l\'auteur ne compte pas', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => stopC()); await jouer('auteur'); await tel.waitForSelector('main input'); assert.equal(await tel.locator('main input').getAttribute('maxlength'), '80');
+  await voix(Object.fromEntries(['Morgane', 'Karim', 'Jules', 'Sofia', 'Tom', 'Inès'].map(n => [n, '<b>aveu</b> de ' + [...n].reverse().join('')])));
+  for (let k = 0; k < 3; k++) {
+    await tv.waitForFunction(k => Tel.cur && Tel.cur.key.endsWith('-d' + k), k); const t = await tv.locator('#cb').innerText(); assert.ok(t.includes('<b>aveu</b>')); const auteur = [...t.match(/de (\S+)/g).at(-1).slice(3)].reverse().join('');
+    await tv.evaluate(([n, k]) => { const m = G.names.find(x => x === n) || G.names.find(x => x.normalize('NFC') === n.normalize('NFC')), autre = G.names.find(x => x !== m); Tel.ans = Object.fromEntries(G.names.map((x, i) => [x, x === m ? autre : k === 2 ? autre : i % 3 ? m : autre])); Tel.decide(); }, [auteur, k]);
+    await tv.waitForSelector('#cb .ans'); await tv.click('#cf .main');
+  }
+  await tv.waitForFunction(() => window.fin); assert.equal(await tv.evaluate(() => window.fin.ok), true);
+});
 test('attaque éclair : chacun ne touche que son ennemi', { timeout: 40000 }, async () => {
   await tv.evaluate(() => { clearT(); G.events = []; swarm(); }); await tel.waitForSelector('.stop');
   const avant = await tv.evaluate(() => { const n = [...document.querySelectorAll('.swarm span')].map(x => x.textContent); return { n, moi: n.includes('Morgane') }; });
@@ -172,14 +207,14 @@ test('la saisie en cours survit à l\'arrivée des autres réponses', { timeout:
   await new Promise(r => setTimeout(r, 1200)); assert.equal(await tel.locator('main input').inputValue(), 'une réponse en cou');
 });
 
-for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai', 'rebus', 'zoom', 'bombe', 'tele', 'qui', 'chrono', 'temoin', 'ordre', 'indice', 'tete', 'dessin', 'fragments', 'dilemma', 'challenge', 'solo', 'mime', 'taboo', 'liste', 'memo', 'intrus', 'maze'])
+for (const kind of ['riddle', 'code', 'calc', 'anagram', 'quiz', 'estim', 'vrai', 'rebus', 'zoom', 'bombe', 'tele', 'dossier', 'mytho', 'auteur', 'chrono', 'temoin', 'ordre', 'indice', 'tete', 'dessin', 'fragments', 'dilemma', 'challenge', 'solo', 'mime', 'taboo', 'liste', 'memo', 'intrus', 'maze'])
   test(`${kind} va jusqu'au bout avec des téléphones`, { timeout: 90000 }, async () => {
     await jouer(kind);
     const fin = Date.now() + 80000;
     while (!(await tv.evaluate(() => window.fin))) {
       assert.ok(Date.now() < fin, `${kind} bloqué : ${await tv.locator('#ui').innerText()}`);
       await tel.evaluate(() => { const b = document.querySelector('main .stop, main .col button:not(.on)'); if (b && !document.querySelector('main button.on')) b.click(); const i = document.querySelector('main input[type=text]'); if (i && !i.dataset.f) { i.dataset.f = 1; i.value = '123'; i.form.requestSubmit(); } const g = document.querySelector('main .col button.go, main form button.go, main .z > button.go'); if (g && !i && !g.dataset.f) { g.dataset.f = 1; g.click(); } });
-      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime', 'dessin', 'ordre', 'temoin', 'tete'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
+      await tv.evaluate(() => { if (!C) return; if (C.running && C.left > 12 && ['memo', 'intrus', 'maze', 'anagram', 'liste', 'taboo', 'mime', 'dessin', 'ordre', 'temoin', 'tete', 'dossier', 'mytho', 'auteur'].includes(C.o.kind)) C.left = 3; const b = document.querySelector('#cf .main:not(:disabled), #cf .ok'); if (b && !(Tel.cur && Tel.cur.fini)) b.click(); });
       await new Promise(r => setTimeout(r, 400));
     }
   });
@@ -200,7 +235,7 @@ test('coffre : une égalité déclenche un second vote', { timeout: 40000 }, asy
 });
 
 test('le chemin se vote et la mission secrète arrive en privé', { timeout: 40000 }, async () => {
-  await tv.evaluate(() => { stopC(); G.events = []; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; hub(); }); await tel.waitForSelector('text=on va où');
+  await tv.evaluate(() => { stopC(); G.events = []; G.chef = 'Morgane'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; G.perso = []; hub(); }); await tel.waitForSelector('text=on va où');
   await tel.locator('main .col button').first().click(); await tv.waitForFunction(() => Scene.cb || C || UI.querySelector('.arrive'), null, { timeout: 8000 });
   await tv.evaluate(() => { Scene.cb = null; Scene.walk = 0; stopC(); G.mission = { who: 'Morgane', txt: 'Mission test', end: 99 }; hub(); });
   await tel.waitForSelector('text=Ma mission secrète');
@@ -248,4 +283,37 @@ for (const [n, nom] of [[6, 'court'], [10, 'normal']])
     console.log(nom, JSON.stringify(s), commandes, 'commandes'); assert.equal(s.titres, 5); if (s.etapes === s.total) assert.equal(s.roles.filter(r => r === 'expert').length, n === 6 ? 1 : 2); if (s.etapes === s.total) assert.ok(s.chefs >= 2, 'un seul chef sur toute la partie');
     joueurs.forEach(j => j.fermer()); await ecran.close();
   });
+test('hôte : lui seul lance la suite, même quand quelqu\'un d\'autre est chef, et le jeu attend', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => { stopC(); clearT(); if (!G.on) { start(); clearT(); G.inv = 'toast'; } conf.auto = false; conf.hote = 'Karim'; G.chef = 'Jules'; hud(); Tel.push(); });
+  await new Promise(r => setTimeout(r, 300)); const f = n => faux.find(f => f.nom === n), x = n => f(n).recus.at(-1).extra;
+  assert.deepEqual([x('Karim').hote, x('Jules').hote, x('Jules').chef], [true, false, true]); assert.ok(!x('Jules').cmd);
+  await tv.evaluate(() => { stopC(); G.mods = {}; challenge({ kind: 'quiz', cat: 'quiz', lv: 1, risky: false, done() {} }); C.go(); Tel.ans = Object.fromEntries(Tel.voters().map(n => [n, Tel.cur.options[0].v])); Tel.decide(); });
+  const passees = () => tv.locator('#cb .pips .g, #cb .pips .k').count(), attend = () => tv.evaluate(() => !!C && C.hold);
+  await new Promise(r => setTimeout(r, 6000)); assert.deepEqual([await passees(), await attend()], [1, true], 'le jeu a avancé sans l\'hôte');
+  await f('Jules').envoyer('cmd', 'Question suivante'); await new Promise(r => setTimeout(r, 300)); assert.equal(await attend(), true, 'le chef a pu avancer');
+  await f('Karim').envoyer('cmd', 'Question suivante'); await tv.waitForFunction(() => C && !C.hold);
+  await tv.evaluate(() => { stopC(); show(''); conf.auto = true; conf.hote = 'Morgane'; G.chef = 'Morgane'; Tel.push(); });
+});
+test('pilote automatique : la partie se termine même si l\'hôte n\'appuie sur rien', { timeout: 280000 }, async () => {
+  const e = await nav.newPage({ viewport: { width: 1280, height: 720 } }); e.on('pageerror', x => erreurs.push('pilote : ' + x.message)); await e.goto(base); await e.waitForFunction(() => Tel.room); const salle = await e.evaluate(() => Tel.room.code);
+  await e.evaluate(() => { conf.names = []; conf.len = 'court'; conf.level = 'detente'; conf.auto = true; conf.duo = false; conf.alc = false; Pilote.vite = 12; const s = setTimeout; window.setTimeout = (f, ms) => s(f, Math.min(ms || 0, 40 + (ms || 0) / 12)); Scene.go = (p, cb) => { Scene.place = p; s(cb, 30); }; window.autos = 0; const c = HTMLElement.prototype.click; HTMLElement.prototype.click = function () { autos++; return c.call(this); }; setup(); });
+  const repondre = i => (m, rep) => { const d = 90 + i * 25; if (m.t === 'choix' && m.o.length) setTimeout(() => rep(m.o[Math.floor(Math.random() * m.o.length)].v), d); else if (m.t === 'texte') setTimeout(() => rep(m.num ? '12' + i : ['B4', 'réponse', 'C7'][i % 3]), d); else if (m.t === 'nombre') setTimeout(() => rep(m.min), d); else if (m.t === 'tri') setTimeout(() => rep('BADC'), d); else if (m.t === 'dessin') setTimeout(() => rep('~10,10;50,50'), d); else if (m.t === 'stop') setTimeout(() => rep(8000), d); else if (m.t === 'carte' && m.b?.length) setTimeout(() => rep(m.b[0]), d); };
+  const js = []; for (const [i, n] of ['Ana', 'Bob', 'Cléo', 'Dan', 'Eve'].entries()) js.push(await telephone(base, salle, n, repondre(i)));
+  await e.waitForFunction(() => Tel.here().length === 5); await e.click('text=Lancer l\'invasion');
+  const limite = Date.now() + 260000; let fini = false, relais = 0;
+  while (!fini) {
+    assert.ok(Date.now() < limite, 'partie bloquée : ' + await e.locator('#ui').innerText()); const chef = await e.evaluate(() => Tel.remote());
+    // personne ne touche la télécommande du chef ; les autres n'agissent que lorsque le jeu le leur propose
+    const j = js.find(j => j.nom !== chef && j.recus.at(-1)?.extra?.tous); if (j) { const l = j.recus.at(-1).extra.cmd.map(c => c.t).filter(t => !/Retour|Accueil|Quitter|Annuler|Pause|Pris !|Attendre|Finalement/.test(t)); if (l.length) { relais++; await j.envoyer('cmd', l[Math.floor(Math.random() * l.length)]); } }
+    fini = await e.evaluate(() => { if (C && C.running && !C.hold && C.left > 6) C.left -= 5; return !!G.fin; }); await new Promise(r => setTimeout(r, 130));
+  }
+  const autos = await e.evaluate(() => window.autos); console.log('pilote', autos, 'avances', relais, 'relais'); assert.ok(autos > 15); js.forEach(j => j.fermer()); await e.close();
+});
+test('pilote automatique : on ne boit jamais à la place de quelqu\'un, et l\'hôte peut faire attendre', { timeout: 40000 }, async () => {
+  const r = await tv.evaluate(() => { stopC(); clearT(); G = G && G.on ? G : (start(), clearT(), G); G.inv = 'toast'; Pilote.vite = 1; const l = [];
+    show(`<div class="foot">${btn('C\'est bu', () => {}, 'main')}</div>`); l.push(Pilote.cible()); show(`<div class="foot">${btn('J\'y vais', () => {}, 'main')}${btn('Je désigne quelqu\'un', () => {})}</div>`); l.push(Pilote.cible());
+    window.clics = 0; show(`<div class="foot">${btn('Continuer', () => { clics++; }, 'main')}</div>`); return [...l, !!Pilote.cible()]; });
+  assert.deepEqual(r, [null, null, true]); await tel.click('.cmds >> text=Attendre un peu'); await new Promise(r => setTimeout(r, 7500)); assert.equal(await tv.evaluate(() => clics), 0);
+  await tv.evaluate(() => { Pilote.vite = 0; show(''); });
+});
 test('aucune erreur de script', () => assert.deepEqual(erreurs, []));

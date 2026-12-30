@@ -4,8 +4,8 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 ![Écran d'accueil de Canal Survie](docs/accueil.png)
 
-- De 3 à 20 invités, tous dans la même équipe, sans hôte attitré : le groupe élit un chef dont le téléphone commande le jeu
-- 4 envahisseurs, 27 types d'épreuves et des événements surprise
+- De 3 à 20 invités, avec un hôte qui joue comme les autres et lance la suite, et un chef élu par le groupe
+- 4 envahisseurs, 29 types d'épreuves et des événements surprise
 - Un seul groupe, ou deux équipes rivales qui peuvent s'allier ou se trahir
 - Parties de 6, 10 ou 16 étapes, en détente, corsé, féroce ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
@@ -38,6 +38,16 @@ Avec les téléphones, le chef n'a aucun bouton « Réussi ».
 - **Mimes, mots interdits, dessins :** la première bonne réponse écrite compte.
 - **Défis physiques :** le jeu ne peut pas les voir. Les invités qui ne participent pas votent anonymement, et il faut deux tiers de « Réussi ».
 
+### Les dossiers : le jeu parle de vous
+
+Au moins une à trois fois par partie selon la durée, le groupe tombe sur un dossier. Les réponses sont les invités eux-mêmes, donc aucune partie ne se ressemble.
+
+- **Le grand déballage :** trois questions « Qui de nous… ? » en vote secret. La personne la plus citée passe à la barre et raconte une anecdote, avec un joker si elle préfère passer.
+- **Vérité ou mytho :** une personne raconte une histoire vraie ou inventée, le groupe doit la démasquer.
+- **Qui a écrit ça ? :** chacun complète une phrase en secret, puis il faut retrouver les auteurs.
+
+Le bandeau d'infos et les titres de fin reprennent ce que le groupe a voté. Les questions se modifient dans `src/contenu-perso.js`.
+
 ### Ce qui met la pression
 
 - **Un chrono par question :** environ 13 secondes au quiz et 10 au vrai ou faux en Corsé, moins ensuite. Une question sans réponse est perdue, mais l'épreuve continue.
@@ -68,11 +78,13 @@ Sans téléphones, le mode marche aussi : les duels se jouent à l'oral ou en fa
 
 ### Le chef, les experts et les solos
 
-- **Chef :** élu par le groupe, il change plusieurs fois par partie. Son téléphone affiche une télécommande avec tous les boutons du jeu. Tant qu'il n'y a pas de chef, le premier téléphone connecté la reçoit.
+- **Chef :** élu par le groupe, il change plusieurs fois par partie. Il tranche les égalités et passe une épreuve en solo.
+- **Hôte :** il joue aussi, mais lui seul a la télécommande. Tant qu'il n'appuie pas, le jeu attend : c'est la façon la plus simple de faire une pause. Par défaut, c'est le premier téléphone connecté ; on le change dans les réglages ou dans Menu, Téléphones.
+- **Avance automatique :** une option du menu, coupée par défaut. Les écrans et les votes s'enchaînent seuls, et si une décision traîne, tout le monde peut appuyer.
 - **Épreuve du chef :** une épreuve pour une seule personne. Réussie, elle rapporte un éclat de bonus. Ratée, un gage.
 - **Expert :** avant la partie, chacun choisit une spécialité sur son téléphone. Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe.
 
-Sans téléphones, le chef tient la souris.
+Sans téléphones, l'hôte est la personne qui tient la souris.
 
 | Touche | Action |
 | --- | --- |
@@ -111,6 +123,7 @@ npm run test:parties
 | `src/contenu-epreuves.js` | Questions difficiles, classements, mots à dessiner, réponses acceptées par énigme |
 | `src/epreuves.js` | Vérification des réponses écrites, éclats de bonus, tournées, nouvelles épreuves |
 | `src/equipes.js` | Mode deux équipes : tours, duels, sabotages, fantômes, alliance ou trahison |
+| `src/contenu-perso.js`, `src/perso.js` | Dossiers : questions sur les invités et leurs trois épreuves |
 | `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
 | `src/game.js` | Règles, écrans, épreuves |
 | `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |

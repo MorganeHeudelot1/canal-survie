@@ -52,7 +52,7 @@ for (const { ecran: [width, height], n, len, alc, level = 'normal', duo, skill =
 test('panne de courant : écran noir, puis retour de la lumière', async () => {
   const p = await nav.newPage({ viewport: { width: 1280, height: 720 } });
   await p.goto(page);
-  await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Sofia']; setup(); start(); clearT(); G.inv = 'toast'; Scene.wideTo = 0; G.step = 2; G.log = [1, 1]; G.events = [2]; G.chef = 'Léa'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = [];
+  await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Sofia']; setup(); start(); clearT(); G.inv = 'toast'; Scene.wideTo = 0; G.step = 2; G.log = [1, 1]; G.events = [2]; G.chef = 'Léa'; G.mandat = 99; G.solo = null; G.expertAt = []; G.tributes = []; G.perso = [];
     seen.events = EVENTS.map((e, i) => i).filter(i => EVENTS[i][0] !== 'panne'); hub(); });
   const noir = () => p.evaluate(() => getComputedStyle(document.querySelector('#torch')).display === 'block');
   await p.waitForTimeout(1800); assert.equal(await noir(), true);
@@ -95,9 +95,15 @@ test('les défis physiques gardent leur durée, même en cauchemar', async () =>
 });
 test('zone rouge : annoncée une fois, puis un échec coûte deux cœurs et une réussite donne un éclat', async () => {
   const p = await nav.newPage(); await p.goto(page);
-  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], expertAt: [], chef: 'Léa', mandat: 99, solo: null, step: 6 }); Scene.wideTo = 0;
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], perso: [], expertAt: [], chef: 'Léa', mandat: 99, solo: null, step: 6 }); Scene.wideTo = 0;
     const o = { kind: 'quiz', cat: 'quiz', risky: false }; hub(); const l = [red(), document.querySelector('.paths') !== null]; G.step = 7; hub(); l.push(UI.textContent.includes('Fini de rire')); hub(); l.push(document.querySelector('.paths') !== null); result.c = null; result(false, o); l.push(G.hearts); result.c = null; result(true, o); l.push(G.frag, G.hearts); return l; });
   assert.deepEqual(r, [false, true, true, true, 2, 1, 2]); await p.close();
+});
+test('passage obligé : le dossier arrive sans choix de chemin', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], expertAt: [], perso: [2], chef: 'Léa', mandat: 99, solo: null, step: 1 }); Scene.wideTo = 0; Scene.go = (p, cb) => cb();
+    hub(); const l = [document.querySelectorAll('.path').length]; G.step = 2; hub(); return [...l, FAMILY[C.o.kind], G.perso.length, G.lastCat]; });
+  assert.deepEqual(r, [2, 'perso', 0, 'perso']); await p.close();
 });
 test('capture : c\'est la personne qui s\'est le plus trompée', async () => {
   const p = await nav.newPage(); await p.goto(page);
@@ -126,7 +132,7 @@ test('bonus : trois éclats pour un bonus, et la réserve est limitée', async (
 
 test('tournée à l\'oral : le total est pour le groupe, avec une limite par personne', async () => {
   const p = await nav.newPage(); await p.goto(page);
-  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom', 'Inès', 'Zoé']; conf.level = 'normal'; conf.alc = true; setup(); start(); clearT(); G.inv = 'toast'; G.events = []; G.expertAt = []; G.tributes = []; G.chef = 'Léa'; G.mandat = 99; G.solo = null; tribute();
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom', 'Inès', 'Zoé']; conf.level = 'normal'; conf.alc = true; setup(); start(); clearT(); G.inv = 'toast'; G.events = []; G.expertAt = []; G.tributes = []; G.perso = []; G.chef = 'Léa'; G.mandat = 99; G.solo = null; tribute();
     const b = t => [...document.querySelectorAll('#ui button')].find(x => x.textContent.trim().startsWith(t)); const avant = b("C'est bu").disabled; b('Léa').click(); b('Léa').click(); b('Tom').click(); const pret = !b("C'est bu").disabled; b("C'est bu").click();
     return { avant, pret, bus: G.names.map(n => G.stats[n].drinks), reste: room('Léa'), quota: quota() }; });
   assert.deepEqual(r, { avant: true, pret: true, bus: [2, 0, 0, 1, 0, 0], reste: 1, quota: 3 });
