@@ -49,7 +49,7 @@ const QUIZ = [
 [2,"Combien d'os compte un squelette adulte ?","206","106","306","412"],
 [2,"Qui a réalisé « La Nuit des morts-vivants » en 1968 ?","George A. Romero","Alfred Hitchcock","Steven Spielberg","John Carpenter"],
 [2,"Qui a écrit « La Guerre des mondes » ?","H. G. Wells","Jules Verne","Isaac Asimov","George Orwell"],
-[2,"Comment s'appelle le petit du hérisson ?","Le choupisson","Le hérichon","Le piquounet","Le levraut"],
+[2,"Quel surnom affectueux donne-t-on au petit du hérisson ?","Le choupisson","Le hérichon","Le piquounet","Le levraut"],
 [2,"Que fait le chameau quand il crie ?","Il blatère","Il glapit","Il hulule","Il brame"],
 [2,"De quoi un coulrophobe a-t-il peur ?","Des clowns","Des couleuvres","Des couloirs","Des couleurs"],
 [2,"À quel rythme fait-on un massage cardiaque ?","100 à 120 pressions par minute","30 à 40 pressions par minute","60 à 70 pressions par minute","200 pressions par minute"],
@@ -60,7 +60,7 @@ const QUIZ = [
 [2,"D'où vient la couleur du flamant rose ?","De ce qu'il mange","Du soleil","De la timidité","De ses parents"],
 [2,"Quel est le seul mammifère capable de voler en battant des ailes ?","La chauve-souris","L'écureuil volant","Le galago","Le phalanger"],
 [2,"Depuis 2006, Pluton est classée comme…","Une planète naine","Une étoile","Une comète","Une lune de Neptune"],
-[2,"Où vivent les manchots à l'état sauvage ?","Dans l'hémisphère Sud","Au pôle Nord","Au Groenland","En Alaska"],
+[2,"Où vivent presque tous les manchots à l'état sauvage ?","Dans l'hémisphère Sud","Au pôle Nord","Au Groenland","En Alaska"],
 [2,"Quel département porte le numéro 29 ?","Le Finistère","Le Gard","Le Morbihan","La Haute-Garonne"],
 ];
 
@@ -68,7 +68,7 @@ const QUIZ = [
 const ESTIM = [
 ["Combien de marches y a-t-il du sol au sommet de la tour Eiffel ?",1665,"marches",500,4000,300,5],
 ["Quelle est la distance moyenne entre la Terre et la Lune ?",384400,"km",100000,900000,65000,1000],
-["Quelle est l'altitude du mont Blanc ?",4806,"m",2000,9000,350,10],
+["Quelle est l'altitude du mont Blanc ?",4807,"m",2000,9000,350,10],
 ["À quelle vitesse un guépard peut-il courir en pointe, environ ?",110,"km/h",40,200,14,1],
 ["Combien pèse un cerveau humain adulte, en moyenne ?",1400,"g",400,3000,250,10],
 ["Combien de fois un cœur bat-il en une journée, environ ?",100000,"battements",10000,300000,27000,1000],
@@ -116,6 +116,9 @@ const RIDDLES = [
 [2,"Deux gardiens, deux portes : l'une mène dehors. L'un dit toujours vrai, l'autre ment toujours. Quelle unique question poser ?","« Quelle porte l'autre me conseillerait-il ? », puis prendre l'opposée","Faites parler un gardien de l'autre gardien."],
 ];
 
+/* Autres mots valables avec les mêmes lettres : le jeu les accepte aussi */
+const ANAGRAMMES = {SIRENE:["resine","reines","serein","renies"],PLANETE:["plantee"],TORCHE:["rochet"],MASQUE:["squame"],MARTIEN:["minaret","termina"],CONSERVE:["converse"],ABRI:["brai"],INVASION:["avinions"],SOUTERRAIN:["tournerais","retournais"]};
+const bonMot = (v,w) => norm(v)===w.toLowerCase()||(ANAGRAMMES[w]||[]).includes(norm(v));
 /* Mots mélangés : [niveau, mot] */
 const WORDS = [[1,"BUNKER"],[1,"PIGEON"],[1,"SIRENE"],[1,"RADIO"],[1,"FROMAGE"],[1,"RAVIOLI"],[1,"BAGUETTE"],[1,"PLANETE"],[1,"TORCHE"],[1,"MASQUE"],[1,"FUSEE"],[1,"MARTIEN"],[1,"RADEAU"],[1,"CONSERVE"],[1,"BATTERIE"],[1,"TUNNEL"],[1,"VACCIN"],[1,"ABRI"],[1,"BOUSSOLE"],[1,"CAMPING"],
 [2,"HELICOPTERE"],[2,"APOCALYPSE"],[2,"SURVIVANT"],[2,"ASPIRATEUR"],[2,"CATASTROPHE"],[2,"INVASION"],[2,"ALLUMETTE"],[2,"GENERATEUR"],[2,"CORNICHON"],[2,"TELESCOPE"],[2,"BARRICADE"],[2,"PARACHUTE"],[2,"QUARANTAINE"],[2,"EXTINCTEUR"],[2,"SOUTERRAIN"]];

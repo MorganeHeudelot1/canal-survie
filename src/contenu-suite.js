@@ -50,7 +50,7 @@ QUIZ.push(
 [2,"Quelle planète tourne presque couchée sur le côté ?","Uranus","Saturne","Mars","Neptune"],
 [2,"Dans quel pays se trouve Tombouctou ?","Le Mali","Le Niger","Le Maroc","Le Tchad"],
 [2,"De quelle couleur est la « boîte noire » d'un avion ?","Orange","Noire","Grise","Jaune fluo"],
-[2,"Quel pays possède le plus de pyramides ?","Le Soudan","L'Égypte","Le Mexique","Le Pérou"],
+[2,"Quel pays compte le plus de pyramides antiques, devant l'Égypte ?","Le Soudan","La Libye","L'Éthiopie","La Jordanie"],
 [2,"Quel est le plus grand désert du monde, froids compris ?","L'Antarctique","Le Sahara","Le désert de Gobi","Le Kalahari"],
 [2,"Quelle épice est généralement la plus chère du monde ?","Le safran","La vanille","La cannelle","La cardamome"],
 [2,"Que collectionne un philatéliste ?","Des timbres","Des pièces","Des papillons","Des cartes postales"],

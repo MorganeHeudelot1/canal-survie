@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
-const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX}')();
+const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX,ANAGRAMMES}')();
 const sansDoublon = (l, nom) => assert.equal(new Set(l).size, l.length, `doublon dans ${nom}`);
 
 test('quiz : 4 réponses différentes et un niveau de 1 à 3', () => {
@@ -54,4 +54,14 @@ test('dossiers : une question, une relance, un casier assez court pour la fin', 
   sansDoublon(D.DOSSIERS.map(x => x[1]), 'DOSSIERS'); sansDoublon(D.MYTHOS, 'MYTHOS'); sansDoublon(D.AVEUX, 'AVEUX');
   for (const d of D.DOSSIERS) { assert.equal(d.length, 3, d[0]); assert.ok(d[0].length <= 36, d[0]); assert.match(d[1], / \?$/); assert.ok(d[1].length <= 135, d[1]); }
   for (const a of D.AVEUX) assert.match(a, /…$/);
+});
+
+test('les anagrammes acceptées ont bien les lettres du mot', () => {
+  const tri = s => [...s.toLowerCase()].sort().join('');
+  const mots = new Set(D.WORDS.map(w => w[1]));
+  for (const [mot, autres] of Object.entries(D.ANAGRAMMES)) { assert.ok(mots.has(mot), mot); for (const a of autres) assert.equal(tri(a), tri(mot), a); }
+});
+
+test('chaque réponse corrigée à la main a sa variante acceptée', () => {
+  for (const rep of Object.keys(D.ACCEPT)) assert.ok(D.RIDDLES.some(r => r[2] === rep), rep);
 });
