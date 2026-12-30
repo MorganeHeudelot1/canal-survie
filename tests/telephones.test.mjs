@@ -28,7 +28,7 @@ after(async () => { faux.forEach(f => f.fermer()); await nav.close(); s.closeAll
 test('les invités apparaissent à la télé en rejoignant', async () => {
   await tv.click('text=Nouvelle partie'); await tv.waitForSelector('#qrbox svg');
   await tel.goto(`${base}/t/${code}`); await tel.fill('#nom', 'Morgane'); await tel.click('text=Rejoindre le groupe');
-  await tel.waitForSelector('text=Votre spécialité ?'); await tel.click('text=Les volcans'); await tv.waitForFunction(() => G.spec.Morgane === 'Les volcans');
+  await tel.waitForSelector('text=Votre spécialité ?'); await tel.click('text=Les pigeons'); await tv.waitForFunction(() => G.spec.Morgane === 'Les pigeons');
   for (const [i, n] of ['Karim', 'Jules', 'Sofia', 'Tom', 'Inès'].entries()) faux.push(await telephone(base, code, n, auto(i + 1)));
   await tv.waitForFunction(() => G.names.length === 6 && Tel.here().length === 6);
 });
@@ -138,15 +138,15 @@ test('épreuve du chef : une seule personne répond', { timeout: 60000 }, async 
   await tv.waitForFunction(() => window.fin && window.fin.ok);
 });
 test('expert : la spécialité annoncée est prise en compte, avec l\'avis du groupe', { timeout: 60000 }, async () => {
-  await tv.evaluate(() => { stopC(); clearT(); const r = Math.random; Math.random = () => 0.1; G.experts = []; G.themes = []; G.xp = false; G.spec = { Morgane: 'Les volcans' }; expert(); Math.random = r; });
-  await tv.waitForSelector('text=Les volcans'); await tel.click('.cmds >> text=Passer l\'examen'); await tel.click('.cmds >> text=Lancer le chrono');
+  await tv.evaluate(() => { stopC(); clearT(); const r = Math.random; Math.random = () => 0.1; G.experts = []; G.themes = []; G.xp = false; G.spec = { Morgane: 'Les pigeons' }; expert(); Math.random = r; });
+  await tv.waitForSelector('text=Les pigeons'); await tel.click('.cmds >> text=Passer l\'examen'); await tel.click('.cmds >> text=Lancer le chrono');
   await tel.click('.cmds >> text=Demander l\'avis du groupe');
   await tv.waitForFunction(() => C && C.hold === false && document.querySelector('#cb .tally'), null, { timeout: 12000 });
   await tel.waitForSelector('main .col button'); assert.deepEqual(await tv.evaluate(() => Tel.voters()), ['Morgane']);
   await tv.evaluate(() => stopC());
 });
 test('exposé de l\'expert : ses mots restent secrets, le groupe les écrit', { timeout: 40000 }, async () => {
-  await tv.evaluate(() => { stopC(); clearT(); G.experts = []; G.themes = []; G.xp = true; G.spec = { Morgane: 'Les volcans' }; const r = Math.random; Math.random = () => 0.1; expert(); Math.random = r; });
+  await tv.evaluate(() => { stopC(); clearT(); G.experts = []; G.themes = []; G.xp = true; G.spec = { Morgane: 'Les pigeons' }; const r = Math.random; Math.random = () => 0.1; expert(); Math.random = r; });
   await tel.click('.cmds >> text=Commencer l\'exposé'); await tel.click('.cmds >> text=Lancer le chrono'); await tel.waitForSelector('text=Faites deviner');
   for (let k = 0; k < 4; k++) { const mot = await tv.evaluate(() => Tel.cur.prive.Morgane.q.split(' : ')[1]); assert.ok(!(await tv.locator('#ui').innerText()).includes(mot)); await new Promise(r => setTimeout(r, 300)); const f = faux[0]; await f.envoyer(f.recus.at(-1).k, mot); await tv.waitForFunction(k => !C || document.querySelectorAll('#cb .pips .g').length > k, k); }
   await tv.waitForSelector('.star'); assert.equal(await tv.evaluate(() => G.stats.Morgane.expert), 1);

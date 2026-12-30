@@ -82,7 +82,7 @@ Sans téléphones, le mode marche aussi : les duels se jouent à l'oral ou en fa
 - **Hôte :** il joue aussi, mais lui seul a la télécommande. Tant qu'il n'appuie pas, le jeu attend : c'est la façon la plus simple de faire une pause. Par défaut, c'est le premier téléphone connecté ; on le change dans les réglages ou dans Menu, Téléphones.
 - **Avance automatique :** une option du menu, coupée par défaut. Les écrans et les votes s'enchaînent seuls, et si une décision traîne, tout le monde peut appuyer.
 - **Épreuve du chef :** une épreuve pour une seule personne. Réussie, elle rapporte un éclat de bonus. Ratée, un gage.
-- **Expert :** avant la partie, chacun choisit une spécialité sur son téléphone. Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe.
+- **Expert :** avant la partie, chacun choisit une spécialité loufoque sur son téléphone (les pigeons, le papier toilette, les moustaches…). Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe.
 
 Sans téléphones, l'hôte est la personne qui tient la souris.
 
@@ -119,6 +119,7 @@ npm run test:parties
 | `src/contenu.js` | Quiz, énigmes, mimes, défis, dilemmes, lieux, répliques |
 | `src/contenu-evenements.js` | Événements, vrai ou faux, rébus, listes, gages, missions |
 | `src/contenu-suite.js` | Suite des listes : quiz, vrai ou faux, mimes, mots interdits, télépathie, « qui de vous » |
+| `src/contenu-pop.js` | Questions drôles et pop culture : quiz, vrai ou faux, estimations, classements |
 | `src/contenu-roles.js` | Spécialités des experts et épreuves en solo |
 | `src/contenu-epreuves.js` | Questions difficiles, classements, mots à dessiner, réponses acceptées par énigme |
 | `src/epreuves.js` | Vérification des réponses écrites, éclats de bonus, tournées, nouvelles épreuves |
