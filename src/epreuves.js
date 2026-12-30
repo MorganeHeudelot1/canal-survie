@@ -18,7 +18,7 @@ function gain(){const cap=level().cap;if(G.tokens>=cap){G.frag=0;return' Votre r
 /* ===== LA TOURNÉE DU GROUPE =====
    Le total est imposé au groupe, jamais à une personne. Chacun répond en secret, 0 est toujours possible,
    le contenu du verre est libre, et une épreuve peut toujours remplacer les verres manquants. */
-const TRIBUTE_AT={2:[1],4:[2],6:[3],10:[4,8],16:[5,9,13]},GLASS_MAX=2;
+const GLASS_MAX=2;
 const quota=()=>{const n=G.names.length,q=(n<5?2:n<8?3:4);return Math.min(q,G.names.reduce((s,x)=>s+room(x),0))};
 const room=n=>Math.max(0,Math.min(GLASS_MAX,RULES.maxDrinksPerPerson-((G.stats[n]||{}).drinks||0)));
 function tribute(retry,kept){const need=quota(),I=INVADERS[G.inv];if(need<1)return hub();G.phase='jeu';const live=Tel.live(),left=need-(kept?Object.values(kept).reduce((a,b)=>a+b,0):0);if(!retry){Snd.siren();Scene.talk=2;Scene.shake=.6}
@@ -35,7 +35,7 @@ function share(a,kept,need){const got={...(kept||{})},sum=()=>Object.values(got)
  const l=Object.entries(got).filter(x=>x[1]);Scene.hot=l.map(x=>x[0]);Snd.pour();plain('À votre santé !',`<div class="glasses">${l.map(([n,k])=>`<div><b>${esc(n)}</b>${GLASS.repeat(k)}</div>`).join('')}</div><p class="lead">Trinquez avec tout le groupe, puis un verre d'eau pour chaque volontaire.</p>`,btn("C'est bu",()=>drunk(got,need),'main'))}
 const GLASS='<svg viewBox="0 0 40 50" aria-hidden="true"><path d="M6 5h28l-4 40H10z" fill="#dff6ff" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M9 18h22l-2.5 24h-17z" fill="var(--a)"/></svg>';
 function drunk(got,need){for(const n in got)if(got[n])bump(n,'drinks',got[n]);save();hud();Snd.pour();Scene.cheer=2;const l=Object.keys(got).filter(n=>got[n]);plain('La voie est libre',`<p class="q">${INVADERS[G.inv].one} s'écarte. Merci à ${l.map(n=>`<span class="who">${esc(n)}</span>`).join(', ')}.</p>`,btn('Reprendre la route',hub,'main'))}
-function swapTribute(){const k=pick(['memo','temoin','code','calc','intrus'].filter(x=>x!==G.last));challenge({kind:k,cat:'enigme',risky:false,lv:2,swap:1,done:(ok,c)=>{if(!ok)G.hearts=Math.max(0,G.hearts-1);save();hud();ok?(Scene.good(),Snd.good()):(Scene.bad(),Snd.bad());plain(ok?'La voie est libre':'L\'ennemi se sert',`<p class="q">${c.msg?esc(c.msg)+' ':''}${ok?'Épreuve réussie : le groupe passe sans boire.':'Épreuve ratée : le groupe perd un cœur.'}</p>`,btn(G.hearts<=0?'Voir la suite':'Reprendre la route',hub,'main'))}})}
+function swapTribute(){const k=least(['memo','temoin','code','calc','intrus'].filter(x=>x!==G.last));challenge({kind:k,cat:'enigme',risky:false,lv:2,swap:1,done:(ok,c)=>{if(!ok)G.hearts=Math.max(0,G.hearts-1);save();hud();ok?(Scene.good(),Snd.good()):(Scene.bad(),Snd.bad());plain(ok?'La voie est libre':'L\'ennemi se sert',`<p class="q">${c.msg?esc(c.msg)+' ':''}${ok?'Épreuve réussie : le groupe passe sans boire.':'Épreuve ratée : le groupe perd un cœur.'}</p>`,btn(G.hearts<=0?'Voir la suite':'Reprendre la route',hub,'main'))}})}
 
 /* ===== NOUVELLES ÉPREUVES ===== */
 /* suite de questions à choix : items = [{q, html, opts:[{v,t}], good, pour, sinon, avant}] */
@@ -101,3 +101,17 @@ const KIND2={
   c.tel=()=>({key:'f',type:'texte',num:1,second:'Quel total propose-t-on ?',q:'Quel est le total ?',s:'Silence absolu ! Le nombre le plus donné sera vérifié.',done:x=>c.submit(String(x).replace(/\D/g,'')),secret:Object.fromEntries(P.map((n,i)=>[n,`${v[i]}${i===D?', et doublez le total de tout le monde':''}`]))});
   c.view=()=>`<p class="q">Silence ! Chacun transmet son nombre avec les mains.</p><div class="names">${P.map(n=>`<span class="say">${esc(n)} : ?</span>`).join('')}</div>`;c.acts=()=>''}
 };
+
+/* ===== VARIÉTÉ =====
+   Deux épreuves de la même famille ne se suivent pas, et un seul quiz classique par partie. */
+const FAMILY={quiz:'culture',vrai:'culture',estim:'culture',ordre:'culture',liste:'culture',d_quiz:'culture',d_vf:'culture',d_estim:'culture',riddle:'mot',rebus:'mot',zoom:'mot',anagram:'mot',d_vite:'mot',code:'nombre',calc:'nombre',fragments:'nombre',bombe:'nombre',memo:'mémoire',temoin:'mémoire',intrus:'mémoire',mime:'deviner',taboo:'deviner',dessin:'deviner',indice:'deviner'};
+const QUIZ_MAX=1;
+const fits=l=>{let a=l.filter(k=>k!=='quiz'||(G.quizN||0)<QUIZ_MAX);if(!a.length)a=l;const b=a.filter(k=>!FAMILY[k]||FAMILY[k]!==G.fam);return b.length?b:a};
+/* parmi les épreuves possibles, la moins jouée passe d'abord */
+const least=l=>fits([...new Set(l)]).map(k=>[k,(G.kinds[k]||0)+Math.random()*.9-(l.filter(x=>x===k).length-1)*.5]).sort((a,b)=>a[1]-b[1])[0][0];
+function track(o){if(!G.on)return;G.kinds[o.kind]=(G.kinds[o.kind]||0)+1;G.fam=FAMILY[o.kind]||'';if(o.kind==='quiz'&&!o.qs)G.quizN=(G.quizN||0)+1}
+/* calendrier tiré au sort : une fourchette d'étapes par rendez-vous, jamais deux le même jour */
+const DATES={2:{t:[[1,1]],e:[]},4:{t:[[1,3]],e:[[1,3]]},6:{t:[[1,4]],e:[[2,5]]},10:{t:[[2,5],[6,9]],e:[[1,4],[5,9]]},16:{t:[[2,5],[6,10],[11,15]],e:[[1,4],[5,8],[9,11],[12,15]]}};
+function calendar(n){const D=DATES[n]||DATES[6],used=[],put=([a,b])=>{const l=Array.from({length:b-a+1},(_,i)=>a+i).filter(x=>!used.includes(x));const x=l.length?pick(l):a;used.push(x);return x};return{tributes:D.t.map(put).sort((a,b)=>a-b),expertAt:D.e.map(put).sort((a,b)=>a-b)}}
+/* l'épreuve du chef tombe n'importe quand pendant son mandat */
+function soloDate(){const a=G.step+1,b=Math.min(G.total-1,G.mandat-1);if(a>b)return null;const l=Array.from({length:b-a+1},(_,i)=>a+i),f=l.filter(x=>!(G.tributes||[]).includes(x)&&!(G.expertAt||[]).includes(x));return pick(f.length?f:l)}

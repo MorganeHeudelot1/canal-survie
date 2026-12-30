@@ -39,3 +39,23 @@ const SOLOS = [
 ["La signature","{A} invente une pose de super-héros et un nom de super-héros. Le groupe valide si c'est crédible.",35],
 ["L'équilibriste","{A} traverse la pièce avec un objet sans danger posé sur la tête, sans les mains.",40],
 ];
+
+/* L'exposé de l'expert : cinq mots par spécialité, chacun suivi de deux mots interdits. L'expert les fait deviner. */
+const EXPOSES = {
+"Les fromages":[["Raclette","fondre","pomme de terre"],["Gruyère","trou","Suisse"],["Camembert","Normandie","rond"],["Parmesan","pâtes","râpé"],["Chèvre","animal","bêêê"]],
+"Les dinosaures":[["Tyrannosaure","roi","petits bras"],["Fossile","os","pierre"],["Météorite","ciel","extinction"],["Œuf","poule","coquille"],["Diplodocus","long","cou"]],
+"Le café":[["Expresso","petit","italien"],["Filtre","papier","machine"],["Caféine","réveiller","dormir"],["Mousse","lait","cappuccino"],["Torréfaction","griller","grain"]],
+"Les volcans":[["Lave","rouge","couler"],["Cratère","trou","sommet"],["Éruption","exploser","volcan"],["Cendre","gris","feu"],["Séisme","trembler","terre"]],
+"Les années 90":[["Tamagotchi","animal","japonais"],["Walkman","musique","cassette"],["Spice Girls","chanteuses","épices"],["Disquette","ordinateur","sauvegarder"],["Pog","rond","récréation"]],
+"Les oiseaux":[["Hibou","nuit","chouette"],["Flamant rose","couleur","patte"],["Nid","œuf","branche"],["Perroquet","répéter","parler"],["Pingouin","banquise","manchot"]],
+"La mythologie grecque":[["Méduse","serpent","pierre"],["Zeus","roi","éclair"],["Cheval de Troie","bois","guerre"],["Sirène","chanter","poisson"],["Minotaure","taureau","labyrinthe"]],
+"L'espace":[["Trou noir","lumière","aspirer"],["Fusée","décoller","lune"],["Saturne","anneaux","planète"],["Astronaute","combinaison","flotter"],["Étoile filante","vœu","ciel"]],
+"Les chats":[["Litière","pipi","bac"],["Ronronner","bruit","content"],["Croquettes","manger","gamelle"],["Moustache","visage","poil"],["Griffoir","canapé","griffes"]],
+"Le chocolat":[["Pâques","œuf","cloches"],["Nutella","tartine","noisette"],["Fondant","gâteau","coulant"],["Cacao","poudre","plante"],["Mousse","dessert","légère"]],
+"Les drapeaux":[["Hampe","bâton","tenir"],["Rayures","États-Unis","lignes"],["Pirate","mer","tête de mort"],["Croissant","lune","boulangerie"],["Hymne","chanter","pays"]],
+"La cuisine italienne":[["Pizza","rond","fromage"],["Tiramisu","café","dessert"],["Lasagnes","couches","four"],["Basilic","vert","pesto"],["Risotto","riz","crémeux"]],
+"Les jeux vidéo":[["Manette","mains","boutons"],["Pokémon","attraper","Pikachu"],["Sauvegarde","perdre","partie"],["Mario","plombier","moustache"],["Boss final","dernier","combat"]],
+"La musique":[["Guitare","cordes","instrument"],["Karaoké","chanter","paroles"],["Chef d'orchestre","baguette","diriger"],["Refrain","couplet","répéter"],["Batterie","taper","baguettes"]],
+"Le monde marin":[["Pieuvre","huit","bras"],["Requin","dents","aileron"],["Marée","monter","plage"],["Dauphin","intelligent","sauter"],["Coquillage","oreille","sable"]],
+"Les mots rares":[["Dictionnaire","mot","définition"],["Hoquet","respirer","peur"],["Éternuer","nez","atchoum"],["Bâiller","fatigué","bouche"],["Bégayer","parler","répéter"]]
+};

@@ -40,7 +40,7 @@ test('chacun son tour : seule l\'équipe qui joue peut répondre', { timeout: 20
   await voit('Karim', 't', 'choix'); await voit('Sofia', 't', 'info'); assert.deepEqual(await tv.evaluate(() => Tel.voters().sort()), [...A].sort());
   await faux.find(f => f.nom === 'Sofia').envoyer(dernier('Karim').k, 0); await W(200); assert.equal(await tv.evaluate(() => Object.keys(Tel.ans).length), 0);
   await tv.evaluate(() => { result(false, { risky: false }); }); await tv.click('text=Reprendre la route'); await tv.waitForFunction(() => G.duo.cur === 1);
-  assert.deepEqual(await tv.evaluate(() => [G.duo.teams[0].hearts, G.hearts, G.step, G.names]), [3, 4, 0, B]);
+  assert.deepEqual(await tv.evaluate(() => [G.duo.teams[0].hearts, G.hearts, G.step, G.names]), [2, 3, 0, B]);
 });
 test('pronostics : deux bons donnent un sabotage', { timeout: 20000 }, async () => {
   await partie('D.teams[1].prono=1'); await tv.click('text=En route'); await tv.evaluate(() => challenge({ kind: 'quiz', cat: 'quiz', risky: false, lv: 1, done: ok => result(ok, { risky: false }) }));

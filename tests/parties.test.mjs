@@ -30,7 +30,7 @@ const PRENOMS = ['Léa', 'Karim', 'Jules', 'Sofia', 'Tom', 'Inès', 'Maxime', 'Z
 const PARTIES = [
   { ecran: [1920, 1080], n: 8, len: 'long', alc: true, level: 'cauchemar' },
   { ecran: [1280, 720], n: 3, len: 'normal', alc: false },
-  { ecran: [1366, 768], n: 20, len: 'long', alc: true },
+  { ecran: [1366, 768], n: 20, len: 'long', alc: true, level: 'feroce' },
   { ecran: [1280, 720], n: 8, len: 'normal', alc: true, duo: true },
   { ecran: [1366, 768], n: 20, len: 'long', alc: false, duo: true, skill: 0.6 },
   { ecran: [1280, 720], n: 6, len: 'court', alc: false, duo: true, level: 'cauchemar', skill: 0.8 },
@@ -80,6 +80,19 @@ test('la difficulté change les cœurs, les chronos et le nombre de questions', 
   const r = await p.evaluate(() => ['detente', 'normal', 'cauchemar'].map(l => { conf.names = ['Léa', 'Karim', 'Jules']; conf.level = l; setup(); start(); clearT(); G.inv = 'toast'; challenge({ kind: 'quiz', cat: 'quiz', lv: 1, done() {} }); C.go(); return [G.hearts, C.time, document.querySelectorAll('#cb .pips i').length]; }));
   assert.deepEqual(r, [[5, 88, 3], [4, 68, 4], [3, 56, 4]]);
   await p.close();
+});
+
+test('variété : un seul quiz classique, pas deux épreuves de la même famille à la suite', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; let suite = 0; const cats = ['enigme', 'defi', 'enigme', 'quiz', 'enigme'];
+    for (let i = 0; i < 200; i++) { const avant = G.fam, kind = kindOf(cats[i % 5]); if (FAMILY[kind] && FAMILY[kind] === avant) suite++; G.last = kind; challenge({ kind, cat: cats[i % 5], risky: false, lv: 1, done() {} }); }
+    return [suite, G.quizN]; });
+  assert.deepEqual(r, [0, 1]); await p.close();
+});
+test('calendrier : les rendez-vous changent, sans jamais tomber le même jour', async () => {
+  const p = await nav.newPage(); await p.goto(page);
+  const r = await p.evaluate(() => [2, 4, 6, 10, 16].map(n => { const vus = new Set(); let choc = 0, hors = 0; for (let i = 0; i < 300; i++) { const c = calendar(n), l = [...c.tributes, ...c.expertAt]; vus.add(l.join()); if (new Set(l).size < l.length) choc++; if (l.some(x => x < 1 || x >= n)) hors++; } return [vus.size > (n === 2 ? 0 : 3), choc, hors]; }));
+  for (const x of r) assert.deepEqual(x, [true, 0, 0]); await p.close();
 });
 
 test('bonus : trois éclats pour un bonus, et la réserve est limitée', async () => {

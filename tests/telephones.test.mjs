@@ -137,6 +137,20 @@ test('expert : la spécialité annoncée est prise en compte, avec l\'avis du gr
   await tel.waitForSelector('main .col button'); assert.deepEqual(await tv.evaluate(() => Tel.voters()), ['Morgane']);
   await tv.evaluate(() => stopC());
 });
+test('exposé de l\'expert : ses mots restent secrets, le groupe les écrit', { timeout: 40000 }, async () => {
+  await tv.evaluate(() => { stopC(); clearT(); G.experts = []; G.themes = []; G.xp = true; G.spec = { Morgane: 'Les volcans' }; const r = Math.random; Math.random = () => 0.1; expert(); Math.random = r; });
+  await tel.click('.cmds >> text=Commencer l\'exposé'); await tel.click('.cmds >> text=Lancer le chrono'); await tel.waitForSelector('text=Faites deviner');
+  for (let k = 0; k < 4; k++) { const mot = await tv.evaluate(() => Tel.cur.prive.Morgane.q.split(' : ')[1]); assert.ok(!(await tv.locator('#ui').innerText()).includes(mot)); await new Promise(r => setTimeout(r, 300)); const f = faux[0]; await f.envoyer(f.recus.at(-1).k, mot); await tv.waitForFunction(k => !C || document.querySelectorAll('#cb .pips .g').length > k, k); }
+  await tv.waitForSelector('.star'); assert.equal(await tv.evaluate(() => G.stats.Morgane.expert), 1);
+});
+test('mission secrète : le groupe vote sans les noms, et l\'agent ne vote pas', { timeout: 40000 }, async () => {
+  for (const [oui, titre] of [[3, 'Mission ratée'], [4, 'Mission accomplie']]) {
+    await tv.evaluate(() => { stopC(); clearT(); G.frag = 0; G.tokens = 0; G.mission = { who: 'Morgane', txt: 'Mission test', end: 0 }; missionEnd(); });
+    assert.equal(await tv.evaluate(() => Tel.voters().includes('Morgane')), false);
+    await tv.evaluate(oui => { Tel.ans = Object.fromEntries(Tel.voters().map((n, i) => [n, i < oui ? 'ok' : 'ko'])); Tel.decide(); }, oui);
+    assert.ok(!/Karim|Jules/.test(await tv.locator('.tally').innerText())); await tv.waitForSelector(`h2:has-text("${titre}")`, { timeout: 8000 });
+  }
+});
 test('attaque éclair : chacun ne touche que son ennemi', { timeout: 40000 }, async () => {
   await tv.evaluate(() => { clearT(); G.events = []; swarm(); }); await tel.waitForSelector('.stop');
   const avant = await tv.evaluate(() => { const n = [...document.querySelectorAll('.swarm span')].map(x => x.textContent); return { n, moi: n.includes('Morgane') }; });
@@ -193,7 +207,7 @@ test('à la fin, chacun voit son titre sur son téléphone', async () => {
   await tv.evaluate(() => { G.mission = null; stopC(); show('<p>transition</p>'); finish(true); });
   await tel.waitForSelector('text=Vous êtes sauvés !'); await tel.waitForSelector('text=Votre titre');
   const titre = await tel.locator('.titre strong').innerText();
-  assert.ok((await tv.locator('.credits').innerText()).includes(titre));
+  const plat = x => x.replace(/\u00a0/g, ' '); assert.ok(plat(await tv.locator('.credits').innerText()).includes(plat(titre)), titre);
 });
 for (const [n, nom] of [[6, 'court'], [10, 'normal']])
   test(`une partie de ${n} étapes se joue sans toucher à l'ordinateur`, { timeout: 280000 }, async () => {

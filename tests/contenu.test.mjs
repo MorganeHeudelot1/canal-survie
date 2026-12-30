@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
-const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT}')();
+const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,CURSES,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES}')();
 const sansDoublon = (l, nom) => assert.equal(new Set(l).size, l.length, `doublon dans ${nom}`);
 
 test('quiz : 4 réponses différentes et un niveau de 1 à 3', () => {
@@ -45,4 +45,8 @@ test('nouvelles épreuves : quatre éléments par classement, quatre choix par p
   for (const [t, l] of D.MIND) { assert.equal(l.length, 4, t); assert.match(t, /\{A\}/); }
   sansDoublon(D.CLUEWORDS, 'CLUEWORDS'); sansDoublon(D.DRAWWORDS, 'DRAWWORDS');
   for (const k in D.ACCEPT) assert.ok(D.RIDDLES.some(r => r[2] === k), `réponse sans énigme : ${k}`);
+});
+test('exposés : cinq mots par spécialité', () => {
+  assert.deepEqual(Object.keys(D.EXPOSES), D.EXPERTS.map(e => e[0]));
+  for (const k in D.EXPOSES) { assert.equal(D.EXPOSES[k].length, 5, k); for (const m of D.EXPOSES[k]) assert.equal(m.length, 3, m[0]); }
 });

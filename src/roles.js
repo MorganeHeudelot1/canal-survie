@@ -1,7 +1,7 @@
 /* ===== RÔLES : chef élu, experts, épreuves en solo =====
    Personne n'est l'hôte : le téléphone du chef commande la partie. */
 /* durée d'un mandat et étapes où l'on cherche un expert, selon la longueur de la partie */
-const MANDATE={6:3,10:4,16:4},EXPERT_AT={2:[],4:[3],6:[2],10:[2,7],16:[3,7,11,14]};
+const MANDATE={6:3,10:4,16:4};
 const others=n=>G.names.filter(x=>x!==n);
 /* ceux qui n'ont pas encore eu le rôle passent d'abord */
 const fresh=done=>{const f=free(),l=f.filter(n=>!(done||[]).includes(n));return l.length?l:f};
@@ -28,13 +28,13 @@ const chiefNeeded=()=>G.step<G.total&&(!G.chef||!G.names.includes(G.chef)||G.cau
 function election(){const old=G.chef,lost=old&&G.caught.includes(old),gone=old&&!G.names.includes(old);G.chefs=G.chefs||[];if(fresh(G.chefs).length===free().length&&G.chefs.length)G.chefs=[old];
  const noms=fresh(G.chefs);Snd.jingle();
  vote({titre:old?'Nouvelle élection':'Élection du chef',texte:lost?`${esc(old)} est prisonnier. Il faut quelqu'un d'autre aux commandes !`:gone||!old?'Qui va mener le groupe ? Chacun peut défendre sa candidature en une phrase.':`Le mandat de ${esc(old)} est terminé, applaudissez ! Qui prend la suite ?`,q:'Qui voulez-vous comme chef ?',noms,cb:n=>{
-  G.chef=n;G.chefs.push(n);bump(n,'chef');G.mandat=G.step+(MANDATE[G.total]||4);G.solo=G.step+1<G.total?G.step+1:null;syncPeople();save();hud();Snd.say(`${n} prend la tête du groupe.`);
+  G.chef=n;G.chefs.push(n);bump(n,'chef');G.mandat=G.step+(MANDATE[G.total]||4);G.solo=soloDate();syncPeople();save();hud();Snd.say(`${n} prend la tête du groupe.`);
   portrait(n,'prend la tête du groupe',`${Tel.has(n)?'Son téléphone devient la télécommande du jeu. ':''}Le chef lance les épreuves, tranche les égalités et devra faire ses preuves en solo.`,btn('En route',hub,'main'),'chef')}})}
 
 /* ---- épreuve en solo ---- */
 function solo(){G.solo=null;save();const n=G.chef;Snd.siren();
  plain('L\'épreuve du chef',`<p class="q"><span class="who">${esc(n)}</span>, c'est le moment de briller. Une épreuve pour une seule personne.</p><p class="lead">Réussie, elle rapporte un éclat de bonus au groupe. Ratée, un simple gage. Le chef peut aussi envoyer quelqu'un d'autre.</p>`,btn('J\'y vais',()=>soloGo(n),'main')+btn('Je désigne quelqu\'un',()=>plain('Qui le chef envoie-t-il ?',`<p class="q">${esc(n)} choisit une personne de confiance.</p>`,free().filter(x=>x!==n).map(x=>btn(esc(x),()=>soloGo(x))).join('')+btn('Finalement, j\'y vais',()=>soloGo(n),'quiet'))))}
-function soloGo(n){G.phase='jeu';mark([n]);const l=(Tel.live()?['solo','quiz','vrai','chrono','estim','calc','ordre','temoin']:['solo','solo','solo','quiz','vrai','chrono','estim','calc']).filter(k=>k!==G.lastSolo),k=pick(l);G.lastSolo=k;
+function soloGo(n){G.phase='jeu';mark([n]);const k=least((Tel.live()?['solo','solo','chrono','calc','temoin','estim','vrai','ordre']:['solo','solo','solo','chrono','calc','temoin','estim','vrai']).filter(k=>k!==G.lastSolo));G.lastSolo=k;
  challenge({kind:k,cat:'quiz',risky:false,lv:1,seul:[n],solo:1,titre:`${n} en solo`,done:(ok,c)=>{if(ok)bump(n,'solo');soloEnd(n,ok,c)}})}
 /* réussite : bonus et portrait ; échec : un gage, jamais de cœur perdu */
 function soloEnd(n,ok,c){const w=ok?gain():'';save();hud();const m=c.msg?esc(c.msg)+' ':'';
@@ -47,8 +47,8 @@ function expert(){G.experts=G.experts||[];G.spec=G.spec||{};let el=fresh(G.exper
  const mine=EXPERTS.map((e,i)=>i).filter(i=>el.some(n=>G.spec[n]===e_(i))&&!(G.themes||[]).includes(i));
  const e=mine.length&&Math.random()<.8?EXPERTS[pick(mine)]:draw(EXPERTS,'expert',x=>!(G.themes||[]).includes(EXPERTS.indexOf(x))),th=e[0];G.themes=[...(G.themes||[]),EXPERTS.indexOf(e)].slice(-10);
  const own=el.filter(n=>G.spec[n]===th),noms=own.length?own:el;
- vote({titre:'On cherche un expert',texte:`Un problème très pointu bloque la route. Spécialité demandée : <span class="who">${th}</span>. ${own.length>1?'Plusieurs personnes s\'en disent capables.':own.length?'':'Qui s\'y connaît le mieux ?'}`,q:`Qui est l'expert ? Spécialité : ${th.toLowerCase()}`,noms,cb:n=>{G.experts.push(n);save();
-  portrait(n,'est l\'expert',`Spécialité : <span class="who">${th.toLowerCase()}</span>.${own.includes(n)?' Un talent annoncé avant la partie, il faut assumer.':''} Personne d'autre ne peut répondre.`,btn('Passer l\'examen',()=>challenge({kind:'quiz',cat:'quiz',risky:false,lv:1,seul:[n],solo:1,joker:1,titre:`Expert : ${th.toLowerCase()}`,qs:shuf(e.slice(1)).slice(0,3).map(q=>[1,...q]),done:(ok,c)=>{if(ok){bump(n,'expert');G.stats[n].theme=th}soloEnd(n,ok,c)}}),'main'),'expert')}})}
+ vote({titre:'On cherche un expert',texte:`Un problème très pointu bloque la route. Spécialité demandée : <span class="who">${th}</span>. ${own.length>1?'Plusieurs personnes s\'en disent capables.':own.length?'':'Qui s\'y connaît le mieux ?'}`,q:`Qui est l'expert ? Spécialité : ${th.toLowerCase()}`,noms,cb:n=>{G.experts.push(n);const quiz=G.xp=!G.xp;save();
+  portrait(n,'est l\'expert',`Spécialité : <span class="who">${th.toLowerCase()}</span>.${own.includes(n)?' Un talent annoncé avant la partie, il faut assumer.':''} ${quiz?'Personne d\'autre ne peut répondre.':'Il ou elle donne un exposé éclair, et le groupe doit deviner de quoi il est question.'}`,quiz?btn('Passer l\'examen',()=>challenge({kind:'quiz',cat:'quiz',risky:false,lv:1,seul:[n],solo:1,joker:1,titre:`Expert : ${th.toLowerCase()}`,qs:shuf(e.slice(1)).slice(0,3).map(q=>[1,...q]),done:(ok,c)=>{if(ok){bump(n,'expert');G.stats[n].theme=th}soloEnd(n,ok,c)}}),'main'):btn('Commencer l\'exposé',()=>challenge({kind:'taboo',cat:'defi',risky:false,lv:1,solo:1,qui:n,mots:shuf(EXPOSES[th]),titre:`Exposé : ${th.toLowerCase()}`,done:(ok,c)=>{if(ok){bump(n,'expert');G.stats[n].theme=th}soloEnd(n,ok,c)}}),'main'),'expert')}})}
 const e_=i=>EXPERTS[i][0];
 /* avant la partie, chacun annonce sa spécialité sur son téléphone */
 function askSpec(){if(!Tel.room||!G||G.on)return;G.spec=G.spec||{};Tel.ask({key:'spec',type:'choix',q:'Votre spécialité ?',s:'Vous pourriez être nommé expert pendant la partie. Choisissez bien.',options:EXPERTS.map(e=>({v:e[0],t:e[0]})),on:(n,v)=>{G.spec[n]=v;const s=G.sprites[n];if(s)s.gog=true;Scene.cheer=.6}})}

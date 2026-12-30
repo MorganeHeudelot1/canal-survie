@@ -7,7 +7,7 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 - De 3 à 20 invités, tous dans la même équipe, sans hôte attitré : le groupe élit un chef dont le téléphone commande le jeu
 - 4 envahisseurs, 27 types d'épreuves et des événements surprise
 - Un seul groupe, ou deux équipes rivales qui peuvent s'allier ou se trahir
-- Parties de 6, 10 ou 16 étapes, en détente, corsé ou cauchemar
+- Parties de 6, 10 ou 16 étapes, en détente, corsé, féroce ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
 - Avec les téléphones, le jeu vérifie les réponses écrites et le chef ne valide rien
 - Chaque invité peut répondre en secret sur son téléphone, sans compte ni application
@@ -126,7 +126,7 @@ Si le dépôt est public, les prénoms et anecdotes ajoutés le sont aussi.
 
 ### Changer les règles
 
-L'objet `RULES`, au début de `src/game.js`, règle les niveaux de difficulté (cœurs, chronos), la longueur des parties, l'aide des cœurs au combat final et la limite de verres par personne. Le nombre de verres par tournée se règle dans `src/epreuves.js` (`TRIBUTE_AT`, `quota`).
+L'objet `RULES`, au début de `src/game.js`, règle les niveaux de difficulté (cœurs, chronos), la longueur des parties, l'aide des cœurs au combat final et la limite de verres par personne. Le nombre de verres par tournée se règle dans `src/epreuves.js` (`quota`), et les étapes possibles des tournées et des experts dans `DATES`.
 
 ## Mettre en ligne
 

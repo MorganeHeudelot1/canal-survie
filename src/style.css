@@ -124,7 +124,7 @@ body.home .sp{flex:1}
 .body:has(.names.small){gap:.6rem;padding-block:.9rem}
 input[type=text]{background:#fff;color:var(--ink);border:.22rem solid var(--ink);border-radius:.7rem;padding:.5rem 1rem;font-weight:700;font-size:max(16px,1.4rem);flex:1 1 12rem;user-select:text;-webkit-user-select:text}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
-.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg.two{grid-template-columns:repeat(2,1fr)}.seg.four{grid-template-columns:repeat(4,1fr)}
 .seg button{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;text-align:left;font-size:1.3rem;background:rgba(255,255,255,.14);color:#fff;box-shadow:none;padding:.6rem 1rem}
 .seg button small{font-weight:500;font-size:1.02rem}
 .seg button:hover{background:rgba(255,255,255,.28)}
@@ -200,7 +200,7 @@ input[type=range]{width:100%;accent-color:var(--a);height:2.4rem}
 }
 @media(max-width:560px){
  html{font-size:10.5px}#ui{left:.8rem;right:.8rem}#hud{left:.8rem;right:.8rem;gap:.5rem}.logo b,.hudx{display:none}
- .paths,.opts,.seg,.seg.two{grid-template-columns:1fr}.path{flex-direction:row}.path canvas{width:36%;aspect-ratio:auto;border:0}.opt,.star{grid-template-columns:1fr}.credits,.credits.many,.credits.huge{columns:1}.memo{grid-template-columns:repeat(3,1fr)}
+ .paths,.opts,.seg,.seg.two,.seg.four{grid-template-columns:1fr}.path{flex-direction:row}.path canvas{width:36%;aspect-ratio:auto;border:0}.opt,.star{grid-template-columns:1fr}.credits,.credits.many,.credits.huge{columns:1}.memo{grid-template-columns:repeat(3,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
