@@ -24,6 +24,7 @@ const ICON={
  
 };
 /* objets de survie dessinés pour les codes et la mémoire */
+const VERSION='__VERSION__';
 const K='stroke="#10131f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 const SYM=[
  ['conserve',`<ellipse cx="32" cy="52" rx="18" ry="6" fill="#aeb9c9" ${K}/><path d="M14 14v38h36V14" fill="#e63946" ${K}/><ellipse cx="32" cy="13" rx="18" ry="6" fill="#dfe6f2" ${K}/><path d="M16 28h32v12H16z" fill="#fff"/>`],
@@ -102,7 +103,7 @@ function save(){if(!G)return;const{sprites,redraw,...d}=G;store.set('partie',d)}
 /* ===== ACCUEIL ===== */
 function title(){halt();G=null;clearT();modal('');qrBox();Object.assign(Scene,{showPeople:0,side:0,bossTo:0,wideTo:0,heliTo:0,heli:0,place:null,oldPlace:null,caught:[],hot:null,hideInv:0});Snd.level=1;hud();ticker();
  const sv=store.get('partie');
- show(`<div class="hero"><h1>Canal<br>Survie</h1><p>La Terre est envahie par quelque chose de ridicule. Vous êtes le dernier groupe encore debout, et toute la ville vous regarde.</p><div class="row">${btn('Nouvelle partie',setup,'main')}${sv&&sv.on?btn('Reprendre la partie',()=>resume(sv)):''}${btn('Règles',()=>modal(`<div class="head"><h2>Comment on joue</h2></div><div class="body">${rulesList()}</div><div class="foot">${btn('Compris',()=>modal(''),'main')}</div>`))}</div></div>`);
+ show(`<div class="hero"><h1>Canal<br>Survie</h1><p>La Terre est envahie par quelque chose de ridicule. Vous êtes le dernier groupe encore debout, et toute la ville vous regarde.</p><div class="row">${btn('Nouvelle partie',setup,'main')}${sv&&sv.on?btn('Reprendre la partie',()=>resume(sv)):''}${btn('Règles',()=>modal(`<div class="head"><h2>Comment on joue</h2></div><div class="body">${rulesList()}</div><div class="foot">${btn('Compris',()=>modal(''),'main')}</div>`))}</div><p class="ver">Version ${VERSION}, avec le mode deux équipes</p></div>`);
  const ks=Object.keys(PAL);const cyc=()=>{Scene.setInv(ks[(ks.indexOf(Scene.inv)+1)%4]);later(cyc,7000)};later(cyc,7000)}
 
 const conf=Object.assign({names:[],len:'normal',level:'normal',alc:false,duo:false},store.get('reglages')||{});

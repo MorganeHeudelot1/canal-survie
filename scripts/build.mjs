@@ -8,6 +8,8 @@ const texte = f => lire(new URL(f, racine), 'utf8');
 const SCRIPTS = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'art.js', 'audio.js', 'qr.js', 'telephones.js', 'roles.js', 'epreuves.js', 'equipes.js', 'game.js'];
 const POLICES = [['Anton', 400, 'Anton-Regular'], ['Fira Sans', 500, 'FiraSans-Medium'], ['Fira Sans', 700, 'FiraSans-Bold']];
 
+export const VERSION = JSON.parse(texte('package.json')).version.replace(/\.0$/, '');
+
 export function construire() {
   const polices = POLICES.map(([nom, graisse, f]) =>
     `@font-face{font-family:"${nom}";font-weight:${graisse};src:url(data:font/woff;base64,${lire(new URL(`fonts/${f}.woff`, racine)).toString('base64')})}`).join('\n');
@@ -16,7 +18,8 @@ export function construire() {
   const html = texte('src/page.html')
     .replace('/*CSS*/', () => texte('src/style.css'))
     .replace('/*POLICES*/', () => polices)
-    .replace('<!--SCRIPTS-->', () => scripts);
+    .replace('<!--SCRIPTS-->', () => scripts)
+    .replace('__VERSION__', () => VERSION);
   mkdirSync(new URL('dist/', racine), { recursive: true });
   for (const f of ['index.html', 'Canal-Survie.html']) writeFileSync(new URL('dist/' + f, racine), html);
   writeFileSync(new URL('dist/telephone.html', racine), texte('src/telephone.html').replace('/*POLICES*/', () => polices));

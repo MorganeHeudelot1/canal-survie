@@ -9,6 +9,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-start "" cmd /c "timeout /t 2 >nul & start http://localhost:5173"
+set OUVRIR=1
 node scripts\serveur.mjs
 pause

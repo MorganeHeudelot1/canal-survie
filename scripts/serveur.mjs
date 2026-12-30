@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { randomBytes, randomInt } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { construire } from './build.mjs';
+import { spawn } from 'node:child_process';
+import { construire, VERSION } from './build.mjs';
 
 const LETTRES = 'ABCDEFGHJKLMNPRSTUVWXYZ', MAX = 20, VIE = 12 * 3600e3;
 const jeton = () => randomBytes(12).toString('hex');
@@ -33,7 +34,7 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
     try {
       if (req.method === 'GET' && p === '/') { construire(); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(dist('index.html')); }
       if (req.method === 'GET' && /^\/t(\/[A-Za-z]{4})?\/?$/.test(p)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(dist('telephone.html')); }
-      if (p === '/api/infos') return json(res, 200, { canalSurvie: true, port: serveur.address().port, adresses: adresses() });
+      if (p === '/api/infos') return json(res, 200, { canalSurvie: true, version: VERSION, port: serveur.address().port, adresses: adresses() });
 
       if (p === '/api/salle' && req.method === 'POST') {
         const d = await lireCorps(req); let s = salles.get(d.code);
@@ -89,10 +90,23 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.PORT) || 5173;
-  demarrer(port).then(() => {
-    console.log(`\n  Canal Survie est prêt !\n\n  Sur cet ordinateur (télé) : http://localhost:${port}`);
-    for (const ip of adresses()) console.log(`  Téléphones (même Wi-Fi)   : http://${ip}:${port}/t`);
-    console.log('\n  Gardez cette fenêtre ouverte. Ctrl+C pour arrêter.\n');
-  }, e => { console.error(e.code === 'EADDRINUSE' ? `Le port ${port} est déjà pris : le jeu est peut-être déjà lancé sur http://localhost:${port}` : e.message); process.exitCode = 1; });
+  const premier = Number(process.env.PORT) || 5173;
+  /* le lanceur Windows demande d'ouvrir le navigateur, toujours sur l'adresse de cette version */
+  const ouvrir = port => { if (process.env.OUVRIR && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', `http://localhost:${port}`], { stdio: 'ignore', detached: true }).unref(); };
+  const essayer = async port => {
+    try {
+      await demarrer(port);
+      console.log(`\n  Canal Survie ${VERSION} est prêt !\n\n  Sur cet ordinateur (télé) : http://localhost:${port}`);
+      for (const ip of adresses()) console.log(`  Téléphones (même Wi-Fi)   : http://${ip}:${port}/t`);
+      console.log('\n  Gardez cette fenêtre ouverte. Ctrl+C pour arrêter.\n'); ouvrir(port);
+    } catch (e) {
+      if (e.code !== 'EADDRINUSE') { console.error(e.message); process.exitCode = 1; return; }
+      const autre = await fetch(`http://localhost:${port}/api/infos`, { signal: AbortSignal.timeout(1500) }).then(r => r.json()).catch(() => ({}));
+      if (autre.canalSurvie && autre.version === VERSION) { console.log(`\n  Le jeu est déjà lancé : http://localhost:${port}\n`); return ouvrir(port); }
+      if (autre.canalSurvie) console.log(`\n  Une ancienne version tourne encore sur http://localhost:${port}. Vous pouvez fermer sa fenêtre.`);
+      if (port < premier + 10) return essayer(port + 1);
+      console.error('  Aucune adresse libre. Redémarrez l\'ordinateur, puis relancez le jeu.'); process.exitCode = 1;
+    }
+  };
+  essayer(premier);
 }

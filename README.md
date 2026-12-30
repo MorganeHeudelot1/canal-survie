@@ -22,7 +22,7 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 ### Répondre avec les téléphones
 
 1. Installer [Node.js](https://nodejs.org) 20 ou plus récent, une seule fois.
-2. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac ou Linux, lancer `npm start`, puis ouvrir http://localhost:5173.
+2. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac ou Linux, lancer `npm start`, puis ouvrir l'adresse affichée. Le numéro de version est visible en bas de l'accueil.
 3. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
 4. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne et entre son prénom.
 
