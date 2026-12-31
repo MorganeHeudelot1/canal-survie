@@ -26,12 +26,14 @@ const PARTIES = [
   { ecran: [1366, 768], n: 12, len: 'long', duo: true },
   { ecran: [1280, 720], n: 6, len: 'court', duo: true, level: 'cauchemar' },
   { ecran: [1280, 720], n: 6, len: 'court', alc: true, level: 'detente' },
+  { ecran: [1280, 720], n: 10, len: 'normal', alc: true, chaos: true },
+  { ecran: [1280, 720], n: 10, len: 'normal', duo: true, chaos: true },
 ];
-for (const { ecran: [width, height], n, len, alc, level = 'normal', duo } of PARTIES) {
-  test(`cinq parties ${duo ? 'à deux équipes ' : ''}${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées`, { timeout: 240000 }, async () => {
+for (const { ecran: [width, height], n, len, alc, level = 'normal', duo, chaos } of PARTIES) {
+  test(`cinq parties ${duo ? 'à deux équipes ' : ''}${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées${chaos ? ', avec des pannes' : ''}`, { timeout: 240000 }, async () => {
     const p = await (await nav.newContext({ viewport: { width, height } })).newPage(), erreurs = []; p.on('pageerror', e => erreurs.push(e.message));
     await p.addInitScript(lire('./simulateur.js').split('/* Exécuté')[0]); await p.goto(page); await p.evaluate(lire('./simulateur.js').split('faux téléphones, à une vitesse humaine. */')[1]);
-    const r = await p.evaluate(c => jouerParties(c), { games: 5, n, len, level, alc, duo });
+    const r = await p.evaluate(c => jouerParties(c), { games: 5, n, len, level, alc, duo, chaos });
     assert.deepEqual(erreurs, []);
     for (const x of r) { assert.ok(x.fini, `partie bloquée : ${x.bloque}`); assert.equal(x.etat, ''); }
     assert.deepEqual(Object.assign({}, ...r.map(x => x.over)), {}, 'écrans coupés');

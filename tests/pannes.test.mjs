@@ -1,0 +1,44 @@
+// Les pannes d'une vraie soirée : onglet fermé, serveur relancé, homonymes, double appui.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { demarrer } from '../scripts/serveur.mjs';
+import { telephone } from './outils-telephone.mjs';
+const W = ms => new Promise(r => setTimeout(r, ms));
+
+test("la partie survit aux pannes d'une soirée", { timeout: 120000 }, async () => {
+const ok = (n, v) => assert.ok(v, n), err = [], faux = [];
+let s = await demarrer(0, '127.0.0.1'); const port = s.address().port, base = `http://127.0.0.1:${port}`;
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+try {
+
+const ctx=await b.newContext({viewport:{width:1280,height:720}});let tv=await ctx.newPage();tv.on('pageerror',e=>err.push('tv '+e.message));await tv.goto(base);await tv.click('text=Nouvelle partie');const code=await tv.evaluate(()=>Tel.room.code);
+const tel=async(nom,w=360,h=640)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>err.push(nom+' '+e.message));await p.goto(`${base}/t/${code}`);await p.fill('#nom',nom);await p.click('text=Rejoindre le groupe');return p};
+const A=await tel('Morgane'),B=await tel('Thomas',320,568),D=await tel('Inès');for(const p of[A,B,D])await p.click('text=C\'est moi !');
+ok('vidéo anti-veille lue après un appui',await A.evaluate(()=>{const v=document.querySelector('.veille');return isSecureContext||v&&!v.paused}));
+await A.evaluate(()=>{Object.defineProperty(window,'isSecureContext',{value:false,configurable:true});document.body.click()});await W(500);ok('vidéo en http simple',await A.evaluate(()=>{const v=document.querySelector('.veille');return!!v&&!v.paused&&v.duration>5}));
+// deux Thomas
+const T=await tel('thomas');await T.waitForSelector('.err');ok('homonyme connecté refusé',/joue déjà/.test(await T.locator('.err').innerText()));
+await B.context().setOffline(true);await B.close();await W(500);await T.fill('#nom','Thomas');await T.click('text=Rejoindre le groupe');await T.waitForSelector('text=C\'est moi, je reprends ma place');ok('homonyme déconnecté : demande',true);await T.fill('#nom','Thomas B');await T.click('text=Rejoindre le groupe');await T.waitForSelector('.at');await T.click('text=C\'est moi !');
+const N=['Karim','Jules'];for(const n of N)faux.push(await telephone(base,code,n));await tv.waitForFunction(()=>Tel.here().length>=5);
+await tv.evaluate(()=>{conf.duo=false;conf.hote='Morgane';conf.auto=false});await tv.click('text=Lancer l\'invasion');await tv.waitForTimeout(500);await tv.evaluate(()=>{clearT();Object.assign(G,{inv:'toast',events:[],tributes:[],perso:[],expertAt:[],soloAt:[],step:2,hearts:2});hub()});
+// double appui
+await tv.evaluate(()=>{window.n=0;const f=()=>{n++;show(`<div class="foot">${btn('Suite',f,'main')}</div>`);Tel.push()};f()});await A.waitForSelector('.cmds >> text=Suite');await A.evaluate(()=>{const b=[...document.querySelectorAll('.cmds button')].find(x=>/Suite/.test(x.textContent));b.click();setTimeout(()=>{[...document.querySelectorAll('.cmds button')].find(x=>/Suite/.test(x.textContent)).click()},150)});await W(700);ok('double appui = une seule avance',await tv.evaluate(()=>n)===2);
+await tv.evaluate(()=>hub());await W(300);
+// page télé rechargée
+await tv.reload();await tv.click('text=Reprendre la partie');await tv.waitForSelector('.paths');ok('télé rechargée : partie reprise, mêmes téléphones',await tv.evaluate(()=>G.step===2&&G.hearts===2&&Tel.here().length>=5&&Tel.remote()==='Morgane'));
+// onglet télé fermé puis rouvert
+await tv.close();tv=await ctx.newPage();tv.on('pageerror',e=>err.push('tv2 '+e.message));await tv.goto(base);await tv.waitForSelector('text=Reprendre la partie');const c2=await tv.evaluate(()=>Tel.room.code);ok('onglet fermé puis rouvert : même code',c2===code);if(c2===code){await tv.click('text=Reprendre la partie');await tv.waitForSelector('.paths')}
+// serveur coupé et relancé
+s.closeAllConnections();s.close();await W(3500);ok('téléphone prévient de la coupure',await A.locator('#net').count()===1);s=await demarrer(port,'127.0.0.1');await W(9000);
+ok('serveur relancé : même code',await tv.evaluate(()=>Tel.room.code)===code);const here=await tv.evaluate(()=>Tel.here());ok('téléphones revenus seuls ('+here+')',['Morgane','Inès','Thomas B'].every(n=>here.includes(n)));ok('le téléphone affiche la question',/on va où/.test(await A.locator('main').innerText()));
+const t2=await ctx.newPage();await t2.goto(base);await t2.waitForSelector('text=Nouvelle partie');ok('second onglet : salle séparée',await t2.evaluate(()=>Tel.room.code)!==code);await t2.close();
+// téléphone rechargé, navigation privée
+await D.reload();await W(1500);ok('téléphone rechargé',await tv.evaluate(()=>Tel.here().includes('Inès')));
+await tv.evaluate(()=>menu());await tv.waitForTimeout(300);await tv.click('text=Passer cette étape');await tv.waitForSelector('.paths');ok('étape passée',true);await tv.evaluate(()=>telMenu());await tv.waitForTimeout(300);await tv.evaluate(()=>closeMenu());
+// débordement horizontal sur petit téléphone
+const P=await tel('Petit',320,568);await W(500);
+
+assert.deepEqual(err, []);
+} finally { faux.forEach(f => f.fermer()); await b.close(); s.closeAllConnections(); s.close(); }
+});

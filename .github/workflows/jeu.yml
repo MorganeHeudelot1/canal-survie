@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lot: [parties, telephones, equipes]
+        lot: [parties, telephones, equipes, pannes]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

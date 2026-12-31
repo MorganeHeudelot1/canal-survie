@@ -171,6 +171,8 @@ function drawPlace(c,pl,t,k){
 function drawHeli(c,t,k){P(c,L(60,-60,250,-92),null,k,44);P(c,L(60,-60,250,-92),null,'#ff6b2c',26);P(c,Gon(226,-150,262,-150,266,-80,236,-80),'#ff6b2c',k,8);P(c,E(0,-60,120,74),'#ff6b2c',k,11);P(c,c=>{c.ellipse(-44,-66,62,50,0,Math.PI*.55,Math.PI*1.62);c.closePath()},'#bdf3ff',k,8);P(c,R(-4,-84,74,34,6),'#fff',k,6);P(c,L(33,-78,33,-56),null,'#e63946',9);P(c,L(22,-67,44,-67),null,'#e63946',9);P(c,L(-90,34,100,34),null,k,14);P(c,L(-50,10,-56,34),null,k,9);P(c,L(50,10,56,34),null,k,9);P(c,L(0,-132,0,-160),null,k,14);const w=240*Math.abs(Math.cos(t*22))+30;P(c,L(-w,-162,w,-162),null,k,12);P(c,E(250,-116,34*Math.abs(Math.cos(t*30))+5,34),null,k,6)}
 
 /* ===== SCÈNE ===== */
+/* l'ordinateur ne se met pas en veille pendant le jeu */
+const reveil=()=>{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{})};addEventListener('visibilitychange',reveil);reveil();
 const cv=document.getElementById('scene'),X=cv.getContext('2d');
 const Scene={inv:'pigeon',weather:'none',people:[],caught:[],place:null,oldPlace:null,placeK:1,cam:0,walk:0,mood:-1,moodT:0,cheer:0,scare:0,shake:0,flash:0,boss:0,bossTo:0,heli:0,heliTo:0,laser:0,parts:[],hideInv:0,t:0,talk:0,hurt:0,talkers:null,wide:0,wideTo:0,showPeople:0,side:0,
  resize(){const d=Math.min(devicePixelRatio||1,1.25);this.W=innerWidth;this.H=innerHeight;let w=this.W*d,h=this.H*d;const m=Math.min(1,1920/w);cv.width=w*m;cv.height=h*m;this.k=cv.width/this.W;this.u=this.H/1000;this.build()},

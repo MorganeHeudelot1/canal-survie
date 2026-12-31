@@ -16,7 +16,7 @@ test('un prénom déjà connecté est refusé, un code inconnu aussi', async () 
   assert.equal((await post(`/api/tel/rejoindre?code=${code}`, { nom: 'léa' })).statut, 409);
   assert.equal((await post('/api/tel/rejoindre?code=ZZZZ', { nom: 'Tom' })).statut, 404);
   t.fermer(); await pause(50);
-  assert.equal((await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa' })).nom, 'Léa');
+  assert.equal((await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa', retour: true })).nom, 'Léa');
 });
 test('sans la clé, impossible de piloter la salle', async () => {
   const { code } = await post('/api/salle', {});
@@ -35,5 +35,5 @@ test('avatar : transmis à la télé, gardé au retour, et une valeur bizarre es
   const { code, cle } = await post('/api/salle', {}), liste = async () => (await post('/api/salle', { code, cle })).joueurs;
   const j = await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa', avatar: '<b>non</b>' }), q = `code=${code}&id=${j.id}&jeton=${j.jeton}`; assert.equal((await liste())[0].av, undefined);
   assert.equal((await post('/api/tel/avatar?' + q, { v: '0123456789abcdef' })).statut, 200); assert.equal((await post('/api/tel/avatar?' + q, { v: 'A"><script>' })).statut, 400); assert.equal((await post(`/api/tel/avatar?code=${code}&id=${j.id}&jeton=faux`, { v: '0123456789abcdef' })).statut, 403);
-  await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa' }); assert.equal((await liste())[0].av, '0123456789abcdef');
+  await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa', retour: true }); assert.equal((await liste())[0].av, '0123456789abcdef');
 });

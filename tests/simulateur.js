@@ -9,17 +9,17 @@ window.__adv=ms=>{const end=now+ms;for(;;){let b=null;for(const t of q.values())
 window.jouerParties=async cfg=>{
  const R=Math.random,U=(a,b)=>a+R()*(b-a),LN=(m,s)=>m*Math.exp(s*(Math.sqrt(-2*Math.log(R()||1e-9))*Math.cos(6.283*R()))),P=l=>l[Math.floor(R()*l.length)];
  for(const k of Object.keys(Snd))if(typeof Snd[k]==='function')Snd[k]=()=>{};Scene.frame=()=>{};Scene.go=(pl,cb)=>{Scene.cb=cb;setTimeout(()=>{Scene.cb=null;cb()},3100)};
- const N='Léa,Karim,Jules,Sofia,Tom,Inès,Maxime,Zoé,Paul,Nora,Yanis,Alex'.split(',').slice(0,cfg.n),skill=Object.fromEntries(N.map(n=>[n,U(-.12,.12)]));
- Tel.dispo=true;Tel.room=null;Tel.players=N.map((x,i)=>({id:i,name:x,nom:x,la:true}));Tel.push=()=>{};conf.auto=false;conf.hote=N[0];
+ const N='Léa,Karim,Jules,Sofia,Tom,Inès,Maxime,Zoé,Paul,Nora,Yanis,Alex'.split(',').concat('Rose,Hugo,Emma,Louis,Jade,Adam,Chloé,Bob'.split(',')).slice(0,cfg.n),skill=Object.fromEntries(N.map(n=>[n,U(-.12,.12)]));
+ if(cfg.noms)N.splice(0,N.length,...cfg.noms);Tel.dispo=true;Tel.room={code:'ABCD',cle:'x'};Tel.base='http://192.168.1.10:5173';Tel.players=N.map((x,i)=>({id:i,name:x,nom:x,la:true}));Tel.push=()=>{};conf.auto=false;conf.hote=N[0];
  const PERF=new Set(['code','calc','memo','intrus','anagram','rebus','zoom','bombe','mime','taboo','maze','liste','chrono','tele','challenge','rescue','solo','dessin','fragments','riddle','d_dessin','d_mime','d_liste','d_reflexe']);
  const PS={code:.55,calc:.7,memo:.55,intrus:.7,anagram:.65,rebus:.75,zoom:.7,bombe:.65,mime:.65,taboo:.65,maze:.65,liste:.7,chrono:.55,tele:.5,challenge:.72,rescue:.6,solo:.7,dessin:.65,fragments:.5,riddle:.5};
  const know=(q,k)=>{const x=QUIZ.find(y=>y[1]===q);if(x)return DROLES.includes(x)?[0,.85,.64,.45][x[0]]:[0,.88,.58,.4][x[0]];return{vrai:.68,d_vf:.68,temoin:.52,ordre:.45,tete:.48}[k]||.5};
  const words=()=>UI.textContent.trim().split(/\s+/).length;
- const out=[];let gagnes=0;{const g0=gain;gain=()=>{const a=G.tokens,r=g0();if(G.tokens>a)gagnes++;return r}}
+ window.__chaos=[];if(cfg.noms)N.splice(0,N.length,...cfg.noms);N.forEach(n=>skill[n]??=0);const out=[];let gagnes=0;{const g0=gain;gain=()=>{const a=G.tokens,r=g0();if(G.tokens>a)gagnes++;return r}}
  for(let g=0;g<cfg.games;g++){
-  conf.names=[...N];conf.len=cfg.len;conf.level=cfg.level;conf.alc=!!cfg.alc;conf.duo=!!cfg.duo;clearT();setup();clearT();start();
+  __chaos.length=0;Tel.players=N.map((x,i)=>({id:i,name:x,nom:x,la:true}));conf.hote=N[0];conf.names=[...N];conf.len=cfg.len;conf.level=cfg.level;conf.alc=!!cfg.alc;conf.duo=!!cfg.duo;clearT();setup();clearT();start();const texteFaux=new Set();
   const t0=__now(),plans=new Map(),done=new Set(),kinds=[],over={},g0=gagnes,J=[0,0];let chute=null,lastUI='',safety=0,finT=0,etat='';
-  const send=(n,v,k)=>{Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
+  const send=(n,v,k)=>{if(!Tel.co(n))return;Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
   const at=(key,s,f)=>{if(!plans.has(key))plans.set(key,{at:__now()+s*1000,f})};
   while(safety++<40000){
    __adv(250);const now=__now();
@@ -57,13 +57,22 @@ window.jouerParties=async cfg=>{
    }
    for(const[x,p]of[...plans])if(now>=p.at){plans.delete(x);p.f()}
    if(run&&!c.hold&&!c.nobonus&&!MO.innerHTML&&G.tokens&&c.left<c.time*.4&&R()<.03)joker(c);
+   // --- chaos : coupures, départs, retards, page rechargée, étape passée
+   if(cfg.chaos&&G&&G.on){const r=R();
+    if(r<.004){const p=P(Tel.players);p.la=false;__chaos.push([now+U(3,40)*1000,p])}
+    for(const x of[...__chaos])if(now>=x[0]){x[1].la=true;__chaos.splice(__chaos.indexOf(x),1);Tel.list(Tel.players)}
+    if(r>.9996&&roster().length>4){const n=P(roster());if(canDrop(n)){dropGuest(n);Tel.players=Tel.players.filter(p=>p.name!==n);syncPeople()}}
+    if(r>.9992&&r<.9995&&roster().length<18){const n='Tard'+N.length;N.push(n);skill[n]=0;Tel.players.push({id:N.length-1,name:n,nom:n,la:true});Tel.list(Tel.players)}
+    if(r>.998&&r<.999&&!['roulette','intro'].includes(G.phase)){cfg.passes=(cfg.passes||0)+1;passer()}
+    else if(r>.997&&r<.998&&!['roulette','intro'].includes(G.phase)){const s=JSON.parse(localStorage.getItem('canal-survie-partie'));if(s&&s.on&&s.inv){cfg.recharges=(cfg.recharges||0)+1;Tel.idle();halt();G=null;title();resume(s)}}}
    // --- contrôles
+   if(newScreen){const m=/\bundefined\b|\bNaN\b|\[object|\bnull\b/.exec(UI.textContent+MO.textContent);if(m)texteFaux.add(m[0]+' : '+UI.textContent.slice(0,160));if(document.querySelector('x-mal,[onerror]'))texteFaux.add('balise injectée : '+(document.querySelector('x-mal,[onerror]').parentElement.outerHTML.slice(0,300)))}
    const bd=UI.querySelector('.body');if(newScreen&&bd&&innerWidth>700&&bd.scrollHeight>bd.clientHeight+3)over[(UI.querySelector('h2,h1')||{}).textContent+(c?' ('+k+')':'')]=`${bd.scrollHeight-bd.clientHeight} px, zoom ${bd.style.zoom||1}, ${bd.textContent.slice(0,300)}`;
    if(G.on&&(G.hearts<0||G.hearts>G.max||G.tokens<0||isNaN(G.hearts)))etat=JSON.stringify([G.hearts,G.max,G.tokens]);
    if(chute==null&&G.duo&&!G.duo.fin&&G.duo.teams.some(t=>t.out))chute=G.duo.round/G.total;
    if(G.tokens>1)etat='trop de jokers';if(G.duo&&G.on)[0,1].forEach(i=>{const x=tv_(i).tokens;if(x>(J[i]||0))gagnes++;J[i]=x});
    if(run&&kinds[kinds.length-1]?.u!==c.uid)kinds.push({u:c.uid,k})
   }
-  out.push({fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,win:G.fin&&G.fin.win,jokers:gagnes-g0,coeurs:G.hearts,chute,fin:G.duo&&G.duo.end,out:G.duo&&G.duo.teams.map(t=>t.out),kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
+  out.push({textes:[...texteFaux],passes:cfg.passes,recharges:cfg.recharges,fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,win:G.fin&&G.fin.win,jokers:gagnes-g0,coeurs:G.hearts,chute,fin:G.duo&&G.duo.end,out:G.duo&&G.duo.teams.map(t=>t.out),kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
   await new Promise(r=>__real(r,0));title()}
  return out};

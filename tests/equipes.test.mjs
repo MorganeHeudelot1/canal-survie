@@ -20,7 +20,7 @@ before(async () => {
   s = await demarrer(0, '127.0.0.1'); base = `http://127.0.0.1:${s.address().port}`;
   nav = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   tv = await nav.newPage({ viewport: { width: 1280, height: 720 } }); tv.on('pageerror', e => erreurs.push('télé : ' + e.message));
-  await tv.goto(base); await tv.waitForFunction(() => Tel.room); await tv.evaluate(() => { conf.auto = true; Pilote.vite = 0; }); const code = await tv.evaluate(() => Tel.room.code);
+  await tv.goto(base); await tv.waitForFunction(() => Tel.room); await tv.evaluate(() => { conf.auto = true; Pilote.vite = 0; Tel.DOUBLE = 0; }); const code = await tv.evaluate(() => Tel.room.code);
   tel = await (await nav.newContext({ viewport: { width: 390, height: 780 } })).newPage(); tel.on('pageerror', e => erreurs.push('téléphone : ' + e.message));
   await tv.click('text=Nouvelle partie'); await tel.goto(`${base}/t/${code}`); await tel.fill('#nom', 'Morgane'); await tel.click('text=Rejoindre le groupe'); await tel.click('text=C\'est moi');
   for (const n of [...A.slice(1), ...B]) faux.push(await telephone(base, code, n));

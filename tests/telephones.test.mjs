@@ -20,7 +20,7 @@ before(async () => {
   s = await demarrer(0, '127.0.0.1'); base = `http://127.0.0.1:${s.address().port}`;
   nav = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   tv = await nav.newPage({ viewport: { width: 1280, height: 720 } }); tv.on('pageerror', e => erreurs.push('télé : ' + e.message));
-  await tv.goto(base); await tv.waitForFunction(() => Tel.room); await tv.evaluate(() => { conf.auto = true; Pilote.vite = 0; }); code = await tv.evaluate(() => Tel.room.code);
+  await tv.goto(base); await tv.waitForFunction(() => Tel.room); await tv.evaluate(() => { conf.auto = true; Pilote.vite = 0; Tel.DOUBLE = 0; }); code = await tv.evaluate(() => Tel.room.code);
   tel = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage(); tel.on('pageerror', e => erreurs.push('téléphone : ' + e.message));
 });
 after(async () => { faux.forEach(f => f.fermer()); await nav.close(); s.closeAllConnections(); s.close(); });
@@ -236,9 +236,9 @@ test('coffre : une égalité déclenche un second vote', { timeout: 40000 }, asy
 test('le chemin se vote et la mission secrète arrive en privé', { timeout: 40000 }, async () => {
   await tv.evaluate(() => { stopC(); G.events = []; G.soloAt = []; G.jokAt = []; G.expertAt = []; G.tributes = []; G.perso = []; hub(); }); await tel.waitForSelector('text=on va où');
   await tel.locator('main .col button').first().click(); await tv.waitForFunction(() => Scene.cb || C || UI.querySelector('.arrive'), null, { timeout: 8000 });
-  await tv.evaluate(() => { Scene.cb = null; Scene.walk = 0; stopC(); G.mission = { who: 'Morgane', txt: 'Mission test', end: 99 }; hub(); });
+  await tv.evaluate(() => { Scene.cb = null; Scene.walk = 0; stopC(); G.mission = { who: 'Morgane', txt: 'Mission cachée', end: 99 }; hub(); });
   await tel.waitForSelector('text=Ma mission secrète');
-  assert.ok(!faux.some(f => JSON.stringify(f.recus).includes('Mission test')));
+  assert.ok(!faux.some(f => JSON.stringify(f.recus).includes('Mission cachée')));
 });
 
 test('un téléphone qui recharge la page retrouve sa place', async () => {

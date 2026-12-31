@@ -42,8 +42,9 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
         if (!s || s.cle !== d.cle) {
           for (const [c, x] of salles) if (Date.now() - x.vu > VIE) salles.delete(c);
           if (salles.size > 500) return json(res, 503, { erreur: 'Trop de parties en cours.' });
-          let code; do code = Array.from({ length: 4 }, () => LETTRES[randomInt(LETTRES.length)]).join(''); while (salles.has(code));
-          s = { code, cle: jeton(), joueurs: new Map(), tv: null, vu: Date.now(), n: 0, libres: [], ecran: { commun: { t: 'info', q: 'Vous êtes dans la partie !', s: 'Regardez la télé.' } } };
+          const connu = /^[A-Z]{4}$/.test(d.code) && /^[0-9a-f]{24}$/.test(d.cle) && !salles.has(d.code);
+          let code = d.code; if (!connu) do code = Array.from({ length: 4 }, () => LETTRES[randomInt(LETTRES.length)]).join(''); while (salles.has(code));
+          s = { code, cle: connu ? d.cle : jeton(), joueurs: new Map(), tv: null, vu: Date.now(), n: 0, libres: [], ecran: { commun: { t: 'info', q: 'Vous êtes dans la partie !', s: 'Regardez la télé.' } } };
           salles.set(code, s);
         }
         return json(res, 200, { code: s.code, cle: s.cle, joueurs: liste(s) });
@@ -66,9 +67,11 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
         const d = await lireCorps(req), nom = String(d.nom || '').replace(/[\s,;]+/g, ' ').trim().slice(0, 14);
         const ancien = s.joueurs.get(d.id);
         if (ancien && ancien.jeton === d.jeton) { ancien.av = avatar(d.avatar) || ancien.av; envoyer(s.tv, { joueurs: liste(s) }); return json(res, 200, { id: d.id, jeton: d.jeton, nom: ancien.nom }); }
-        if (!nom) return json(res, 400, { erreur: 'Entrez votre prénom.' });
+        if (!nom || !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(nom)) return json(res, 400, { erreur: 'Entrez votre prénom.' });
+        if (nom in {}) return json(res, 400, { erreur: 'Bien tenté. Un vrai prénom, s\'il vous plaît.' });
         const meme = [...s.joueurs].find(([, j]) => j.nom.toLowerCase() === nom.toLowerCase());
         if (meme?.[1].flux) return json(res, 409, { erreur: `« ${nom} » joue déjà. Ajoutez une initiale.` });
+        if (meme && !d.retour) return json(res, 409, { connu: true, erreur: `« ${meme[1].nom} » est déjà dans la partie. Si ce n'est pas vous, ajoutez une initiale.` });
         if (!meme && s.joueurs.size >= MAX) return json(res, 409, { erreur: 'La partie est complète.' });
         const id = meme ? meme[0] : jeton().slice(0, 8), j = { nom: meme ? meme[1].nom : nom, av: avatar(d.avatar) || meme?.[1].av, jeton: jeton(), flux: null, dernier: 0 };
         s.joueurs.set(id, j); envoyer(s.tv, { joueurs: liste(s) });

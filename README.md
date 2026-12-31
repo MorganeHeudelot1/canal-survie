@@ -26,6 +26,17 @@ La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lan
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
+**En cas de souci pendant la partie**
+
+| Problème | Solution |
+| --- | --- |
+| Une épreuve bloque ou ne plaît pas | Menu > Passer cette étape, sans gain ni perte |
+| La page de la télé a été fermée ou rechargée | Rouvrir la même adresse, puis « Reprendre la partie » |
+| La fenêtre noire a été fermée | Relancer `Lancer-le-jeu.bat` : les téléphones reviennent seuls |
+| Un téléphone n'ouvre pas la page | Vérifier le Wi-Fi, couper les données mobiles et le VPN, autoriser Node.js dans le pare-feu |
+| Un invité a perdu sa page | Rescanner le QR code, entrer le même prénom, puis « C'est moi, je reprends ma place » |
+| Un retardataire arrive | Menu > Téléphones, il scanne le QR code |
+
 Les votes deviennent secrets, puis s'affichent à la télé avec les prénoms. La majorité décide, et le hasard tranche les égalités. Les votes sur un défi réussi ou raté restent anonymes. Pour le coffre et le calcul, une égalité lance un second vote entre les propositions. À la fin, chacun reçoit son titre sur son téléphone. 
 
 **Un téléphone perdu :** batterie vide ou écran verrouillé, le jeu continue tant que la suite ne dépend pas de cette personne. Sinon, il se met en pause, affiche le QR code et repart tout seul à son retour. On peut aussi choisir quelqu'un d'autre. Les retardataires scannent le QR code du menu, même en pleine partie.

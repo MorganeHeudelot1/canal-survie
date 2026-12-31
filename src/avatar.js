@@ -1,6 +1,8 @@
 /* ===== AVATARS =====
    Un personnage dessiné en direct, dans le style des envahisseurs : contour encre épais, volumes, grands yeux.
    Fichier partagé par la télé et par la page des téléphones. Un avatar tient en une chaîne : un caractère par catégorie. */
+/* rectangle arrondi pour les téléphones d'avant 2022 */
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r=0){const l=(Array.isArray(r)?r:[r,r,r,r]).map(v=>Math.min(v,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+l[0],y);this.arcTo(x+w,y,x+w,y+h,l[1]);this.arcTo(x+w,y+h,x,y+h,l[2]);this.arcTo(x,y+h,x,y,l[3]);this.arcTo(x,y,x+w,y,l[0]);this.closePath()};
 const Avatar=(()=>{
 const TAU=Math.PI*2;
 const VET=['#ff5a5f','#ffb400','#00c2a8','#4d8dff','#c15cff','#ff7ac6','#9be15d','#ff8c42','#f4f1e6','#39415c'];
