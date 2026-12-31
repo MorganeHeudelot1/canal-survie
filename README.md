@@ -22,6 +22,8 @@ Chaque invité a besoin de son téléphone. L'ordinateur branché à la télé f
 4. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
 5. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne, entre son prénom et compose son avatar. `F` met la télé en plein écran.
 
+Pour présenter le jeu aux invités : Règles > Voir la vidéo. C'est une bande-annonce d'une minute jouée par le moteur du jeu (`src/film.js`), avec pause et sortie à tout moment.
+
 La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lancent pas de partie : ils expliquent seulement comment démarrer.
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.

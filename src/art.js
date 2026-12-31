@@ -194,7 +194,7 @@ const Scene={inv:'pigeon',weather:'none',people:[],caught:[],place:null,oldPlace
  /* au-delà de huit invités, chacun est redessiné une image sur trois : la télé reste fluide */
  perso(c,q,t,pose,n,i,k){if(n<9)return drawPerson(c,q,t,pose);const W=Math.ceil(300*k),H=Math.ceil(300*k);let o=q.cv;if(!o||o.width!==W||(this.nf+i)%3===0){if(!o||o.width!==W){o=q.cv=document.createElement('canvas');o.width=W;o.height=H}const x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.setTransform(k,0,0,k,150*k,270*k);drawPerson(x,q,t,pose)}c.drawImage(o,-150,-270,W/k,H/k)},nf:0,
  invPos(){const w=this.W/this.u,n=w<900;return{x:lerp(n?w*.5:w*.8,w*.5,this.wide),y:lerp(850,905,this.boss)+(this.hideInv*900),z:lerp(.74,.95,this.boss)*lerp(1,1.04,this.wide)*(n&&w<700?.62:1)}},
- frame(now){const S=this,dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.t+=dt;S.nf++;const t=S.t,c=X,u=S.u*S.k,p=PAL[S.inv],W=S.W/S.u,H=1000;
+ frame(now){const S=this;if(S.pause){S.last=now;return void requestAnimationFrame(n=>S.frame(n))}const dt=Math.min(.05,(now-(S.last||now))/1000);S.last=now;S.t+=dt;S.nf++;const t=S.t,c=X,u=S.u*S.k,p=PAL[S.inv],W=S.W/S.u,H=1000;
   for(const q of['cheer','scare','walk','talk','laser'])S[q]=Math.max(0,S[q]-dt);S.shake=Math.max(0,S.shake-dt*1.4);S.flash=Math.max(0,S.flash-dt*1.6);S.hurt=Math.max(0,S.hurt-dt*1.6);
   if(S.moodT>0&&(S.moodT-=dt)<=0)S.mood=-1;
   S.boss=lerp(S.boss,S.bossTo,1-Math.exp(-dt*2));S.wide=lerp(S.wide,S.wideTo,1-Math.exp(-dt*3));S.heli=lerp(S.heli,S.heliTo,1-Math.exp(-dt*1.2));

@@ -248,3 +248,45 @@ button.auto{position:relative;overflow:hidden}button.auto::after{content:"";posi
 /* têtes des invités */
 .tt{width:2.7rem;height:2.7rem;flex:none;vertical-align:middle}.names button:has(.tt){display:inline-flex;align-items:center;gap:.35rem;padding-left:.3rem}.names.small .tt{width:1.9rem;height:1.9rem}
 .credits div{display:flex;align-items:center;gap:.5rem}.credits .tt{width:3.1rem;height:3.1rem}.credits.many .tt{width:2.7rem;height:2.7rem}.credits.huge .tt{width:2.1rem;height:2.1rem}.credits.huge div{gap:.3rem}
+
+/* ===== bande-annonce ===== */
+body.film #ui,body.film #hud,body.film #ticker,body.film #qrbox,body.film #modal{display:none!important}
+#film{position:fixed;inset:0;z-index:20;overflow:hidden}
+#film .ft{position:absolute;left:4vw;top:50%;translate:0 -50%;font-size:min(8rem,9.4vw);line-height:1.02;text-shadow:0 .6rem 0 var(--ink);-webkit-text-stroke:.7rem var(--ink);paint-order:stroke fill;animation:claque .34s cubic-bezier(.2,1.5,.5,1) both}
+#film .ft.haut{top:7vh;translate:none;font-size:min(5.5rem,7.4vw)}
+#film .ft.bas{top:auto;bottom:38vh;translate:none;font-size:min(5.5rem,7.4vw);color:var(--a)}
+#film .geant{font-size:min(9.8rem,13vw)}#film .ffin .geant{font-size:min(12.5rem,15vw)}
+@keyframes claque{from{transform:scale(1.7) rotate(-3deg);opacity:0}}
+#film .fs{position:absolute;left:4vw;top:calc(7vh + min(13.6rem,18vw));max-width:44vw;font-size:min(2.7rem,4.4vw);line-height:1.2;font-weight:700;color:var(--a);-webkit-text-stroke:.45rem var(--ink);paint-order:stroke fill;animation:monte .4s both}
+#film .fs.sous{top:auto;bottom:28.5vh}
+@keyframes monte{from{transform:translateY(1.6rem);opacity:0}}
+.fflash{position:absolute;left:4vw;top:9vh;background:#e8202f;border:.3rem solid var(--ink);border-radius:.8rem;padding:.5rem 1.4rem;font:400 3rem/1.2 "Anton",Impact,sans-serif;animation:claque .3s .3s both}
+#fz{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:zap .26s linear}
+@keyframes zap{0%{opacity:1}40%{opacity:.85;transform:scaleY(.02)}100%{opacity:0;transform:scaleY(.004)}}
+#scene.pousse{transform-origin:80% 60%;animation:pousse 1.9s linear both}
+@keyframes pousse{from{transform:scale(1.02)}to{transform:scale(1.2)}}
+#fbar{position:absolute;left:0;right:0;bottom:0;padding:0 1.6rem 1.4rem;display:flex;justify-content:flex-end;gap:.7rem}#fbar[hidden]{display:none}
+#fbar i{position:absolute;left:0;bottom:0;height:.5rem;background:var(--a)}
+#fbar button{min-width:7rem}
+/* téléphones */
+.ftel{position:absolute;right:9vw;top:46%;translate:0 -50%;rotate:4deg;width:25rem;height:min(42rem,78vh);background:var(--panel);border:.8rem solid #0c0c12;border-radius:3rem;overflow:hidden;box-shadow:0 0 0 .25rem #fff,0 1.6rem 0 rgba(0,0,0,.35);display:flex;flex-direction:column;animation:arrive .42s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes arrive{from{transform:translateY(70vh) rotate(12deg)}}
+.fh{background:var(--ink);display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem;font:400 1.4rem/1 "Anton",Impact,sans-serif}.fh span:first-child{flex:1}.fh span+span{color:var(--a)}
+.fc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.8rem;padding:1.1rem}
+.fq{font-size:1.75rem;line-height:1.2;font-weight:700;text-wrap:balance}.fp{font-size:1.4rem;line-height:1.3}
+.fb{display:flex;align-items:center;gap:.8rem;background:#fff;color:var(--ink);border:.25rem solid var(--ink);border-radius:.9rem;padding:.65rem .9rem;font-size:1.5rem;font-weight:700;box-shadow:0 .3rem 0 var(--ink)}
+.fb b{background:var(--ink);color:#fff;border-radius:.5rem;width:2.3rem;height:2.3rem;display:grid;place-items:center;font:400 1.35rem/1 "Anton",Impact,sans-serif;flex:none}
+.fb.on{background:var(--a);animation:touche .3s 1s both}.fb.go{background:var(--a);justify-content:center}
+@keyframes touche{0%{background:#fff}50%{transform:scale(.93)}}
+.fgros{font:400 3.6rem/1.1 "Anton",Impact,sans-serif;color:var(--a);text-align:center;text-wrap:balance;padding:1rem 0}
+.fd{background:#fff;border:.25rem solid var(--ink);border-radius:1rem;width:100%}.fd path{stroke-dasharray:1;animation:trace .7s .2s both}@keyframes trace{from{stroke-dashoffset:1}}
+.ftrio .ftel{zoom:.76;top:50%;right:4rem;height:min(42rem,88vh);animation-delay:2.2s}.ftrio .ftel:first-child{right:31rem;rotate:-5deg;animation-delay:1.4s}
+.ftetes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;place-items:center}.ftetes .tt{width:8.4rem;height:8.4rem}
+.ftel.envers{animation:envers 1s .5s cubic-bezier(.5,-.4,.4,1.4) both;transform:rotate(180deg)}@keyframes envers{from{transform:none}}
+.fcoeurs{position:absolute;left:4vw;top:calc(7vh + min(13rem,17vw));display:flex;gap:.8rem}.fcoeurs svg{width:5.6rem;height:5.6rem}
+.fcoeurs .perdu{opacity:.6;filter:grayscale(1) brightness(.35);animation:perdu .6s both}@keyframes perdu{from{opacity:1;filter:none}35%{opacity:1;filter:none;transform:scale(1.6) rotate(14deg)}}
+.ffin{position:absolute;inset:0 auto 0 4vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.5rem}
+#film .ffin>*{position:static;translate:none}#film .ffin .fs{max-width:none}
+.fi{display:flex;flex-wrap:wrap;gap:.7rem;animation:monte .4s both}.fi span{background:var(--ink);border-radius:.7rem;padding:.5rem 1.1rem;font-size:1.5rem;font-weight:700}
+body.fpause #film #ff *,body.fpause #scene{animation-play-state:paused!important}
+@media(max-width:900px){#film .fs{max-width:92vw}.ftel,.ftrio .ftel{width:17rem;height:52vh;top:auto;bottom:4rem;right:6vw;translate:none}.ftrio .ftel:first-child{display:none}.fq{font-size:1.2rem}.fb{font-size:1.1rem;padding:.35rem .5rem}.fgros{font-size:2.4rem}#film .geant{top:22vh}}

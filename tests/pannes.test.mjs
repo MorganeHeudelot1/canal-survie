@@ -42,3 +42,16 @@ const P=await tel('Petit',320,568);await W(500);
 assert.deepEqual(err, []);
 } finally { faux.forEach(f => f.fermer()); await b.close(); s.closeAllConnections(); s.close(); }
 });
+
+test('la bande-annonce se lance depuis les règles, se met en pause, et rend un accueil intact', { timeout: 60000 }, async () => {
+  const s = await demarrer(0, '127.0.0.1'), base = `http://127.0.0.1:${s.address().port}`, b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), err = []; p.on('pageerror', e => err.push(e.message));
+    await p.goto(base); await p.waitForSelector('text=Nouvelle partie'); await p.click('text=Règles'); await p.click('text=Voir la vidéo'); await p.waitForFunction(() => Film.t > .5);
+    await p.keyboard.press('Space'); const t = await p.evaluate(() => Film.t); await W(400); assert.equal(await p.evaluate(() => Film.t), t); assert.equal(await p.evaluate(() => G), null); await p.keyboard.press('Space');
+    // chaque plan s'ouvre et joue toutes ses actions sans erreur
+    const n = await p.evaluate(() => Film.P.length); for (let i = 0; i < n; i++) { await p.evaluate(i => { Film.aller(i); (Film.P[i].cues || []).forEach(c => c[1]()); Film.faits = 99; }, i); await W(120); }
+    await p.keyboard.press('Escape'); await p.waitForSelector('text=Nouvelle partie'); assert.equal(await p.locator('#film').count(), 0); assert.equal(await p.evaluate(() => Scene.people.length + Scene.caught.length + Scene.bossTo), 0);
+    await p.click('text=Nouvelle partie'); await p.waitForSelector('#qrbox svg'); assert.deepEqual(err, []);
+  } finally { await b.close(); s.closeAllConnections(); s.close(); }
+});
