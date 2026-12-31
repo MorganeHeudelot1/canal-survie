@@ -7,7 +7,11 @@ import { pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { construire, VERSION } from './build.mjs';
 
-const LETTRES = 'ABCDEFGHJKLMNPRSTUVWXYZ', MAX = 20, VIE = 12 * 3600e3;
+const LETTRES = 'ABCDEFGHJKLMNPRSTUVWXYZ', MAX = 20, SALLES = 60, VIE = 12 * 3600e3;
+/* on ne répond qu'aux adresses locales : un site malveillant ne peut pas se faire passer pour le jeu (« DNS rebinding ») */
+const HOTE = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:]+\]|[a-z0-9-]+(\.(local|lan|home))?)(:\d+)?$/i;
+/* la page n'a le droit de parler qu'à ce serveur, et ne peut pas être affichée dans un autre site */
+const ENTETES = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" };
 const jeton = () => randomBytes(12).toString('hex');
 const dist = f => readFileSync(new URL('../dist/' + f, import.meta.url));
 
@@ -20,29 +24,35 @@ export function adresses() {
 }
 
 export function demarrer(port = 5173, hote = '0.0.0.0') {
+  construire();
   const salles = new Map();
   const envoyer = (flux, d) => { if (flux && !flux.writableEnded) flux.write(`data: ${JSON.stringify(d)}\n\n`); };
   const liste = s => [...s.joueurs].map(([id, j]) => ({ id, nom: j.nom, av: j.av, la: !!j.flux }));
   const avatar = v => typeof v === 'string' && /^[0-9a-z]{8,40}$/.test(v) ? v : undefined;
   const vueDe = (s, id) => ({ ...(s.ecran.prive?.[id] || s.ecran.commun), extra: s.ecran.extra?.[id] || null, theme: s.ecran.theme });
 
-  const lireCorps = req => new Promise((ok, ko) => { let b = ''; req.on('data', d => { b += d; if (b.length > 40000) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { ko(e); } }); });
+  const lireCorps = req => new Promise((ok, ko) => { let b = ''; req.on('error', ko); req.on('data', d => { b += d; if (b.length > 40000) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { ko(e); } }); });
   const json = (res, code, d) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(d)); };
   const flux = (req, res, fermer) => { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' }); res.write('retry: 1200\n\n'); const b = setInterval(() => res.write(': \n\n'), 15000); res.on('close', () => { clearInterval(b); fermer(); }); return res; };
 
   const serveur = createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://x'), p = url.pathname, q = url.searchParams;
+    res.on('error', () => {}); res.setHeader('x-content-type-options', 'nosniff'); res.setHeader('referrer-policy', 'same-origin');
     try {
-      if (req.method === 'GET' && p === '/') { construire(); res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(dist('index.html')); }
-      if (req.method === 'GET' && /^\/t(\/[A-Za-z]{4})?\/?$/.test(p)) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(dist('telephone.html')); }
+      /* une adresse illisible doit être refusée, jamais arrêter la partie */
+      const url = new URL(req.url, 'http://x'), p = url.pathname, q = url.searchParams, hoteDemande = req.headers.host || '', origine = req.headers.origin;
+      if (!HOTE.test(hoteDemande) || origine && origine !== 'null' && origine !== `http://${hoteDemande}`) return json(res, 403, { erreur: 'Accès refusé.' });
+      if (req.method === 'GET' && p === '/') { if (/^(::ffff:)?127\.|^::1$/.test(req.socket.remoteAddress || '')) construire(); res.writeHead(200, ENTETES); return res.end(dist('index.html')); }
+      if (req.method === 'GET' && /^\/t(\/[A-Za-z]{4})?\/?$/.test(p)) { res.writeHead(200, ENTETES); return res.end(dist('telephone.html')); }
       if (p === '/api/infos') return json(res, 200, { canalSurvie: true, version: VERSION, port: serveur.address().port, adresses: adresses() });
 
       if (p === '/api/salle' && req.method === 'POST') {
         const d = await lireCorps(req); let s = salles.get(d.code);
         if (!s || s.cle !== d.cle) {
           for (const [c, x] of salles) if (Date.now() - x.vu > VIE) salles.delete(c);
-          if (salles.size > 500) return json(res, 503, { erreur: 'Trop de parties en cours.' });
-          const connu = /^[A-Z]{4}$/.test(d.code) && /^[0-9a-f]{24}$/.test(d.cle) && !salles.has(d.code);
+          /* trop de salles : on libère les vides, jamais une partie en cours */
+          for (const [c, x] of salles) if (salles.size >= SALLES && !x.tv && !x.joueurs.size) salles.delete(c);
+          if (salles.size >= SALLES) return json(res, 503, { erreur: 'Trop de parties en cours.' });
+          const connu = typeof d.code === 'string' && typeof d.cle === 'string' && /^[A-Z]{4}$/.test(d.code) && /^[0-9a-f]{24}$/.test(d.cle) && !salles.has(d.code);
           let code = d.code; if (!connu) do code = Array.from({ length: 4 }, () => LETTRES[randomInt(LETTRES.length)]).join(''); while (salles.has(code));
           s = { code, cle: connu ? d.cle : jeton(), joueurs: new Map(), tv: null, vu: Date.now(), n: 0, libres: [], ecran: { commun: { t: 'info', q: 'Vous êtes dans la partie !', s: 'Regardez la télé.' } } };
           salles.set(code, s);

@@ -30,6 +30,8 @@ L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'es
 
 **La musique :** dix morceaux de styles différents (bossa, funk, disco, reggae, swing, cumbia…), dont la mélodie est recomposée à chaque passage. Elle s'efface pendant les épreuves. Menu > Musique : normale, discrète ou coupée, les bruitages restent.
 
+**Sécurité :** le serveur ne répond que sur le réseau local, tant que la fenêtre noire est ouverte. Jouez sur un Wi-Fi de confiance, n'ouvrez pas ce port sur internet depuis votre box, et fermez la fenêtre après la partie. Aucune donnée n'est envoyée ailleurs.
+
 **En cas de souci pendant la partie**
 
 | Problème | Solution |

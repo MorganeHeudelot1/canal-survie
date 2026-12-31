@@ -19,7 +19,7 @@ window.jouerParties=async cfg=>{
  for(let g=0;g<cfg.games;g++){
   __chaos.length=0;Tel.players=N.map((x,i)=>({id:i,name:x,nom:x,la:true}));conf.hote=N[0];conf.names=[...N];conf.len=cfg.len;conf.level=cfg.level;conf.alc=!!cfg.alc;conf.duo=!!cfg.duo;clearT();setup();clearT();start();const texteFaux=new Set();
   const t0=__now(),plans=new Map(),done=new Set(),kinds=[],over={},g0=gagnes,J=[0,0];let chute=null,lastUI='',safety=0,finT=0,etat='';
-  const send=(n,v,k)=>{if(!Tel.co(n))return;Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
+  const send=(n,v,k)=>{if(!Tel.co(n))return;/* invité malveillant : ce que le serveur laisserait passer, texte ou nombre */if(cfg.pieges&&R()<.35)v=['<x-mal>a</x-mal>','<img src=x onerror=1>','"><x-mal>','constructor','__proto__',1e308,-1,'','~<x-mal>;1,2','~1e999,3;4,5'][Math.floor(R()*10)];Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
   const at=(key,s,f)=>{if(!plans.has(key))plans.set(key,{at:__now()+s*1000,f})};
   while(safety++<40000){
    __adv(250);const now=__now();
@@ -51,6 +51,8 @@ window.jouerParties=async cfg=>{
      // l'hôte compte les votes si ça traîne : non simulé
     }
     if(G.duo&&G.duo.side){const s=G.duo.side,L=phones(s.i);if(s.t==='miroir'){if(run&&q&&!q.fini&&q.type!=='info'&&!q.parent&&!(q.pour&&q.pour.length===1))L.forEach(n=>{const K='I'+q.key+n;if(done.has(K))return;done.add(K);at(K,LN(7,.4),()=>{if(c.bon){const m=s.rep[q.key]=s.rep[q.key]||{};m[n]=R()<.55}})})}else if(s.t==='choix'){if(run)L.forEach(n=>{const K='S'+s.k+n;if(done.has(K))return;done.add(K);at(K,LN(5,.4),()=>{Tel.recv({id:N.indexOf(n),k:s.k,v:R()<.6?'1':'0'})})})}else L.forEach(n=>{if(run&&R()<.75){Tel.recv({id:N.indexOf(n),k:s.k,v:'x'})}})}
+    /* des téléphones muets : l'hôte finit par compter les votes reçus */
+    if(cfg.pieges){const b=$('#tvb');if(b&&!b.disabled&&Tel.cur&&performance.now()-(Tel.cur.t0||0)>45e3&&!MO.innerHTML)b.click()}
     if(!openQ||(c&&!c.running)){const F=[...UI.querySelectorAll('.foot button,.hero .row button,.path')].filter(b=>!b.disabled&&!/Retour|Accueil|Quitter|Compter|Relancer|Jouer le joker|Mélanger|Retirer|Passer \(/.test(b.textContent)&&!b.closest('#curse'));
      if(F.length&&!(run&&!c.hold&&k!=='dilemma')&&!Scene.cb){const w=words(),phys=/bu$/.test(F[0].textContent.trim())?U(30,55):/gage/i.test(F.map(b=>b.textContent).join())?U(12,30):0;
       const d=run?U(4,9):phys||Math.min(34,3+w*.32)*U(.9,1.6);at('B',d,()=>{const m=F.filter(b=>b.classList.contains('main'));const b=m.length&&R()<.9?m[0]:P(F);if(b.isConnected)b.click()})}}

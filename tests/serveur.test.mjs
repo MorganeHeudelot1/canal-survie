@@ -1,5 +1,6 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
 import { construire } from '../scripts/build.mjs';
 import { demarrer } from '../scripts/serveur.mjs';
 import { telephone } from './outils-telephone.mjs';
@@ -36,4 +37,21 @@ test('avatar : transmis à la télé, gardé au retour, et une valeur bizarre es
   const j = await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa', avatar: '<b>non</b>' }), q = `code=${code}&id=${j.id}&jeton=${j.jeton}`; assert.equal((await liste())[0].av, undefined);
   assert.equal((await post('/api/tel/avatar?' + q, { v: '0123456789abcdef' })).statut, 200); assert.equal((await post('/api/tel/avatar?' + q, { v: 'A"><script>' })).statut, 400); assert.equal((await post(`/api/tel/avatar?code=${code}&id=${j.id}&jeton=faux`, { v: '0123456789abcdef' })).statut, 403);
   await post(`/api/tel/rejoindre?code=${code}`, { nom: 'Léa', retour: true }); assert.equal((await liste())[0].av, '0123456789abcdef');
+});
+
+test('sécurité : une requête malveillante ne peut ni arrêter la partie ni lire le jeu depuis un autre site', async () => {
+  const s = await demarrer(0, '127.0.0.1'), port = s.address().port;
+  const brut = (chemin, entetes = {}, method = 'GET', corps) => new Promise((ok, ko) => { const r = request({ host: '127.0.0.1', port, path: chemin, method, headers: entetes }, x => { x.resume(); ok({ code: x.statusCode, h: x.headers }); }); r.on('error', ko); r.end(corps); });
+  try {
+    assert.equal((await brut('//')).code, 400); assert.equal((await brut('/api/infos')).code, 200);
+    for (const corps of ['null', '[]', '{', '{"code":["ABCD"],"cle":["x"]}', '{"code":{"a":1}}']) assert.ok((await brut('/api/salle', {}, 'POST', corps)).code < 500);
+    assert.equal((await brut('/api/infos', { host: 'pirate.example' })).code, 403);
+    assert.equal((await brut('/api/salle', { origin: 'https://pirate.example' }, 'POST', '{}')).code, 403);
+    assert.equal((await brut('/api/salle', { origin: `http://127.0.0.1:${port}` }, 'POST', '{}')).code, 200);
+    for (const h of ['localhost:5173', '192.168.1.20:5173', 'pc-salon', 'pc-salon.local:5173']) assert.equal((await brut('/api/infos', { host: h })).code, 200);
+    assert.equal((await brut('/../package.json')).code, 404); assert.equal((await brut('/..%2fpackage.json')).code, 404);
+    assert.match((await brut('/t')).h['content-security-policy'], /connect-src 'self'/);
+    // des salles vides en rafale ne prennent pas la place d'une vraie partie
+    for (let i = 0; i < 200; i++) assert.equal((await brut('/api/salle', {}, 'POST', '{}')).code, 200);
+  } finally { s.closeAllConnections(); s.close(); }
 });
