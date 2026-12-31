@@ -28,6 +28,8 @@ La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lan
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
+**La musique :** dix morceaux de styles différents (bossa, funk, disco, reggae, swing, cumbia…), dont la mélodie est recomposée à chaque passage. Elle s'efface pendant les épreuves. Menu > Musique : normale, discrète ou coupée, les bruitages restent.
+
 **En cas de souci pendant la partie**
 
 | Problème | Solution |

@@ -55,3 +55,22 @@ test('la bande-annonce se lance depuis les règles, se met en pause, et rend un 
     await p.click('text=Nouvelle partie'); await p.waitForSelector('#qrbox svg'); assert.deepEqual(err, []);
   } finally { await b.close(); s.closeAllConnections(); s.close(); }
 });
+
+test('la musique change de morceau, se tait pendant une épreuve et se règle à part', { timeout: 60000 }, async () => {
+  const s = await demarrer(0, '127.0.0.1'), b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), err = []; p.on('pageerror', e => err.push(e.message));
+    await p.goto(`http://127.0.0.1:${s.address().port}`); await p.waitForSelector('text=Nouvelle partie');
+    const r = await p.evaluate(() => {
+      // tout le répertoire passe avant une reprise, et jamais deux fois le même titre à moins de deux morceaux d'écart
+      const l = []; for (let i = 0; i < 60; i++) l.push(Mus.choisir('jeu').n);
+      // chaque morceau est joué en entier, à chaque niveau, sans note impossible
+      const notes = { 2: 0, 3: 0 }; let mauvais = 0, melo = 0; Mus.jouer = (nom, t, n) => { for (const x of [].concat(n)) if (!(x > 25 && x < 100)) mauvais++; if (nom === lead) melo++; }; Mus.frappe = () => {}; let lead;
+      for (const M of MORCEAUX) for (const lv of [2, 3]) { const m = Mus.m = Mus.composer(M); m.suite.forEach((S, i) => { lead = S.ld === M.comp || S.ld === M.pad || S.ld === M.bas ? null : S.ld; const a = melo; for (let q = 0; q < 128; q++) Mus.un(M, S, q, 0, .1, lv); notes[lv] += melo - a; }); }
+      return { proches: l.some((n, i) => n === l[i + 1] || n === l[i + 2]), tous: new Set(l.slice(0, 6)).size, mauvais, notes };
+    });
+    assert.equal(r.proches, false); assert.equal(r.tous, 6); assert.equal(r.mauvais, 0); assert.ok(r.notes[2] > 500); assert.equal(r.notes[3], 0);
+    await p.reload(); await p.waitForSelector('text=Nouvelle partie'); await p.click('text=Menu'); await p.click('text=Musique'); await p.waitForSelector('text=Discrète'); await p.click('text=Musique'); await p.waitForSelector('text=bruitages gardés');
+    await p.reload(); await p.waitForSelector('text=Nouvelle partie'); assert.equal(await p.evaluate(() => Mus.mode), 'coupee'); assert.deepEqual(err, []);
+  } finally { await b.close(); s.closeAllConnections(); s.close(); }
+});
