@@ -105,8 +105,8 @@ test('les défis physiques gardent leur durée, même en cauchemar', async () =>
 test('passage obligé : le dossier arrive sans choix de chemin', async () => {
   const p = await ouvrir();
   const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.len = 'normal'; conf.level = 'normal'; setup(); start(); clearT(); Object.assign(G, { inv: 'toast', events: [], tributes: [], expertAt: [], perso: [2], soloAt: [], jokAt: [], step: 1, gal: 1 }); Scene.wideTo = 0; Scene.go = (p, cb) => cb();
-    hub(); const l = [document.querySelectorAll('.path').length]; G.step = 2; hub(); return [...l, FAMILY[C.o.kind], G.perso.length, G.lastCat]; });
-  assert.deepEqual(r, [2, 'perso', 0, 'perso']); await p.close();
+    hub(); const l = [document.querySelectorAll('.path').length]; G.step = 2; hub(); return [...l, C.o.kind in KINDS.perso, G.perso.length, G.lastCat]; });
+  assert.deepEqual(r, [2, true, 0, 'perso']); await p.close();
 });
 test('prison : ni défi ni attaque, mais les questions restent ouvertes, et pas de prison à deux équipes', async () => {
   const p = await ouvrir();
