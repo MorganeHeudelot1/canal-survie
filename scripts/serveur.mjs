@@ -107,7 +107,13 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const premier = Number(process.env.PORT) || 5173;
   /* le lanceur Windows demande d'ouvrir le navigateur, toujours sur l'adresse de cette version */
-  const ouvrir = port => { if (process.env.OUVRIR && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', `http://localhost:${port}`], { stdio: 'ignore', detached: true }).unref(); };
+  const ouvrir = port => {
+    if (!process.env.OUVRIR) return; const adresse = `http://localhost:${port}`, lancer = (c, a, sinon) => { const p = spawn(c, a, { stdio: 'ignore', detached: true }); p.on('error', () => {}); p.on('exit', n => n && sinon?.()); p.unref(); };
+    if (process.platform === 'win32') lancer('cmd', ['/c', 'start', '', adresse]);
+    /* sur Mac, Chrome s'il est installé, sinon le navigateur habituel */
+    else if (process.platform === 'darwin') lancer('open', ['-a', 'Google Chrome', adresse], () => lancer('open', [adresse]));
+    else lancer('xdg-open', [adresse]);
+  };
   const essayer = async port => {
     try {
       await demarrer(port);

@@ -1,6 +1,6 @@
 {
   "name": "canal-survie",
-  "version": "3.5.1",
+  "version": "3.6.0",
   "description": "Jeu de survie coopératif à projeter sur la télé pendant une soirée",
   "private": true,
   "type": "module",

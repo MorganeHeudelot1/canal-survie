@@ -104,6 +104,31 @@ test('passage obligé : le dossier arrive sans choix de chemin', async () => {
     hub(); const l = [document.querySelectorAll('.path').length]; G.step = 2; hub(); return [...l, FAMILY[C.o.kind], G.perso.length, G.lastCat]; });
   assert.deepEqual(r, [2, 'perso', 0, 'perso']); await p.close();
 });
+test('prison : ni défi ni attaque, mais les questions restent ouvertes, et pas de prison à deux équipes', async () => {
+  const p = await ouvrir();
+  const r = await p.evaluate(() => { const N = ['Léa', 'Karim', 'Jules', 'Tom']; Tel.dispo = true; Tel.room = { code: 'ABCD', cle: 'x' }; Tel.api = () => 'data:,'; Tel.players = N.map((x, i) => ({ id: i, name: x, nom: x, la: true })); conf.names = N; conf.hote = 'Léa'; conf.duo = false; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; G.caught = ['Tom']; const o = { vus: [], questions: [], designe: 0 };
+    const lancer = kind => { Tel.idle(); challenge({ kind, cat: 'x', risky: true, lv: 2, done() {} }); C.go(); };
+    for (const k of ['mime', 'taboo', 'tele', 'indice', 'dessin', 'galerie']) for (let i = 0; i < 6; i++) { lancer(k); if (Tel.voters().includes('Tom') || Object.keys(Tel.cur?.prive || {}).includes('Tom')) o.vus.push(k); }
+    for (let i = 0; i < 80; i++) { lancer('challenge'); if (C.T.includes('Tom')) o.designe++; }
+    o.vote = Tel.voters().includes('Tom'); for (const k of ['quiz', 'riddle', 'vrai', 'code']) { lancer(k); if (Tel.voters().includes('Tom')) o.questions.push(k); }
+    stopC(); Tel.idle(); swarm(); o.attaque = Tel.voters().includes('Tom') || [...document.querySelectorAll('.swarm span')].some(s => s.textContent === 'Tom');
+    G.caught = []; o.seul = canCatch(); G.duo = {}; o.duo = canCatch(); G.duo = null; return o; });
+  assert.deepEqual(r, { vus: [], questions: ['quiz', 'riddle', 'vrai', 'code'], designe: 0, vote: true, attaque: false, seul: true, duo: false }); await p.close();
+});
+test('coffre : un seul code possible, cinq indices, et un essai raté aide', async () => {
+  const p = await ouvrir();
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.duo = false; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; const tous = [...Array(1000)].map((_, i) => String(i).padStart(3, '0')).filter(s => new Set(s).size === 3), fb = (g, s) => [0, 1, 2].map(i => g[i] === s[i] ? 'g' : s.includes(g[i]) ? 'o' : '').sort().join('');
+    let mauvais = 0; const lire = () => { const d = document.createElement('div'); d.innerHTML = C.view(); const v = [...d.querySelectorAll('.clue span')].map(x => 'g'.repeat(x.querySelectorAll('em.g').length) + 'o'.repeat(x.querySelectorAll('em.o').length)); return [...d.querySelectorAll('.clue b')].map((b, i) => [b.textContent, v[i]]); };
+    for (let t = 0; t < 150; t++) { challenge({ kind: 'code', cat: 'enigme', risky: false, lv: 1 + t % 2, done() {} }); const l = lire(), ok = tous.filter(s => l.every(([g, v]) => fb(g, s) === v)); if (l.length !== 5 || ok.length !== 1 || ok[0] !== C.answer) mauvais++; C.go(); C.submit(tous.find(x => x !== C.answer && !l.some(y => y[0] === x))); if (lire().length !== 6) mauvais++; }
+    return mauvais; });
+  assert.equal(r, 0); await p.close();
+});
+test('exemples : chaque épreuve et chaque défi en a un, sans dévoiler une vraie réponse', async () => {
+  const p = await ouvrir();
+  const r = await p.evaluate(() => { const ecrit = norm(Object.values(EXEMPLES).map(String).join(' ')), mots = [...WORDS.map(x => x[1]), ...MIMES.map(x => x[1])].map(norm).filter(m => m.length > 3);
+    return [Object.keys(KIND).filter(k => !EXEMPLES[k] && !['challenge', 'solo', 'rescue'].includes(k)), [...CHALLENGES, ...SOLOS].map(x => x[0]).filter(t => !EX_DEFIS[t]), mots.filter(m => new RegExp('\\b' + m.replace(/[^a-z0-9 ]/g, '.') + '\\b').test(ecrit))]; });
+  assert.deepEqual(r, [[], [], []]); await p.close();
+});
 test('capture : c\'est la personne qui s\'est le plus trompée', async () => {
   const p = await ouvrir();
   const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Jules', 'Tom']; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; return [...Array(20)].every(() => { G.caught = []; for (const n in G.stats) G.stats[n].caught = 0; return capture({ fautes: { Karim: 1, Tom: 3 } }) === 'Tom'; }); });

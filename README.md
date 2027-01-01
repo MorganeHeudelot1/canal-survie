@@ -16,13 +16,15 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 
 Chaque invité a besoin de son téléphone. L'ordinateur branché à la télé fait tourner le jeu et relie les téléphones.
 
-1. Installer [Node.js](https://nodejs.org) 20 ou plus récent, une seule fois.
+Le fichier `COMMENT-JOUER.txt` donne les étapes en version courte, à transmettre à qui veut jouer chez soi.
+
+1. Installer [Node.js](https://nodejs.org) 20 ou plus récent, une seule fois. Sous Windows, le lanceur propose de le faire.
 2. Relier l'ordinateur à la télé en HDMI.
-3. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac ou Linux, lancer `npm start`, puis ouvrir l'adresse affichée dans Chrome ou Edge. Le numéro de version est visible en bas de l'accueil.
+3. Sous Windows, double-cliquer sur `Lancer-le-jeu.bat`. Sur Mac, sur `Lancer-sur-Mac.command`. Sur Linux, lancer `npm start`, puis ouvrir l'adresse affichée dans Chrome. Le numéro de version est visible en bas de l'accueil.
 4. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
 5. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne, entre son prénom et compose son avatar. `F` met la télé en plein écran.
 
-Pour présenter le jeu aux invités : Règles > Voir la vidéo. C'est une bande-annonce d'une minute jouée par le moteur du jeu (`src/film.js`), avec pause et sortie à tout moment.
+Pour présenter le jeu aux invités : Règles et vidéo > Voir la vidéo. C'est une bande-annonce d'une minute jouée par le moteur du jeu (`src/film.js`), avec pause et sortie à tout moment.
 
 La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lancent pas de partie : ils expliquent seulement comment démarrer.
 
@@ -74,6 +76,9 @@ Le bandeau d'infos et les titres de fin reprennent ce que le groupe a voté. Les
 - **Un chrono par question :** environ 13 secondes au quiz et 10 au vrai ou faux en Corsé, moins ensuite. Une question sans réponse est perdue, mais l'épreuve continue.
 - **Une vraie part du groupe doit trouver :** un tiers en Détente, la moitié en Corsé, 60 % en Féroce, deux tiers en Cauchemar. Ne pas répondre compte comme une erreur.
 - **Le moins bon est capturé** quand une épreuve risquée de connaissances ou de mémoire est ratée.
+- **La prison :** la personne capturée ne parle plus et ne participe plus aux défis ni aux attaques. Elle répond encore aux énigmes et aux quiz sur son téléphone, et vote sur les défis des autres. Le groupe peut tenter de la libérer à l'étape suivante. À deux équipes, il n'y a pas de prison.
+
+Chaque épreuve affiche sa règle et un exemple avant le chrono. Les exemples se modifient dans `src/exemples.js`.
 
 ### Les tournées du groupe
 

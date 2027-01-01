@@ -74,3 +74,17 @@ test('la musique change de morceau, se tait pendant une épreuve et se règle à
     await p.reload(); await p.waitForSelector('text=Nouvelle partie'); assert.equal(await p.evaluate(() => Mus.mode), 'coupee'); assert.deepEqual(err, []);
   } finally { await b.close(); s.closeAllConnections(); s.close(); }
 });
+
+test('la première partie sur un ordinateur explique le jeu, une seule fois', { timeout: 60000 }, async () => {
+  const s = await demarrer(0, '127.0.0.1'), base = `http://127.0.0.1:${s.address().port}`, b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] }), faux = [];
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), err = []; p.on('pageerror', e => err.push(e.message)); await p.goto(base);
+    const code = await (await p.waitForFunction(() => Tel.room?.code)).jsonValue(); for (const n of ['Léa', 'Tom', 'Zoé']) faux.push(await telephone(base, code, n));
+    for (const premiere of [true, false]) {
+      await p.waitForSelector('text=Nouvelle partie'); await p.click('text=Nouvelle partie'); await p.click('text=Lancer l\'invasion'); await p.click('text=Allumer la télé');
+      if (premiere) { await p.waitForSelector('text=Votre première partie'); await p.waitForSelector('text=est l\'hôte'); await p.click('text=On a compris'); }
+      await p.waitForSelector('text=Flash spécial'); await p.evaluate(() => title());
+    }
+    assert.deepEqual(err, []);
+  } finally { faux.forEach(f => f.fermer()); await b.close(); s.closeAllConnections(); s.close(); }
+});

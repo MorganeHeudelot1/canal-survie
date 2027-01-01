@@ -75,6 +75,6 @@ window.jouerParties=async cfg=>{
    if(G.tokens>1)etat='trop de jokers';if(G.duo&&G.on)[0,1].forEach(i=>{const x=tv_(i).tokens;if(x>(J[i]||0))gagnes++;J[i]=x});
    if(run&&kinds[kinds.length-1]?.u!==c.uid)kinds.push({u:c.uid,k})
   }
-  out.push({textes:[...texteFaux],passes:cfg.passes,recharges:cfg.recharges,fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,win:G.fin&&G.fin.win,jokers:gagnes-g0,coeurs:G.hearts,chute,fin:G.duo&&G.duo.end,out:G.duo&&G.duo.teams.map(t=>t.out),kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
+  out.push({textes:[...texteFaux],passes:cfg.passes,recharges:cfg.recharges,fini:!!(G.fin||G.duo&&G.duo.end),min:(finT-t0)/60000,win:G.fin&&G.fin.win,jokers:gagnes-g0,coeurs:G.hearts,chute,fin:G.duo&&G.duo.end,out:G.duo&&G.duo.teams.map(t=>t.out),boss:G.boss&&[G.boss.win,G.boss.lose,...(G.boss.k||[])],kinds:kinds.map(x=>x.k),over,etat,bloque:safety>=40000?UI.textContent.slice(0,200)+' | '+(C&&C.o.kind)+' | '+JSON.stringify(Tel.cur&&{k:Tel.cur.key,t:Tel.cur.type,a:Tel.ans}):''});
   await new Promise(r=>__real(r,0));title()}
  return out};

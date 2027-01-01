@@ -1,0 +1,46 @@
+﻿CANAL SURVIE : COMMENT JOUER
+
+Il vous faut : un ordinateur relié à la télé, un téléphone par personne,
+et tout le monde sur le même Wi-Fi. De 3 à 20 personnes.
+
+AVANT LA SOIRÉE (5 minutes)
+
+Sur Windows
+1. Clic droit sur le fichier zip, puis « Extraire tout ».
+2. Dans le dossier extrait, double-cliquez sur « Lancer-le-jeu ».
+3. Si Windows affiche « Windows a protégé votre ordinateur » :
+   « Informations complémentaires », puis « Exécuter quand même ».
+4. S'il manque Node.js, le jeu propose de l'installer. Répondez O.
+5. Si le pare-feu pose la question : « Autoriser l'accès ».
+
+Sur Mac
+1. Installez Node.js (bouton LTS) depuis https://nodejs.org
+2. Double-cliquez sur le zip, puis sur « Lancer-sur-Mac ».
+3. Si le Mac refuse de l'ouvrir : Réglages Système, Confidentialité et
+   sécurité, tout en bas, « Ouvrir quand même ». Puis relancez.
+4. Si le pare-feu pose la question : « Autoriser ».
+
+Une page s'ouvre avec le jeu. Chrome ou Edge conseillés.
+Gardez la fenêtre noire ouverte pendant toute la partie.
+
+POUR JOUER
+
+1. Règles et vidéo > Voir la vidéo : une minute pour tout comprendre.
+2. Nouvelle partie : chacun scanne le QR code et crée son personnage.
+3. Pour une première fois : durée « Courte », difficulté « Détente ».
+4. Vérifiez qui est l'hôte en bas de l'écran. C'est lui qui lance la suite,
+   et il ne change plus ensuite.
+
+SI ÇA COINCE
+
+- Le téléphone n'ouvre pas la page : même Wi-Fi que l'ordinateur (pas le
+  Wi-Fi « invités »), données mobiles et VPN coupés, pare-feu autorisé.
+- Une épreuve bloque ou ne plaît pas : Menu > Passer cette étape.
+- Page de la télé fermée : rouvrez http://localhost:5173 puis
+  « Reprendre la partie ».
+- Fenêtre noire fermée : relancez le jeu, les téléphones reviennent seuls.
+- Un retardataire : Menu > Téléphones, il scanne le QR code.
+- Musique gênante : Menu > Musique.
+
+Personne n'est jamais obligé de boire. Pas d'alcool pour les conducteurs
+ni les mineurs.
