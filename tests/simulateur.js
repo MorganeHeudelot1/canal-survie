@@ -19,7 +19,7 @@ window.jouerParties=async cfg=>{
  for(let g=0;g<cfg.games;g++){
   __chaos.length=0;Tel.players=N.map((x,i)=>({id:i,name:x,nom:x,la:true}));conf.hote=N[0];conf.names=[...N];conf.len=cfg.len;conf.level=cfg.level;conf.alc=!!cfg.alc;conf.duo=!!cfg.duo;conf.amis=!!cfg.amis;clearT();setup();clearT();start();const texteFaux=new Set();
   const t0=__now(),plans=new Map(),done=new Set(),kinds=[],over={},g0=gagnes,J=[0,0];let chute=null,lastUI='',safety=0,finT=0,etat='';
-  const send=(n,v,k)=>{if(!Tel.co(n))return;/* invité malveillant : ce que le serveur laisserait passer, texte ou nombre */if(cfg.pieges&&R()<.35)v=['<x-mal>a</x-mal>','<img src=x onerror=1>','"><x-mal>','constructor','__proto__',1e308,-1,'','~<x-mal>;1,2','~1e999,3;4,5'][Math.floor(R()*10)];Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
+  const send=(n,v,k)=>{if(!Tel.co(n))return;/* invité malveillant : ce que le serveur laisserait passer, texte ou nombre */if(cfg.pieges&&R()<.35){/* une réponse refusée est retentée, comme le ferait une vraie personne */const vrai=v,q0=Tel.cur;setTimeout(()=>{if(Tel.cur===q0&&q0&&!q0.fini&&!(n in Tel.ans))Tel.recv({id:N.indexOf(n),k:k||q0.key,v:vrai})},2000);v=['<x-mal>a</x-mal>','<img src=x onerror=1>','"><x-mal>','constructor','__proto__',1e308,-1,'','~<x-mal>;1,2','~1e999,3;4,5'][Math.floor(R()*10)]}Tel.recv({id:N.indexOf(n),k:k||(Tel.cur&&Tel.cur.key),v})};
   const at=(key,s,f)=>{if(!plans.has(key))plans.set(key,{at:__now()+s*1000,f})};
   while(safety++<40000){
    __adv(250);const now=__now();

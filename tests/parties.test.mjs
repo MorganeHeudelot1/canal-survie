@@ -108,6 +108,12 @@ test('passage obligé : le dossier arrive sans choix de chemin', async () => {
     hub(); const l = [document.querySelectorAll('.path').length]; G.step = 2; hub(); return [...l, C.o.kind in KINDS.perso, G.perso.length, G.lastCat]; });
   assert.deepEqual(r, [2, true, 0, 'perso']); await p.close();
 });
+test('procès à trois, avec une personne en prison : chacun garde quelqu\'un à désigner', async () => {
+  const p = await ouvrir();
+  const r = await p.evaluate(() => { conf.names = ['Léa', 'Karim', 'Tom']; conf.duo = false; setup(); start(); clearT(); G.inv = 'toast'; G.caught = ['Tom']; challenge({ kind: 'proces', cat: 'perso', risky: false, lv: 1, done() {} }); C.go(); const o = [];
+    for (let i = 0; i < 2; i++) { const l = Tel.cur.options.map(x => x.v); o.push(Math.min(...['Léa', 'Karim', 'Tom'].map(n => l.filter(v => v !== n).length))); Tel.cur.done(null, { Karim: l[0], Tom: l[0] }); C.timeout(); C.timeout(); const b = document.querySelector('#cf .main'); b && b.click(); } return o; });
+  assert.ok(r.every(n => n > 0), r.join()); await p.close();
+});
 test('prison : ni défi ni attaque, mais les questions restent ouvertes, et pas de prison à deux équipes', async () => {
   const p = await ouvrir();
   const r = await p.evaluate(() => { const N = ['Léa', 'Karim', 'Jules', 'Tom']; Tel.dispo = true; Tel.room = { code: 'ABCD', cle: 'x' }; Tel.api = () => 'data:,'; Tel.players = N.map((x, i) => ({ id: i, name: x, nom: x, la: true })); conf.names = N; conf.hote = 'Léa'; conf.duo = false; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; G.caught = ['Tom']; const o = { vus: [], questions: [], designe: 0 };
