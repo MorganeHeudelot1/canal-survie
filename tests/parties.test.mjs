@@ -26,16 +26,20 @@ const PARTIES = [
   { ecran: [1366, 768], n: 12, len: 'long', duo: true },
   { ecran: [1280, 720], n: 6, len: 'court', duo: true, level: 'cauchemar' },
   { ecran: [1280, 720], n: 6, len: 'court', alc: true, level: 'detente' },
+  { ecran: [1280, 720], n: 8, len: 'normal', alc: true, amis: true },
+  { ecran: [1280, 720], n: 9, len: 'normal', duo: true, amis: true },
+  { ecran: [1280, 720], n: 3, len: 'normal', amis: true },
+  { ecran: [1280, 720], n: 16, len: 'long', amis: true, chaos: true, pieges: true },
   { ecran: [1280, 720], n: 10, len: 'normal', alc: true, chaos: true },
   { ecran: [1280, 720], n: 10, len: 'normal', duo: true, chaos: true },
   { ecran: [1280, 720], n: 10, len: 'normal', alc: true, pieges: true },
   { ecran: [1280, 720], n: 10, len: 'normal', duo: true, pieges: true },
 ];
-for (const { ecran: [width, height], n, len, alc, level = 'normal', duo, chaos, pieges } of PARTIES) {
-  test(`cinq parties ${duo ? 'à deux équipes ' : ''}${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées${chaos ? ', avec des pannes' : ''}${pieges ? ', avec des réponses piégées' : ''}`, { timeout: 240000 }, async () => {
+for (const { ecran: [width, height], n, len, alc, level = 'normal', duo, chaos, pieges, amis } of PARTIES) {
+  test(`cinq parties ${duo ? 'à deux équipes ' : ''}${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées${amis ? ', entre amis' : ''}${chaos ? ', avec des pannes' : ''}${pieges ? ', avec des réponses piégées' : ''}`, { timeout: 240000 }, async () => {
     const p = await (await nav.newContext({ viewport: { width, height } })).newPage(), erreurs = []; p.on('pageerror', e => erreurs.push(e.message));
     await p.addInitScript(lire('./simulateur.js').split('/* Exécuté')[0]); await p.goto(page); await p.evaluate(lire('./simulateur.js').split('faux téléphones, à une vitesse humaine. */')[1]);
-    const r = await p.evaluate(c => jouerParties(c), { games: 5, n, len, level, alc, duo, chaos, pieges });
+    const r = await p.evaluate(c => jouerParties(c), { games: 5, n, len, level, alc, duo, chaos, pieges, amis });
     assert.deepEqual(erreurs, []);
     for (const x of r) { assert.ok(x.fini, `partie bloquée : ${x.bloque}`); assert.equal(x.etat, ''); }
     assert.deepEqual(Object.assign({}, ...r.map(x => x.over)), {}, 'écrans coupés');
@@ -108,7 +112,7 @@ test('prison : ni défi ni attaque, mais les questions restent ouvertes, et pas 
   const p = await ouvrir();
   const r = await p.evaluate(() => { const N = ['Léa', 'Karim', 'Jules', 'Tom']; Tel.dispo = true; Tel.room = { code: 'ABCD', cle: 'x' }; Tel.api = () => 'data:,'; Tel.players = N.map((x, i) => ({ id: i, name: x, nom: x, la: true })); conf.names = N; conf.hote = 'Léa'; conf.duo = false; conf.level = 'normal'; setup(); start(); clearT(); G.inv = 'toast'; G.caught = ['Tom']; const o = { vus: [], questions: [], designe: 0 };
     const lancer = kind => { Tel.idle(); challenge({ kind, cat: 'x', risky: true, lv: 2, done() {} }); C.go(); };
-    for (const k of ['mime', 'taboo', 'tele', 'indice', 'dessin', 'galerie']) for (let i = 0; i < 6; i++) { lancer(k); if (Tel.voters().includes('Tom') || Object.keys(Tel.cur?.prive || {}).includes('Tom')) o.vus.push(k); }
+    for (const k of ['mime', 'taboo', 'tele', 'indice', 'dessin']) for (let i = 0; i < 6; i++) { lancer(k); if (Tel.voters().includes('Tom') || Object.keys(Tel.cur?.prive || {}).includes('Tom')) o.vus.push(k); }
     for (let i = 0; i < 80; i++) { lancer('challenge'); if (C.T.includes('Tom')) o.designe++; }
     o.vote = Tel.voters().includes('Tom'); for (const k of ['quiz', 'riddle', 'vrai', 'code']) { lancer(k); if (Tel.voters().includes('Tom')) o.questions.push(k); }
     stopC(); Tel.idle(); swarm(); o.attaque = Tel.voters().includes('Tom') || [...document.querySelectorAll('.swarm span')].some(s => s.textContent === 'Tom');

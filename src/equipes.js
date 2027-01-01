@@ -17,7 +17,7 @@ const SABOTAGE={
  prix:['Double peine','s\'ils ratent, ils perdent un cœur de plus','Si vous ratez la prochaine épreuve, vous perdrez un cœur de plus.']};
 const SAB_TEL=['flou','envers','nuee'];
 /* trois propositions, en évitant de resservir le même coup */
-function coups(){const D=G.duo,l=Object.keys(SABOTAGE);let r=l.filter(k=>!(D.vus=D.vus||[]).includes(k));if(r.length<3){D.vus=[];r=l}return shuf(r).slice(0,3)}
+function coups(){const D=G.duo,l=Object.keys(SABOTAGE).filter(k=>!(C&&C.o.duel&&C.o.kind in KIND7&&(k==='banc'||k==='gel')));let r=l.filter(k=>!(D.vus=D.vus||[]).includes(k));if(r.length<3){D.vus=[];r=l}return shuf(r).slice(0,3)}
 /* le meilleur élément du camp visé s'assoit, sauf s'il est indispensable ; à deux, on gèle les doigts à la place */
 function banc(c,i){const l=phones(i).filter(n=>!(c.actifs||c.T||[]).includes(n)).sort((a,b)=>(G.stats[b].good||0)-(G.stats[a].good||0));if(phones(i).length>2&&l.length)c.banc=l[0];else c.sabs[i]='gel'}
 /* quand les fantômes insistent, la télé se dérègle quelques secondes */

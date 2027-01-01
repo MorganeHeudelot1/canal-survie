@@ -31,7 +31,7 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
   const avatar = v => typeof v === 'string' && /^[0-9a-z]{8,40}$/.test(v) ? v : undefined;
   const vueDe = (s, id) => ({ ...(s.ecran.prive?.[id] || s.ecran.commun), extra: s.ecran.extra?.[id] || null, theme: s.ecran.theme });
 
-  const lireCorps = req => new Promise((ok, ko) => { let b = ''; req.on('error', ko); req.on('data', d => { b += d; if (b.length > 40000) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { ko(e); } }); });
+  const lireCorps = (req, max = 40000) => new Promise((ok, ko) => { let b = ''; req.on('error', ko); req.on('data', d => { b += d; if (b.length > max) { ko(new Error('trop long')); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { ko(e); } }); });
   const json = (res, code, d) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(d)); };
   const flux = (req, res, fermer) => { res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' }); res.write('retry: 1200\n\n'); const b = setInterval(() => res.write(': \n\n'), 15000); res.on('close', () => { clearInterval(b); fermer(); }); return res; };
 
@@ -67,7 +67,7 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
       if (p.startsWith('/api/tv')) {
         if (q.get('cle') !== s.cle) return json(res, 403, { erreur: 'Accès refusé.' });
         if (p === '/api/tv/flux') { const f = flux(req, res, () => { if (s.tv === f) s.tv = null; }); s.tv?.end(); s.tv = f; return envoyer(f, { joueurs: liste(s) }); }
-        const d = await lireCorps(req);
+        const d = await lireCorps(req, p === '/api/tv/ecran' ? 4e6 : 40000);
         if (p === '/api/tv/ecran') { if (d.n > s.n) { s.n = d.n; s.ecran = d.ecran; s.libres = (d.libres || []).slice(0, MAX); for (const [id, j] of s.joueurs) envoyer(j.flux, vueDe(s, id)); } return json(res, 200, {}); }
         if (p === '/api/tv/retirer') { const j = s.joueurs.get(d.id); if (j) { envoyer(j.flux, { t: 'dehors' }); s.joueurs.delete(d.id); envoyer(s.tv, { joueurs: liste(s) }); } return json(res, 200, {}); }
       }
@@ -94,7 +94,7 @@ export function demarrer(port = 5173, hote = '0.0.0.0') {
         if (p === '/api/tel/avatar' && req.method === 'POST') { const v = avatar((await lireCorps(req)).v); if (!v) return json(res, 400, { erreur: 'Avatar illisible.' }); j.av = v; envoyer(s.tv, { joueurs: liste(s) }); return json(res, 200, {}); }
         if (p === '/api/tel/reponse' && req.method === 'POST') {
           const d = await lireCorps(req), t = Date.now(); if (t - j.dernier < 80) return json(res, 429, {}); j.dernier = t;
-          const v = typeof d.v === 'number' ? d.v : String(d.v ?? '').slice(0, String(d.v)[0] === '~' ? 4000 : 80);
+          const v = typeof d.v === 'number' ? d.v : String(d.v ?? '').slice(0, String(d.v)[0] === '~' ? 4000 : 400);
           envoyer(s.tv, { reponse: { id, k: String(d.k).slice(0, 80), v } }); return json(res, 200, {});
         }
       }

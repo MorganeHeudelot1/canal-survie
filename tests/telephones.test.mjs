@@ -106,7 +106,7 @@ test('le dessin : ce que trace le doigt arrive à la télé', { timeout: 40000 }
   await tv.evaluate(() => { for (const n of G.names) G.stats[n].picked = 5; G.stats.Morgane.picked = -9; }); await jouer('dessin');
   await tel.waitForSelector('.toile'); const b = await tel.locator('.toile').boundingBox();
   await tel.mouse.move(b.x + 30, b.y + 30); await tel.mouse.down(); for (let i = 1; i < 12; i++) { await tel.mouse.move(b.x + 30 + i * 18, b.y + 30 + i * 9); await new Promise(r => setTimeout(r, 30)); } await tel.mouse.up();
-  await tv.waitForFunction(() => C.strokes().flat().length > 6); assert.ok(await tv.evaluate(() => { const c = document.querySelector('#dz'), d = c.getContext('2d').getImageData(0, 0, 460, 320).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n > 400; }));
+  await tv.waitForFunction(() => C.strokes().flatMap(x => x.p).length > 6); assert.ok(await tv.evaluate(() => { const c = document.querySelector('#dz'), d = c.getContext('2d').getImageData(0, 0, 460, 320).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] < 90 && d[i + 3] > 0; return n > 400; }));
   await tv.evaluate(() => { stopC(); show(''); G.stats.Morgane.picked = 5; });
 });
 

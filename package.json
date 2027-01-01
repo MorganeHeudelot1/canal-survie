@@ -1,6 +1,6 @@
 {
   "name": "canal-survie",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "description": "Jeu de survie coopératif à projeter sur la télé pendant une soirée",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "start": "node scripts/serveur.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/contenu.test.mjs tests/serveur.test.mjs",
-    "test:parties": "node --test --test-concurrency=1 tests/parties.test.mjs tests/telephones.test.mjs tests/equipes.test.mjs tests/pannes.test.mjs"
+    "test:parties": "node --test --test-concurrency=1 tests/parties.test.mjs tests/telephones.test.mjs tests/equipes.test.mjs tests/pannes.test.mjs tests/amis.test.mjs"
   },
   "devDependencies": { "playwright": "1.63.0" }
 }

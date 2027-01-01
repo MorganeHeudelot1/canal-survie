@@ -69,6 +69,23 @@ Au moins une à trois fois par partie selon la durée, le groupe tombe sur un do
 - **Vérité ou mytho :** une personne raconte une histoire vraie ou inventée, le groupe doit la démasquer.
 - **Qui a écrit ça ? :** chacun complète une phrase en secret, puis il faut retrouver les auteurs.
 
+### Entre amis
+
+Dix épreuves dont le groupe est le sujet. Elles tombent dans toutes les parties, et toutes existent aussi en version deux équipes. Avec l'ambiance **Spécial entre amis**, à choisir au lancement, elles occupent environ deux tiers de la partie : moins d'énigmes et de quiz, plus de dessins, d'anecdotes et de votes.
+
+- **Le téléphone dessiné :** une phrase, un dessin, une description, un dessin… La télé dévoile comment l'idée s'est perdue en route.
+- **Le faussaire :** tout le monde dessine le même mot, sauf une personne qui ne connaît que le thème et qui bluffe.
+- **Le portrait secret :** chacun dessine un invité tiré au sort, les autres devinent qui c'est.
+- **La créature :** chacun dessine un morceau sans voir les autres, puis le groupe la baptise.
+- **L'anecdote anonyme :** chacun écrit une histoire vraie, on cherche à qui elle est, puis la personne raconte tout.
+- **Deux vérités, un mensonge :** à préparer sur son téléphone, puis le groupe cherche le faux.
+- **Combien d'entre nous ? :** « Avez-vous déjà… ? » en secret, puis on devine le total. La télé ne montre jamais qui a dit oui.
+- **La meilleure réplique :** une phrase à compléter, un vote sans les noms.
+- **Le miroir :** « Qui de nous… ? », puis chacun parie s'il sera la personne la plus citée.
+- **Le procès :** un accusé désigné par le groupe, 30 secondes de défense, un verdict.
+
+L'outil de dessin propose douze couleurs, trois épaisseurs, une gomme, « Annuler » et « Tout effacer ». Les textes se modifient dans `src/contenu-amis.js`.
+
 Le bandeau d'infos et les titres de fin reprennent ce que le groupe a voté. Les questions se modifient dans `src/contenu-perso.js`.
 
 ### Ce qui met la pression
@@ -76,7 +93,7 @@ Le bandeau d'infos et les titres de fin reprennent ce que le groupe a voté. Les
 - **Un chrono par question :** environ 13 secondes au quiz et 10 au vrai ou faux en Corsé, moins ensuite. Une question sans réponse est perdue, mais l'épreuve continue.
 - **Une vraie part du groupe doit trouver :** un tiers en Détente, la moitié en Corsé, 60 % en Féroce, deux tiers en Cauchemar. Ne pas répondre compte comme une erreur.
 - **Le moins bon est capturé** quand une épreuve risquée de connaissances ou de mémoire est ratée.
-- **La prison :** la personne capturée ne parle plus et ne participe plus aux défis ni aux attaques. Elle répond encore aux énigmes et aux quiz sur son téléphone, et vote sur les défis des autres. Le groupe peut tenter de la libérer à l'étape suivante. À deux équipes, il n'y a pas de prison.
+- **La prison :** la personne capturée ne parle plus et ne participe plus aux défis ni aux attaques. Elle répond encore aux énigmes et aux quiz sur son téléphone, dessine, et vote sur les défis des autres. Le groupe peut tenter de la libérer à l'étape suivante. À deux équipes, il n'y a pas de prison.
 
 Chaque épreuve affiche sa règle et un exemple avant le chrono. Les exemples se modifient dans `src/exemples.js`.
 
@@ -92,7 +109,7 @@ Un joker donne un indice ou du temps en plus. Le groupe n'en garde jamais plus d
 
 À partir de 6 invités, choisir « Deux équipes » dans les réglages. Le tirage est au hasard, et on peut toucher un prénom pour le changer de camp.
 
-- **Manches communes :** l'essentiel de la partie. Les deux camps jouent la même épreuve en même temps, avec un enjeu annoncé : un cœur en moins pour les perdants, ou un sabotage pour les gagnants. Il existe 17 manches, plus la galerie et le quiz de la soirée : quiz, vrai ou faux, estimations, vitesse, tir à la corde, classement, témoins, déminage, « qui de nous tous », pensez pareil, surenchère, dessins croisés, mimes face à face, mytho contre mytho, réflexes, duel d'experts et duel des chefs.
+- **Manches communes :** l'essentiel de la partie. Les deux camps jouent la même épreuve en même temps, avec un enjeu annoncé : un cœur en moins pour les perdants, ou un sabotage pour les gagnants. Il existe 27 manches, plus la galerie et le quiz de la soirée : quiz, vrai ou faux, estimations, vitesse, tir à la corde, classement, témoins, déminage, « qui de nous tous », pensez pareil, surenchère, dessins croisés, mimes face à face, mytho contre mytho, réflexes, duel d'experts et duel des chefs.
 - **Tours d'équipe :** une fois en partie courte, deux en normale, trois en longue. Une équipe passe une épreuve, et l'autre reçoit les mêmes questions sur ses téléphones. Si elle fait mieux, elle gagne un joker.
 - **Tournée des deux camps :** un sabotage pour chaque équipe qui boit sa part. Refuser ne coûte rien.
 - **Sabotages :** une seule liste de six. Doigts gelés, lunettes sales, tout à l'envers, nuée de bestioles, banc de touche et double peine. Une équipe en garde deux au maximum, et les lance pendant l'annonce d'une manche ou avant un tour adverse.
@@ -150,6 +167,8 @@ npm run test:parties
 | `src/souvenirs.js` | Galerie de dessins, prix, rappels surprises, quiz de la soirée, album |
 | `src/communes.js` | Manches communes : enjeux, sabotages, duels, tournée des deux camps, déroulé des parties (`PLAN`) |
 | `src/equipes.js` | Mode deux équipes : tours, duels, sabotages, fantômes, alliance ou trahison |
+| `src/contenu-amis.js`, `src/amis.js` | Les dix épreuves entre amis et leurs textes |
+| `src/dessin.js` | Outil de dessin partagé par la télé et les téléphones |
 | `src/contenu-perso.js`, `src/perso.js` | Dossiers : questions sur les invités et leurs trois épreuves |
 | `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
 | `src/game.js` | Règles, écrans, épreuves |

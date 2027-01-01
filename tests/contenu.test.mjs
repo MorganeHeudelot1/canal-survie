@@ -1,10 +1,10 @@
 // Vérifie que les textes ajoutés dans src/contenu*.js ont la bonne forme.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
-const D = new Function(src + '\nreturn {QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX,ANAGRAMMES,THEMES,PRIX,CLINS,PAREIL}')();
+const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js', 'contenu-amis.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
+const D = new Function(src + '\nreturn {SCENES,PISTES,DEJA,REPLIQUES,MIROIRS,PROCES,FAUX,QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX,ANAGRAMMES,THEMES,PRIX,CLINS,PAREIL}')();
 const sansDoublon = (l, nom) => assert.equal(new Set(l).size, l.length, `doublon dans ${nom}`);
 
 test('quiz : 4 réponses différentes et un niveau de 1 à 3', () => {
@@ -69,4 +69,16 @@ test('chaque réponse corrigée à la main a sa variante acceptée', () => {
 test('galerie : sujets, prix et légendes sans doublon ni balise inconnue', () => {
   for (const k of ['THEMES', 'PRIX', 'CLINS', 'PAREIL']) { sansDoublon(D[k], k); for (const x of D[k]) assert.ok(!/\{(?![PATXI]\})/.test(x), x); }
   assert.ok(D.THEMES.every(x => !/\{[ATXI]\}/.test(x)) && D.PRIX.length >= 8 && D.CLINS.filter(x => !/\{[PX]\}/.test(x)).length >= 10);
+});
+
+test('aucune fonction n\'est définie deux fois d\'un fichier à l\'autre', () => {
+  const noms = readdirSync(new URL('../src/', import.meta.url)).filter(f => f.endsWith('.js')).flatMap(f => [...readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').matchAll(/^(?:async )?function (\w+)/gm)].map(m => m[1]));
+  sansDoublon(noms, 'les fonctions : ' + noms.filter((n, i) => noms.indexOf(n) !== i));
+});
+test('entre amis : listes fournies, sans doublon, sans balise inconnue, assez courtes pour l\'écran', () => {
+  for (const [nom, min, max] of [['SCENES', 25, 60], ['PISTES', 20, 50], ['DEJA', 40, 90], ['REPLIQUES', 35, 90], ['MIROIRS', 25, 80], ['PROCES', 25, 90]]) {
+    const l = D[nom]; assert.ok(l.length >= min, nom); sansDoublon(l, nom);
+    for (const x of l) { assert.ok(x.length <= max, x); assert.doesNotMatch(x.replaceAll('{A}', ''), /[{}<>—]/, x); if (nom !== 'REPLIQUES') assert.doesNotMatch(x, /\{A\}/, x); }
+  }
+  assert.ok(D.FAUX.length >= 40); sansDoublon(D.FAUX.map(x => x[1]), 'FAUX'); for (const x of D.FAUX) assert.equal(x.length, 2, x);
 });

@@ -28,7 +28,9 @@ POUR JOUER
 1. Règles et vidéo > Voir la vidéo : une minute pour tout comprendre.
 2. Nouvelle partie : chacun scanne le QR code et crée son personnage.
 3. Pour une première fois : durée « Courte », difficulté « Détente ».
-4. Vérifiez qui est l'hôte en bas de l'écran. C'est lui qui lance la suite,
+4. Pour plus de dessins, d'anecdotes et de votes : ambiance
+   « Spécial entre amis ».
+5. Vérifiez qui est l'hôte en bas de l'écran. C'est lui qui lance la suite,
    et il ne change plus ensuite.
 
 SI ÇA COINCE

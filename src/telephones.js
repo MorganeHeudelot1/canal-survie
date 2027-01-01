@@ -21,7 +21,7 @@ const Tel={dispo:null,room:null,players:[],cur:null,ans:{},n:Date.now(),base:'',
  has(n){return this.here().includes(n)},
  drop(n){const p=this.players.find(p=>p.name===n);if(p){this.players=this.players.filter(q=>q!==p);fetch(this.api('retirer'),{method:'POST',body:JSON.stringify({id:p.id})}).catch(()=>{})}},
  /* ce que voit chaque téléphone */
- push(){if(!this.room)return;clearTimeout(this.tp);this.tp=setTimeout(()=>{const P=PAL[Scene.inv],q=this.cur,wire=(t,k)=>({k,t:t.type,q:t.q,s:t.s,o:t.options?.map(o=>({v:o.v,l:o.l,t:o.t,c:o.c})),min:t.min,max:t.max,pas:t.pas,u:t.u,num:t.num,len:t.len,multi:t.multi,d:t.d,rep:t.rep,pad:t.pad,feu:t.feu,b:t.b,li:t.lines});
+ push(){if(!this.room)return;clearTimeout(this.tp);this.tp=setTimeout(()=>{const P=PAL[Scene.inv],q=this.cur,wire=(t,k)=>({k,t:t.type,q:t.q,s:t.s,o:t.options?.map(o=>({v:o.v,l:o.l,t:o.t,c:o.c})),min:t.min,max:t.max,pas:t.pas,u:t.u,num:t.num,len:t.len,multi:t.multi,d:t.d,rep:t.rep,pad:t.pad,feu:t.feu,b:t.b,li:t.lines,lm:t.max,auto:t.auto,long:t.long,img:t.img,g:t.g});
    const ecran={theme:{a:P.a,panel:P.panel,ink:P.ink,b:P.b},commun:q&&!q.fini?wire(q,q.key):{t:'info',q:'Regardez la télé !',s:G&&G.on?'La prochaine question arrivera ici.':'La partie va bientôt commencer.'},prive:{},extra:{}};
    if(q&&q.type==='info')ecran.commun=wire(q,q.key);
    const F=!q&&G&&G.fin;

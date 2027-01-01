@@ -1,6 +1,16 @@
 /* ===== UN EXEMPLE AVANT CHAQUE ÉPREUVE =====
    Affiché sous la consigne, avant le chrono. Court, concret, et jamais tiré des vraies questions du jeu. */
 const EXEMPLES={
+ telephone:'« Un mouton au bureau » est dessiné, puis décrit : « un nuage en colère ». Le suivant dessine le nuage, et ainsi de suite.',
+ faussaire:'tout le monde dessine « une trompette », mais Léa lit seulement « un instrument ». Son dessin hésitant la trahit.',
+ portrait:'votre téléphone affiche « Tom ». Vous dessinez ses boucles et son pull rayé, et le groupe doit le reconnaître.',
+ creature:'Léa dessine une tête de canard, Tom un corps de déménageur, Zoé des jambes de flamant. Le groupe la baptise « Jean-Canard ».',
+ anecdote:'« J\'ai passé une nuit enfermé dans une bibliothèque. » Qui, dans cette pièce, a bien pu vivre ça ?',
+ verites:'« J\'ai dormi dans un igloo. Je suis né un 29 février. J\'ai joué dans une publicité. » Une seule phrase est fausse.',
+ combien:'« Avez-vous déjà raté un avion ? » Trois oui secrets sur huit. Le groupe parie 4 : presque !',
+ replique:'« Le pire nom pour un bateau : … » Quelqu\'un écrit « Le Coulé ». Votez pour la réponse qui vous fait rire.',
+ reflet:'« Qui de nous chanterait dans un ascenseur ? » Tout le monde vote Tom, et Tom avait parié oui : gagné.',
+ proces:'« Chef d\'accusation : avoir mangé le dernier yaourt. » Tom plaide la faim, puis le jury vote.',
  riddle:'« J\'ai un chapeau mais pas de tête. » Chacun écrit sa réponse : « un champignon ».',
  code:'indice « 5 2 9 : 1 bon chiffre, mal placé ». Le 5, le 2 ou le 9 est dans le code, mais ailleurs. Si « 5 4 7 » n\'a aucun bon chiffre, ce n\'est pas le 5.',
  calc:'si deux bananes font 6, une banane vaut 3. Remplacez chaque objet par son nombre, puis calculez la dernière ligne.',
