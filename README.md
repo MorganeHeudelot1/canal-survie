@@ -24,7 +24,7 @@ Le fichier `COMMENT-JOUER.txt` donne les étapes en version courte, à transmett
 4. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
 5. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne, entre son prénom et compose son avatar. `F` met la télé en plein écran.
 
-Pour présenter le jeu aux invités, attendre qu'ils soient connectés, puis toucher « Vidéo » en bas des réglages : cette bande-annonce de 50 secondes met alors en scène leurs avatars et leurs prénoms (dès 4 invités), et chacun peut lancer des tomates à la télé depuis son téléphone. Elle se voit aussi depuis l'accueil (Règles et vidéo), avec des figurants. Elle est jouée par le moteur du jeu (`src/film.js`), avec pause et sortie à tout moment.
+Pour présenter le jeu aux invités, attendre qu'ils soient connectés, puis toucher « Vidéo » en bas des réglages : cette présentation d'une minute met alors en scène leurs avatars et leurs prénoms (dès 4 invités), et chacun peut lancer des tomates à la télé depuis son téléphone. Elle se voit aussi depuis l'accueil (Règles et vidéo), avec des figurants. Elle est jouée par le moteur du jeu (`src/film.js`), avec pause et sortie à tout moment.
 
 La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lancent pas de partie : ils expliquent seulement comment démarrer.
 

@@ -270,18 +270,20 @@ body.film #ui,body.film #hud,body.film #ticker,body.film #qrbox,body.film #modal
 #fbar button{min-width:7rem}
 /* montage : tout bat avec la musique */
 #ff{position:absolute;inset:0}
-#film.rythme #ff{animation:battement var(--t) infinite;transform-origin:30% 50%}@keyframes battement{0%{transform:scale(1.022)}45%,100%{transform:none}}
-#film .ft.dr{left:auto;right:4vw;text-align:right}#film .rouge{color:var(--ko);top:33%}#film .ft.haut{font-size:min(7.4rem,9vw)}
+#fv{position:absolute;inset:0}#film.rythme #fv{animation:battement var(--t) infinite;transform-origin:70% 60%}@keyframes battement{0%{transform:scale(1.022)}45%,100%{transform:none}}
+#film .ft.haut{font-size:min(7.4rem,9vw)}
 #fz[class^=v]{background:var(--a);opacity:1}#fz.v0{animation:volet0 .34s cubic-bezier(.6,0,.3,1) both}#fz.v1{animation:volet1 .34s cubic-bezier(.6,0,.3,1) both}#fz.v2{animation:volet2 .3s cubic-bezier(.6,0,.3,1) both}
 @keyframes volet0{from{clip-path:polygon(0 0,100% 0,85% 100%,-15% 100%)}to{clip-path:polygon(115% 0,115% 0,100% 100%,100% 100%)}}@keyframes volet1{from{clip-path:polygon(0 0,115% 0,100% 100%,0 100%)}to{clip-path:polygon(0 0,0 0,-15% 100%,-15% 100%)}}@keyframes volet2{from{clip-path:inset(0)}to{clip-path:inset(50% 0)}}
-.fneige{position:absolute;inset:0;background:repeating-conic-gradient(#d8d8e2 0 .00011%,#14141c 0 .00023%) 50% 50%/190vmax 190vmax;animation:neige .24s steps(3) infinite}@keyframes neige{50%{background-position:31% 72%}to{background-position:77% 18%}}
 .fperso{position:absolute;right:1vw;bottom:-4vh;height:96vh;animation:bondit .42s cubic-bezier(.2,1.5,.5,1) both}.fperso.g{right:auto;left:1vw}.fperso img{height:100%}.fperso i{position:absolute;left:50%;translate:-50% 0;width:34%;animation:claque .4s .3s both}@keyframes bondit{from{transform:translateY(60vh) scale(.7,1.3) rotate(-8deg)}}
-#film .fs.trait{top:calc(50% + min(6.4rem,8vw));font-size:min(3.6rem,5vw);max-width:52vw;animation-delay:.24s}#film .fs.trait.dr{left:auto;right:4vw;text-align:right}
 .fcompte{position:absolute;right:6vw;top:5vh;font:400 min(22rem,26vw)/1 "Anton",Impact,sans-serif;color:var(--a);-webkit-text-stroke:1.1rem var(--ink);paint-order:stroke fill;animation:claque .3s cubic-bezier(.2,1.5,.5,1) both}
-#film .ft.br{top:calc(9vh + 6rem)}#film .fcoeurs{top:calc(33% + min(7rem,9vw))}
-.fstop{background:var(--ko);border:.5rem solid var(--ink);border-radius:50%;width:17rem;height:17rem;margin:0 auto;display:grid;place-items:center;font:400 4.6rem/1 "Anton",Impact,sans-serif;box-shadow:0 1rem 0 var(--ink);animation:tapote .17s infinite alternate}@keyframes tapote{to{transform:translateY(.9rem) scale(.96);box-shadow:0 .1rem 0 var(--ink)}}
-.fbulle{align-self:center;background:var(--a);color:var(--ink);border:.25rem solid var(--ink);border-radius:1.2rem;padding:.5rem 1.2rem;font-size:1.9rem;font-weight:700;animation:claque .3s .85s both}
+#film .fcoeurs{top:auto;bottom:20vh}#film .fcoeurs svg{width:8rem;height:8rem}
 .ftel.g{right:auto;left:9vw;rotate:-4deg}
+/* la phrase du moment, toujours à la même place */
+#ftx{position:absolute;left:4vw;top:6vh;max-width:70vw}#ftx h1{text-wrap:wrap;max-width:none;font-size:min(4.7rem,6vw);line-height:1.08;-webkit-text-stroke:.6rem var(--ink);paint-order:stroke fill;text-shadow:0 .45rem 0 var(--ink);animation:monte .3s both}#ftx p{margin-top:.7rem;font-size:min(2.6rem,4vw);line-height:1.2;font-weight:700;color:var(--a);-webkit-text-stroke:.45rem var(--ink);paint-order:stroke fill;animation:monte .3s .5s both}
+.ftag{display:inline-block;background:#e8202f;border:.25rem solid var(--ink);border-radius:.7rem;padding:.25rem 1.1rem;margin-bottom:1rem;font-size:1.9rem;font-weight:700}
+.ftv{position:absolute;left:4vw;bottom:10vh;width:50vw;background:var(--panel);border:.9rem solid #0c0c12;border-radius:1.6rem;padding:2.2rem 1.6rem 1.4rem;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;box-shadow:0 0 0 .25rem #fff}.ftv .fq{grid-column:1/-1;font-size:2.3rem}.ftv>span{position:absolute;left:1.4rem;top:-2.1rem;background:#fff;color:var(--ink);border:.25rem solid var(--ink);border-radius:.6rem;padding:.1rem .9rem;font-size:1.5rem;font-weight:700}.fb.juste{background:var(--ok)}.fgros.juste_{color:var(--ok)}
+.ftel.pose{animation:none}.fquoi{position:absolute;left:4vw;bottom:16vh;font:400 min(9rem,12vw)/1 "Anton",Impact,sans-serif;color:var(--a);-webkit-text-stroke:.7rem var(--ink);paint-order:stroke fill;animation:claque .3s cubic-bezier(.2,1.5,.5,1) both}
+.fnom{position:absolute;left:4vw;bottom:13vh;font-size:2.6rem;font-weight:700;color:var(--a);-webkit-text-stroke:.45rem var(--ink);paint-order:stroke fill;animation:monte .25s both}.fnom b{display:block;font:400 min(7.5rem,10vw)/1.1 "Anton",Impact,sans-serif;color:#fff;-webkit-text-stroke:.7rem var(--ink)}
 /* tomates et applaudissements des invités */
 #fjets{position:absolute;inset:0;pointer-events:none;overflow:hidden}.jet{position:absolute;display:grid;justify-items:center;animation:monteJet 2.4s ease-out both}.jet b{font-size:5.5rem;line-height:1}.jet svg{width:10.5rem;transform:rotate(var(--r))}.jet span{background:var(--ink);border-radius:.6rem;padding:.1rem .8rem;font-size:1.5rem;font-weight:700}.jet.tomate{animation:splat 2.5s both;translate:-50% -50%}.jet.tomate span{margin-top:-1.6rem;z-index:1}
 @keyframes monteJet{from{transform:translateY(20vh) scale(.4)}20%{opacity:1}to{transform:translateY(-58vh) rotate(14deg);opacity:0}}@keyframes splat{0%{transform:scale(3.2);opacity:0}8%{transform:scale(.86)}13%,55%{transform:none;opacity:1}100%{transform:translateY(16vh);opacity:0}}
