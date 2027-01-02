@@ -5,8 +5,8 @@ Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La T
 ![Écran d'accueil de Canal Survie](docs/accueil.png)
 
 - De 3 à 20 invités, avec un hôte qui joue comme les autres et lance la suite
-- 4 envahisseurs, 29 types d'épreuves, 19 manches à deux équipes et des surprises en route
-- Un seul groupe, ou deux équipes rivales qui peuvent s'allier ou se trahir
+- 4 envahisseurs, 39 types d'épreuves, 15 manches de Battle Royale, 27 manches à deux équipes et des surprises en route
+- Trois modes : ensemble, deux équipes rivales qui peuvent s'allier ou se trahir, ou Battle Royale
 - Parties de 6, 10 ou 16 étapes, en détente, corsé, féroce ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
 - Un avatar à composer sur son téléphone, parmi des milliards de combinaisons
@@ -117,6 +117,18 @@ Un joker donne un indice ou du temps en plus. Le groupe n'en garde jamais plus d
 - **Élimination :** une équipe sans cœur devient fantôme. Elle continue de jouer les manches communes du côté de l'envahisseur, sabote l'autre équipe et hante ses épreuves.
 - **Fin :** si les deux équipes survivent, elles votent en secret. Deux alliances mènent à un combat final commun. Une trahison lance un duel, avec un point d'avance pour les traîtres. Le perdant devient fantôme, le gagnant affronte seul l'envahisseur.
 
+### Le Battle Royale
+
+À partir de 4 invités, choisir « Battle Royale ». L'envahisseur n'épargnera qu'un seul humain : son héritier suprême.
+
+- **Chacun pour soi :** à chaque épreuve, les derniers du classement perdent un cœur. À égalité, le plus rapide est sauvé. Le nombre de perdants s'ajuste tout seul pour finir à l'heure.
+- **Les fantômes :** sans cœur, on devient fantôme, et on joue toujours. Avant chaque épreuve, les fantômes votent pour la choisir parmi trois, puis chacun pose un piège (écran flou, écran à l'envers, doigts gelés, mauvaise main…) ou protège quelqu'un. Deux pièges au plus par personne. Pendant l'épreuve, ils parient sur la prochaine chute, et ils votent dans les concours de dessin et de répliques.
+- **La résurrection :** une fois par partie, à partir de 6 invités, le meilleur fantôme revient avec un cœur.
+- **Le duel :** les deux derniers s'affrontent en deux manches gagnantes. À une manche partout, chacun plaide 30 secondes et les fantômes élisent l'héritier.
+- **Les titres :** tout le monde repart avec un titre tiré de ce qu'il a fait (« Terreur des vivants : 3 cœurs arrachés grâce à ses pièges », « Ange gardien », « Rancune éternelle »…), et le fantôme le plus utile devient fantôme suprême.
+
+Un retardataire entre directement en fantôme. Les règles sont dans `src/royale.js`, les textes dans `src/contenu-royale.js`.
+
 ### La galerie et les souvenirs
 
 Une fois en début de partie, tout le monde dessine le même sujet (« Karim un lundi matin », « Un cheval, de mémoire »). Les dessins sont exposés sans les noms, puis le groupe remet deux prix. Ces dessins ressurgissent ensuite sans prévenir : fausses informations à côté de l'écran, leurres dans les réflexes, parasites, drapeau du chef final. Vers la fin, le quiz de la soirée pose des questions sur ce qui a été dessiné, voté, raconté et écrit. L'album complet s'ouvre depuis l'écran de fin. Tout reste sur l'ordinateur qui fait tourner le jeu.
@@ -166,6 +178,7 @@ npm run test:parties
 | `src/epreuves.js` | Vérification des réponses écrites, joker, tournées, nouvelles épreuves |
 | `src/souvenirs.js` | Galerie de dessins, prix, rappels surprises, quiz de la soirée, album |
 | `src/communes.js` | Manches communes : enjeux, sabotages, duels, tournée des deux camps, déroulé des parties (`PLAN`) |
+| `src/contenu-royale.js`, `src/royale.js` | Battle Royale : épreuves individuelles, fantômes, duel et titres |
 | `src/equipes.js` | Mode deux équipes : tours, duels, sabotages, fantômes, alliance ou trahison |
 | `src/contenu-amis.js`, `src/amis.js` | Les dix épreuves entre amis et leurs textes |
 | `src/dessin.js` | Outil de dessin partagé par la télé et les téléphones |

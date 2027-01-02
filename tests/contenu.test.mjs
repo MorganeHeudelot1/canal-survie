@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js', 'contenu-amis.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
-const D = new Function(src + '\nreturn {SCENES,PISTES,DEJA,REPLIQUES,MIROIRS,PROCES,FAUX,QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX,ANAGRAMMES,THEMES,PRIX,CLINS,PAREIL}')();
+const src = ['contenu.js', 'contenu-evenements.js', 'contenu-suite.js', 'contenu-roles.js', 'contenu-epreuves.js', 'contenu-perso.js', 'contenu-pop.js', 'contenu-amis.js', 'contenu-royale.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
+const D = new Function(src + '\nreturn {TRIBUNAL,PIEGES,TITRES_BR,TITRES_PIEGE,SCENES,PISTES,DEJA,REPLIQUES,MIROIRS,PROCES,FAUX,QUIZ,ESTIM,RIDDLES,WORDS,MIMES,TABOO,CHALLENGES,TELEPATHY,DILEMMAS,RESCUES,PLACES,TRUEFALSE,REBUS,LISTS,EVENTS,WHO,EXPERTS,SOLOS,ORDERS,MIND,CLUEWORDS,DRAWWORDS,ACCEPT,EXPOSES,DOSSIERS,MYTHOS,AVEUX,ANAGRAMMES,THEMES,PRIX,CLINS,PAREIL}')();
 const sansDoublon = (l, nom) => assert.equal(new Set(l).size, l.length, `doublon dans ${nom}`);
 
 test('quiz : 4 réponses différentes et un niveau de 1 à 3', () => {
@@ -81,4 +81,9 @@ test('entre amis : listes fournies, sans doublon, sans balise inconnue, assez co
     for (const x of l) { assert.ok(x.length <= max, x); assert.doesNotMatch(x.replaceAll('{A}', ''), /[{}<>—]/, x); if (nom !== 'REPLIQUES') assert.doesNotMatch(x, /\{A\}/, x); }
   }
   assert.ok(D.FAUX.length >= 40); sansDoublon(D.FAUX.map(x => x[1]), 'FAUX'); for (const x of D.FAUX) assert.equal(x.length, 2, x);
+});
+
+test('Battle Royale : tribunal, pièges et titres complets, sans doublon', () => {
+  assert.ok(D.TRIBUNAL.length >= 25); sansDoublon(D.TRIBUNAL, 'TRIBUNAL'); sansDoublon(D.TITRES_BR, 'TITRES_BR'); assert.ok(D.TITRES_BR.length >= 20, 'un titre de repli pour chacun des 20 invités');
+  assert.deepEqual(Object.keys(D.PIEGES), Object.keys(D.TITRES_PIEGE)); for (const [n, t] of Object.values(D.PIEGES)) assert.ok(n.length < 20 && t.length < 60, n);
 });

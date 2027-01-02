@@ -1,6 +1,21 @@
 /* ===== UN EXEMPLE AVANT CHAQUE ÉPREUVE =====
    Affiché sous la consigne, avant le chrono. Court, concret, et jamais tiré des vraies questions du jeu. */
 const EXEMPLES={
+ b_quiz:'Léa et Tom ont 3 points chacun, mais Tom a répondu plus vite : il passe devant.',
+ b_vf:'« Les requins sont plus vieux que les arbres. » Chacun tranche seul, sans commentaire.',
+ b_estim:'la réponse est 300. Léa dit 280, Tom dit 400 : Léa marque plus.',
+ b_vite:'« L O F U M E » : écrivez « moufle ». Une faute ? Réessayez aussitôt.',
+ b_ordre:'du plus petit au plus grand : souris, chat, cheval, baleine. Deux bien placés, deux points.',
+ b_temoin:'« De quelle couleur était le parapluie ? » Trop tard pour regarder.',
+ b_chrono:'il faut 8 secondes. Léa appuie à 7,6, Tom à 9,4 : Léa passe devant.',
+ b_pareil:'« Un fruit ». Cinq personnes écrivent « pomme », Tom écrit « kumquat » : aucun point pour Tom.',
+ b_portes:'quatre personnes derrière la bleue, une seule derrière la verte : la verte rapporte plus, si elle n\'est pas piégée.',
+ b_pouce:'Léa tape 61 fois, Tom 48. Tom a une excuse, mais pas de points.',
+ b_reflexe:'l\'envahisseur apparaît : tapez ! Une fleur apparaît : ne touchez à rien.',
+ b_replique:'« Le pire nom pour un bateau : … » Votre réponse reçoit trois voix : aucun danger.',
+ b_dessin:'« Un mouton au bureau ». Le vôtre ressemble à un nuage, mais il fait rire : sauvé.',
+ b_tribunal:'« Qui de nous oublierait la clé de la cabane ? » Cinq voix pour Tom : Tom est en danger.',
+ b_plaidoyer:'« Je vous ai protégés deux fois. Léa, elle, a mangé la dernière part. » À vous, les fantômes.',
  telephone:'« Un mouton au bureau » est dessiné, puis décrit : « un nuage en colère ». Le suivant dessine le nuage, et ainsi de suite.',
  faussaire:'tout le monde dessine « une trompette », mais Léa lit seulement « un instrument ». Son dessin hésitant la trahit.',
  portrait:'votre téléphone affiche « Tom ». Vous dessinez ses boucles et son pull rayé, et le groupe doit le reconnaître.',

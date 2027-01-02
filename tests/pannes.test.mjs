@@ -70,7 +70,7 @@ test('la musique change de morceau, se tait pendant une épreuve et se règle à
       return { proches: l.some((n, i) => n === l[i + 1] || n === l[i + 2]), tous: new Set(l.slice(0, 6)).size, mauvais, notes };
     });
     assert.equal(r.proches, false); assert.equal(r.tous, 6); assert.equal(r.mauvais, 0); assert.ok(r.notes[2] > 500); assert.equal(r.notes[3], 0);
-    await p.reload(); await p.waitForSelector('text=Nouvelle partie'); await p.click('text=Menu'); await p.click('text=Musique'); await p.waitForSelector('text=Discrète'); await p.click('text=Musique'); await p.waitForSelector('text=bruitages gardés');
+    await p.reload(); await p.waitForSelector('text=Nouvelle partie'); await p.click('text=Menu'); await p.click('text=Son et options'); await p.click('text=Musique'); await p.waitForSelector('text=Discrète'); await p.click('text=Musique'); await p.waitForSelector('text=bruitages gardés');
     await p.reload(); await p.waitForSelector('text=Nouvelle partie'); assert.equal(await p.evaluate(() => Mus.mode), 'coupee'); assert.deepEqual(err, []);
   } finally { await b.close(); s.closeAllConnections(); s.close(); }
 });

@@ -27,8 +27,9 @@ POUR JOUER
 
 1. Règles et vidéo > Voir la vidéo : une minute pour tout comprendre.
 2. Nouvelle partie : chacun scanne le QR code et crée son personnage.
-3. Pour une première fois : durée « Courte », difficulté « Détente ».
-4. Pour plus de dessins, d'anecdotes et de votes : ambiance
+3. Pour une première fois : durée « 30 min », difficulté « Détente ».
+4. Choisissez le mode : Ensemble, Deux équipes ou Battle Royale.
+   Pour plus de dessins, d'anecdotes et de votes, cochez
    « Spécial entre amis ».
 5. Vérifiez qui est l'hôte en bas de l'écran. C'est lui qui lance la suite,
    et il ne change plus ensuite.
@@ -42,7 +43,7 @@ SI ÇA COINCE
   « Reprendre la partie ».
 - Fenêtre noire fermée : relancez le jeu, les téléphones reviennent seuls.
 - Un retardataire : Menu > Téléphones, il scanne le QR code.
-- Musique gênante : Menu > Musique.
+- Musique gênante : Menu > Son et options.
 
 Personne n'est jamais obligé de boire. Pas d'alcool pour les conducteurs
 ni les mineurs.

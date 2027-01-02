@@ -30,16 +30,20 @@ const PARTIES = [
   { ecran: [1280, 720], n: 9, len: 'normal', duo: true, amis: true },
   { ecran: [1280, 720], n: 3, len: 'normal', amis: true },
   { ecran: [1280, 720], n: 16, len: 'long', amis: true, chaos: true, pieges: true },
+  { ecran: [1280, 720], n: 8, len: 'normal', br: true },
+  { ecran: [1280, 720], n: 4, len: 'normal', br: true },
+  { ecran: [1280, 720], n: 20, len: 'court', br: true, alc: true },
+  { ecran: [1280, 720], n: 12, len: 'long', br: true, chaos: true, pieges: true },
   { ecran: [1280, 720], n: 10, len: 'normal', alc: true, chaos: true },
   { ecran: [1280, 720], n: 10, len: 'normal', duo: true, chaos: true },
   { ecran: [1280, 720], n: 10, len: 'normal', alc: true, pieges: true },
   { ecran: [1280, 720], n: 10, len: 'normal', duo: true, pieges: true },
 ];
-for (const { ecran: [width, height], n, len, alc, level = 'normal', duo, chaos, pieges, amis } of PARTIES) {
-  test(`cinq parties ${duo ? 'à deux équipes ' : ''}${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées${amis ? ', entre amis' : ''}${chaos ? ', avec des pannes' : ''}${pieges ? ', avec des réponses piégées' : ''}`, { timeout: 240000 }, async () => {
+for (const { ecran: [width, height], n, len, alc, level = 'normal', duo, chaos, pieges, amis, br } of PARTIES) {
+  test(`cinq parties ${duo ? 'à deux équipes ' : ''}${len}, ${n} invités, ${level}, ${width}x${height}, ${alc ? 'avec' : 'sans'} tournées${br ? ', Battle Royale' : ''}${amis ? ', entre amis' : ''}${chaos ? ', avec des pannes' : ''}${pieges ? ', avec des réponses piégées' : ''}`, { timeout: 240000 }, async () => {
     const p = await (await nav.newContext({ viewport: { width, height } })).newPage(), erreurs = []; p.on('pageerror', e => erreurs.push(e.message));
     await p.addInitScript(lire('./simulateur.js').split('/* Exécuté')[0]); await p.goto(page); await p.evaluate(lire('./simulateur.js').split('faux téléphones, à une vitesse humaine. */')[1]);
-    const r = await p.evaluate(c => jouerParties(c), { games: 5, n, len, level, alc, duo, chaos, pieges, amis });
+    const r = await p.evaluate(c => jouerParties(c), { games: 5, n, len, level, alc, duo, chaos, pieges, amis, br });
     assert.deepEqual(erreurs, []);
     for (const x of r) { assert.ok(x.fini, `partie bloquée : ${x.bloque}`); assert.equal(x.etat, ''); }
     assert.deepEqual(Object.assign({}, ...r.map(x => x.over)), {}, 'écrans coupés');
@@ -190,7 +194,7 @@ test('réponses écrites : les fautes passent, les mauvaises réponses non', asy
 
 test('le son coupé et le volume survivent au rechargement', async () => {
   const p = await ouvrir();
-  await p.click('#bp'); await p.locator('#vol').fill('40'); await p.locator('#vol').dispatchEvent('change'); await p.click('text=Voix du présentateur'); await p.click('text=Fermer'); await p.click('#bm');
+  await p.click('#bp'); await p.click('text=Son et options'); await p.locator('#vol').fill('40'); await p.locator('#vol').dispatchEvent('change'); await p.click('text=Voix du présentateur'); await p.click('text=Retour au menu'); await p.click('text=Fermer'); await p.click('#bm');
   await p.reload();
   assert.deepEqual(await p.evaluate(() => [Snd.muted, Snd.voice, Snd.vol]), [true, false, 0.4]);
   await p.close();
