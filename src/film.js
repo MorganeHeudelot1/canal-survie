@@ -15,7 +15,7 @@ const Film={on:false,pause:false,i:0,t:0,h:0,faits:0,salon:null,nz:0,
  mot(m,tel,g){this.ecrit(`<h1 class="ft geant ${g?'dr':''}">${m}</h1>${tel}`);this.zap();Snd.say(m)},
  /* un seul éclair blanc de temps en temps, des volets de couleur le reste du temps */
  zap(blanc){const z=$('#fz');z.className=blanc?'':'v'+(this.nz++%3);z.style.animation='none';z.offsetWidth;z.style.animation='';Snd.noise(.16,{type:'bandpass',f:2600,v:.22})},
- vedette(n,triste){const c=document.createElement('canvas');c.width=620;c.height=860;Avatar.vignette(c,this.code(n),{ink:PAL[Scene.inv].ink,entier:true,cheer:!triste});return c.toDataURL()},
+ vedette(n,triste){const c=document.createElement('canvas');c.width=800;c.height=860;Avatar.vignette(c,this.code(n),{ink:PAL[Scene.inv].ink,entier:true,cheer:!triste});return c.toDataURL()},
  plan(){const F=this,S=Scene,T=F.T,N=F.GENS.length,gens=n=>F.GENS.slice(0,n).map((x,i)=>Object.assign(makePerson(x,i),{x:80+i*125,av:F.code(x)}));
   const env=(k,txt)=>()=>{S.setInv(k);S.laser=0;S.talk=1;S.shake=.5;F.ecrit(`<h1 class="ft geant">${txt}</h1>`);F.camera('pousse');F.zap();Snd.tone(90,.5,{to:45,type:'sine',v:.6})};
   const TRAITS=['Aucun plan.','Déjà au buffet.','Parle aux pigeons.','Beaucoup trop de confiance.','A oublié ses clés.'];
