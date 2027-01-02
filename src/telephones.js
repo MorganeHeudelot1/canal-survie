@@ -11,7 +11,7 @@ const Tel={dispo:null,room:null,players:[],cur:null,ans:{},n:Date.now(),base:'',
  api(p){return`/api/tv/${p}?code=${this.room.code}&cle=${this.room.cle}`},
  url(){return`${this.base}/t/${this.room.code}`},
  list(l){this.players=l;if(G){let add=false;for(const p of l){const n=roster().find(x=>x.toLowerCase()===p.nom.toLowerCase());p.name=n||p.nom;if(!n&&p.la&&roster().length<RULES.max){addGuest(p.nom);if(G.on)G.stats[p.nom]=G.stats[p.nom]||{caught:0,drinks:0,picked:0};Scene.cheer=.8;Snd.note(G.names.length%9);add=true}const sp=G.sprites&&G.sprites[p.name];if(sp&&Avatar.valide(p.av))sp.av=p.av}
-   if(add||!G.on){syncPeople();if(!G.on)G.redraw&&G.redraw();else save()}}if(!G)l.forEach(p=>p.name=p.nom);qrBox();this.push();this.bar();this.check()},
+   if((add||!G.on)&&!Film.on){syncPeople();if(!G.on)G.redraw&&G.redraw();else save()}}if(!G)l.forEach(p=>p.name=p.nom);qrBox();this.push();this.bar();this.check()},
  here(){return G?this.players.filter(p=>p.la&&G.names.includes(p.name)).map(p=>p.name):[]},
  /* connectés, partie ou pas */
  la(){return this.players.filter(p=>p.la).map(p=>p.name||p.nom)},

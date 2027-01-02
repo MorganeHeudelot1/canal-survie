@@ -56,6 +56,19 @@ test('la bande-annonce se lance depuis les règles, se met en pause, et rend un 
   } finally { await b.close(); s.closeAllConnections(); s.close(); }
 });
 
+test('bande-annonce depuis le salon : les vrais invités jouent dedans, leurs tomates arrivent, et le salon revient intact', { timeout: 60000 }, async () => {
+  const s = await demarrer(0, '127.0.0.1'), base = `http://127.0.0.1:${s.address().port}`, b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] }), js = [];
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), err = []; p.on('pageerror', e => err.push(e.message)); await p.goto(base); await p.waitForFunction(() => Tel.room); const code = await p.evaluate(() => { Tel.DOUBLE = 0; return Tel.room.code; }); await p.click('text=Nouvelle partie');
+    for (const n of ['Léa', 'Hugo', 'Nadia', 'Bruno']) js.push(await telephone(base, code, n, (m, rep) => { if (m.pad) for (let i = 0; i < 6; i++) setTimeout(() => rep(i ? '🍅 Tomate' : '<img src=x onerror=1>'), 150 + i * 120); })); await p.waitForFunction(() => Tel.here().length === 4);
+    await p.evaluate(() => { G.spec.Léa = 'Les pigeons'; }); await p.click('.lobby >> text=Vidéo'); assert.deepEqual(await p.evaluate(() => [...Film.GENS].sort()), ['Bruno', 'Hugo', 'Léa', 'Nadia']);
+    await p.waitForSelector('.jet.tomate'); assert.ok(await p.evaluate(() => document.querySelectorAll('.jet').length <= 9)); assert.equal(await p.locator('#film [onerror]').count(), 0);
+    js.push(await telephone(base, code, 'Tard', () => {})); await p.waitForFunction(() => G.names.includes('Tard')); assert.ok(await p.evaluate(() => Film.on), 'une arrivée ne coupe pas le film');
+    const n = await p.evaluate(() => Film.P.length); for (let i = 0; i < n; i++) { await p.evaluate(i => { Film.aller(i); Film.P[i].cues.forEach(c => c[1]()); Film.faits = 99; }, i); await W(60); assert.doesNotMatch(await p.innerText('#film'), /undefined|NaN|null/); }
+    assert.ok(js[0].recus.at(-1).extra.cmd || js.some(j => (j.recus.at(-1).extra.cmd || []).some(c => c.t === 'On joue !')), 'l\'hôte peut lancer la suite'); await p.click('text=On joue !'); await p.waitForSelector('.lobby'); assert.deepEqual(await p.evaluate(() => [G.names.length, G.spec.Léa, Scene.caught.length, !!document.querySelector('#film')]), [5, 'Les pigeons', 0, false]); assert.deepEqual(err, []);
+  } finally { js.forEach(j => j.fermer()); await b.close(); s.closeAllConnections(); s.close(); }
+});
+
 test('la musique change de morceau, se tait pendant une épreuve et se règle à part', { timeout: 60000 }, async () => {
   const s = await demarrer(0, '127.0.0.1'), b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
   try {

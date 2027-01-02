@@ -7,7 +7,7 @@ const bump=(n,k,v=1)=>{const s=G.stats[n];if(s)s[k]=(s[k]||0)+v};
 
 /* qui tient la télécommande : avant la partie, l'hôte choisi ou le premier téléphone connecté ; ensuite, toujours la même personne */
 Tel.remote=function(){if(G&&G.on&&G.hote)return G.hote;const l=this.la();return l.includes(conf.hote)?conf.hote:l[0]};
-Tel.commands=function(){const m=!!MO.innerHTML,l=[...document.querySelectorAll(m?'#modal button':G&&!G.on&&$('.lobby')?'#ui .foot .main':'#ui .foot button, #ui .hero .row button')].filter(b=>!b.disabled).map(b=>({t:b.textContent.replace(/\s+/g,' ').trim(),on:b.classList.contains('on'),m:b.classList.contains('main'),b}));
+Tel.commands=function(){const m=!!MO.innerHTML,l=[...document.querySelectorAll(Film.on?'#film button':m?'#modal button':G&&!G.on&&$('.lobby')?'#ui .foot .main':'#ui .foot button, #ui .hero .row button')].filter(b=>!b.disabled).map(b=>({t:b.textContent.replace(/\s+/g,' ').trim(),on:b.classList.contains('on'),m:b.classList.contains('main'),b}));
  if(!m&&C&&C.running&&!C.paused&&!C.hold&&!C.nochrono)l.push({t:'Pause',b:{click(){if(C){C.paused=true;C.draw()}}}});if(!m&&Pilote.actif()&&!Pilote.stop&&Pilote.sig&&Pilote.sig.classList)l.push({t:'Attendre un peu',b:{click(){Pilote.attendre()}}});return l.filter((x,i)=>x.t&&l.findIndex(y=>y.t===x.t)===i).slice(0,30)};
 
 /* vote du groupe pour choisir une personne */

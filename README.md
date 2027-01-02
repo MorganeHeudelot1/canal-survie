@@ -1,13 +1,13 @@
 # Canal Survie
 
-Un jeu de survie coopératif à projeter sur la télé pendant une soirée. La Terre est envahie par quelque chose de ridicule, et les invités forment le dernier groupe encore debout.
+Un jeu de survie à projeter sur la télé pendant une soirée, tous ensemble, en équipes ou chacun pour soi. La Terre est envahie par quelque chose de ridicule, et les invités forment le dernier groupe encore debout.
 
 ![Écran d'accueil de Canal Survie](docs/accueil.png)
 
 - De 3 à 20 invités, avec un hôte qui joue comme les autres et lance la suite
-- 4 envahisseurs, 39 types d'épreuves, 15 manches de Battle Royale, 27 manches à deux équipes et des surprises en route
+- 4 envahisseurs, 43 types d'épreuves, 15 épreuves de Battle Royale, 27 manches à deux équipes et des surprises en route
 - Trois modes : ensemble, deux équipes rivales qui peuvent s'allier ou se trahir, ou Battle Royale
-- Parties de 6, 10 ou 16 étapes, en détente, corsé, féroce ou cauchemar
+- Parties de 25 minutes à 1 h 30, en détente, corsé, féroce ou cauchemar
 - Des tournées imposées au groupe, jamais à une personne, avec ou sans alcool
 - Un avatar à composer sur son téléphone, parmi des milliards de combinaisons
 - Un téléphone par personne, sans compte ni application : le jeu vérifie les réponses écrites
@@ -24,13 +24,13 @@ Le fichier `COMMENT-JOUER.txt` donne les étapes en version courte, à transmett
 4. Si le pare-feu Windows pose la question, autoriser Node.js sur les réseaux privés.
 5. Choisir « Nouvelle partie » : un QR code apparaît. Chacun le scanne, entre son prénom et compose son avatar. `F` met la télé en plein écran.
 
-Pour présenter le jeu aux invités : Règles et vidéo > Voir la vidéo. C'est une bande-annonce d'une minute jouée par le moteur du jeu (`src/film.js`), avec pause et sortie à tout moment.
+Pour présenter le jeu aux invités, attendre qu'ils soient connectés, puis toucher « Vidéo » en bas des réglages : cette bande-annonce de 50 secondes met alors en scène leurs avatars et leurs prénoms (dès 4 invités), et chacun peut lancer des tomates à la télé depuis son téléphone. Elle se voit aussi depuis l'accueil (Règles et vidéo), avec des figurants. Elle est jouée par le moteur du jeu (`src/film.js`), avec pause et sortie à tout moment.
 
 La page publiée sur internet et le fichier `dist/index.html` ouvert seul ne lancent pas de partie : ils expliquent seulement comment démarrer.
 
 L'ordinateur et les téléphones doivent être sur le même Wi-Fi. Internet n'est pas nécessaire. Certains Wi-Fi « invités » empêchent les appareils de communiquer : dans ce cas, utiliser le Wi-Fi principal ou un partage de connexion.
 
-**La musique :** dix morceaux de styles différents (bossa, funk, disco, reggae, swing, cumbia…), dont la mélodie est recomposée à chaque passage. Elle s'efface pendant les épreuves. Menu > Musique : normale, discrète ou coupée, les bruitages restent.
+**La musique :** dix morceaux de styles différents (bossa, funk, disco, reggae, swing, cumbia…), dont la mélodie est recomposée à chaque passage. Elle s'efface pendant les épreuves. Menu > Son et options > Musique : normale, discrète ou coupée, les bruitages restent.
 
 **Sécurité :** le serveur ne répond que sur le réseau local, tant que la fenêtre noire est ouverte. Jouez sur un Wi-Fi de confiance, n'ouvrez pas ce port sur internet depuis votre box, et fermez la fenêtre après la partie. Aucune donnée n'est envoyée ailleurs.
 
@@ -71,7 +71,7 @@ Au moins une à trois fois par partie selon la durée, le groupe tombe sur un do
 
 ### Entre amis
 
-Dix épreuves dont le groupe est le sujet. Elles tombent dans toutes les parties, et toutes existent aussi en version deux équipes. Avec l'ambiance **Spécial entre amis**, à choisir au lancement, elles occupent environ deux tiers de la partie : moins d'énigmes et de quiz, plus de dessins, d'anecdotes et de votes.
+Dix épreuves dont le groupe est le sujet. Elles tombent dans toutes les parties, et toutes existent aussi en version deux équipes. Avec la case **Spécial entre amis**, à cocher au lancement, elles occupent environ deux tiers de la partie : moins d'énigmes et de quiz, plus de dessins, d'anecdotes et de votes.
 
 - **Le téléphone dessiné :** une phrase, un dessin, une description, un dessin… La télé dévoile comment l'idée s'est perdue en route.
 - **Le faussaire :** tout le monde dessine le même mot, sauf une personne qui ne connaît que le thème et qui bluffe.
@@ -109,7 +109,7 @@ Un joker donne un indice ou du temps en plus. Le groupe n'en garde jamais plus d
 
 À partir de 6 invités, choisir « Deux équipes » dans les réglages. Le tirage est au hasard, et on peut toucher un prénom pour le changer de camp.
 
-- **Manches communes :** l'essentiel de la partie. Les deux camps jouent la même épreuve en même temps, avec un enjeu annoncé : un cœur en moins pour les perdants, ou un sabotage pour les gagnants. Il existe 27 manches, plus la galerie et le quiz de la soirée : quiz, vrai ou faux, estimations, vitesse, tir à la corde, classement, témoins, déminage, « qui de nous tous », pensez pareil, surenchère, dessins croisés, mimes face à face, mytho contre mytho, réflexes, duel d'experts et duel des chefs.
+- **Manches communes :** l'essentiel de la partie. Les deux camps jouent la même épreuve en même temps, avec un enjeu annoncé : un cœur en moins pour les perdants, ou un sabotage pour les gagnants. Il existe 27 manches, plus la galerie et le quiz de la soirée : quiz, estimations, tir à la corde, mimes face à face, duel d'experts, duel des chefs, et les dix épreuves entre amis.
 - **Tours d'équipe :** une fois en partie courte, deux en normale, trois en longue. Une équipe passe une épreuve, et l'autre reçoit les mêmes questions sur ses téléphones. Si elle fait mieux, elle gagne un joker.
 - **Tournée des deux camps :** un sabotage pour chaque équipe qui boit sa part. Refuser ne coûte rien.
 - **Sabotages :** une seule liste de six. Doigts gelés, lunettes sales, tout à l'envers, nuée de bestioles, banc de touche et double peine. Une équipe en garde deux au maximum, et les lance pendant l'annonce d'une manche ou avant un tour adverse.
@@ -138,7 +138,7 @@ Sujets, prix et légendes : `THEMES`, `PRIX` et `CLINS` dans `src/contenu-pop.js
 ### L'hôte, les experts et les solos
 
 - **Hôte :** il joue aussi, mais lui seul a la télécommande. Tant qu'il n'appuie pas, le jeu attend : c'est la façon la plus simple de faire une pause. On le désigne avant de lancer la partie (par défaut, le premier téléphone connecté), et il ne change plus. Si son téléphone lâche, le jeu l'attend, ou continue à la souris.
-- **Avance automatique :** une option du menu, coupée par défaut. Les écrans et les votes s'enchaînent seuls, et si une décision traîne, tout le monde peut appuyer.
+- **Avance automatique :** une option du menu (Son et options), coupée par défaut. Les écrans et les votes s'enchaînent seuls, et si une décision traîne, tout le monde peut appuyer.
 - **Seul contre tous :** une épreuve pour une seule personne. Réussie, elle rend un cœur au groupe. Ratée, un gage.
 - **Expert :** avant la partie, chacun choisit une spécialité loufoque sur son téléphone (les pigeons, le papier toilette, les moustaches…). Le jeu cherche ensuite un expert sur un sujet précis, et lui seul peut répondre. Il peut demander une fois l'avis du groupe. En deux équipes, cela devient le duel d'experts.
 
@@ -183,13 +183,16 @@ npm run test:parties
 | `src/contenu-amis.js`, `src/amis.js` | Les dix épreuves entre amis et leurs textes |
 | `src/dessin.js` | Outil de dessin partagé par la télé et les téléphones |
 | `src/contenu-perso.js`, `src/perso.js` | Dossiers : questions sur les invités et leurs trois épreuves |
-| `src/roles.js` | Élection, télécommande, experts, solos, titres de fin |
+| `src/roles.js` | Télécommande de l'hôte, experts, solos, titres de fin |
+| `src/pilote.js` | Avance automatique et choix de l'hôte |
+| `src/exemples.js` | L'exemple affiché avant chaque épreuve |
+| `src/film.js` | Bande-annonce et lancers de tomates |
 | `src/game.js` | Règles, écrans, épreuves |
 | `src/avatar.js` | Avatars, partagés par la télé et les téléphones |
 | `src/telephones.js`, `src/telephone.html` | Votes côté télé, page affichée sur les téléphones |
 | `scripts/serveur.mjs` | Serveur local qui relie la télé et les téléphones |
 | `src/art.js` | Décors, envahisseurs et survivants dessinés sur canvas |
-| `src/audio.js` | Musique et bruitages synthétisés |
+| `src/audio.js`, `src/musique.js` | Bruitages et musique synthétisés |
 | `src/style.css`, `src/page.html` | Mise en page |
 
 ### Ajouter une question
@@ -210,7 +213,7 @@ L'objet `RULES`, au début de `src/game.js`, règle les niveaux de difficulté (
 
 ## Mettre en ligne
 
-À chaque envoi sur `main`, GitHub Actions lance les tests puis publie le jeu sur GitHub Pages. À activer une seule fois : **Settings → Pages → Source → GitHub Actions**. GitHub Pages n'a pas de serveur : cette version se joue à l'oral, sans les téléphones.
+À chaque envoi sur `main`, GitHub Actions lance les tests puis publie le jeu sur GitHub Pages. À activer une seule fois : **Settings → Pages → Source → GitHub Actions**. GitHub Pages n'a pas de serveur pour relier les téléphones : la page en ligne montre la vidéo et les règles, et explique comment lancer le jeu chez soi. Relancer les tests d'une ancienne version ne la remet pas en ligne.
 
 ## API et données
 

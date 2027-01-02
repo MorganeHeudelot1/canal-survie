@@ -25,8 +25,9 @@ Gardez la fenêtre noire ouverte pendant toute la partie.
 
 POUR JOUER
 
-1. Règles et vidéo > Voir la vidéo : une minute pour tout comprendre.
-2. Nouvelle partie : chacun scanne le QR code et crée son personnage.
+1. Nouvelle partie : chacun scanne le QR code et crée son personnage.
+2. Bouton « Vidéo » en bas de l'écran : 50 secondes avec vos invités en
+   vedette. Ils peuvent lancer des tomates avec leur téléphone.
 3. Pour une première fois : durée « 30 min », difficulté « Détente ».
 4. Choisissez le mode : Ensemble, Deux équipes ou Battle Royale.
    Pour plus de dessins, d'anecdotes et de votes, cochez

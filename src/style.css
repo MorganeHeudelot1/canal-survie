@@ -268,6 +268,24 @@ body.film #ui,body.film #hud,body.film #ticker,body.film #qrbox,body.film #modal
 #fbar{position:absolute;left:0;right:0;bottom:0;padding:0 1.6rem 1.4rem;display:flex;justify-content:flex-end;gap:.7rem}#fbar[hidden]{display:none}
 #fbar i{position:absolute;left:0;bottom:0;height:.5rem;background:var(--a)}
 #fbar button{min-width:7rem}
+/* montage : tout bat avec la musique */
+#ff{position:absolute;inset:0}
+#film.rythme #ff{animation:battement var(--t) infinite;transform-origin:30% 50%}@keyframes battement{0%{transform:scale(1.022)}45%,100%{transform:none}}
+#film .ft.dr{left:auto;right:4vw;text-align:right}#film .rouge{color:var(--ko);top:33%}#film .ft.haut{font-size:min(7.4rem,9vw)}
+#fz[class^=v]{background:var(--a);opacity:1}#fz.v0{animation:volet0 .34s cubic-bezier(.6,0,.3,1) both}#fz.v1{animation:volet1 .34s cubic-bezier(.6,0,.3,1) both}#fz.v2{animation:volet2 .3s cubic-bezier(.6,0,.3,1) both}
+@keyframes volet0{from{clip-path:polygon(0 0,100% 0,85% 100%,-15% 100%)}to{clip-path:polygon(115% 0,115% 0,100% 100%,100% 100%)}}@keyframes volet1{from{clip-path:polygon(0 0,115% 0,100% 100%,0 100%)}to{clip-path:polygon(0 0,0 0,-15% 100%,-15% 100%)}}@keyframes volet2{from{clip-path:inset(0)}to{clip-path:inset(50% 0)}}
+.fneige{position:absolute;inset:0;background:repeating-conic-gradient(#d8d8e2 0 .00011%,#14141c 0 .00023%) 50% 50%/190vmax 190vmax;animation:neige .24s steps(3) infinite}@keyframes neige{50%{background-position:31% 72%}to{background-position:77% 18%}}
+.fperso{position:absolute;right:7vw;bottom:-4vh;height:96vh;animation:bondit .42s cubic-bezier(.2,1.5,.5,1) both}.fperso.g{right:auto;left:7vw}.fperso img{height:100%}.fperso i{position:absolute;left:50%;translate:-50% 0;width:34%;animation:claque .4s .3s both}@keyframes bondit{from{transform:translateY(60vh) scale(.7,1.3) rotate(-8deg)}}
+#film .fs.trait{top:calc(50% + min(6.4rem,8vw));font-size:min(3.6rem,5vw);max-width:52vw;animation-delay:.24s}#film .fs.trait.dr{left:auto;right:4vw;text-align:right}
+.fcompte{position:absolute;right:6vw;top:5vh;font:400 min(22rem,26vw)/1 "Anton",Impact,sans-serif;color:var(--a);-webkit-text-stroke:1.1rem var(--ink);paint-order:stroke fill;animation:claque .3s cubic-bezier(.2,1.5,.5,1) both}
+#film .ft.br{top:calc(9vh + 6rem)}#film .fcoeurs{top:calc(33% + min(7rem,9vw))}
+.fstop{background:var(--ko);border:.5rem solid var(--ink);border-radius:50%;width:17rem;height:17rem;margin:0 auto;display:grid;place-items:center;font:400 4.6rem/1 "Anton",Impact,sans-serif;box-shadow:0 1rem 0 var(--ink);animation:tapote .17s infinite alternate}@keyframes tapote{to{transform:translateY(.9rem) scale(.96);box-shadow:0 .1rem 0 var(--ink)}}
+.fbulle{align-self:center;background:var(--a);color:var(--ink);border:.25rem solid var(--ink);border-radius:1.2rem;padding:.5rem 1.2rem;font-size:1.9rem;font-weight:700;animation:claque .3s .85s both}
+.ftel.g{right:auto;left:9vw;rotate:-4deg}
+/* tomates et applaudissements des invités */
+#fjets{position:absolute;inset:0;pointer-events:none;overflow:hidden}.jet{position:absolute;display:grid;justify-items:center;animation:monteJet 2.4s ease-out both}.jet b{font-size:5.5rem;line-height:1}.jet svg{width:10.5rem;transform:rotate(var(--r))}.jet span{background:var(--ink);border-radius:.6rem;padding:.1rem .8rem;font-size:1.5rem;font-weight:700}.jet.tomate{animation:splat 2.5s both;translate:-50% -50%}.jet.tomate span{margin-top:-1.6rem;z-index:1}
+@keyframes monteJet{from{transform:translateY(20vh) scale(.4)}20%{opacity:1}to{transform:translateY(-58vh) rotate(14deg);opacity:0}}@keyframes splat{0%{transform:scale(3.2);opacity:0}8%{transform:scale(.86)}13%,55%{transform:none;opacity:1}100%{transform:translateY(16vh);opacity:0}}
+#fappel{align-self:center;background:var(--ink);border-radius:.8rem;padding:.5rem 1.2rem;font-size:1.5rem;font-weight:700}
 /* téléphones */
 .ftel{position:absolute;right:9vw;top:46%;translate:0 -50%;rotate:4deg;width:25rem;height:min(42rem,78vh);background:var(--panel);border:.8rem solid #0c0c12;border-radius:3rem;overflow:hidden;box-shadow:0 0 0 .25rem #fff,0 1.6rem 0 rgba(0,0,0,.35);display:flex;flex-direction:column;animation:arrive .42s cubic-bezier(.2,1.3,.5,1) both}
 @keyframes arrive{from{transform:translateY(70vh) rotate(12deg)}}
@@ -276,13 +294,13 @@ body.film #ui,body.film #hud,body.film #ticker,body.film #qrbox,body.film #modal
 .fq{font-size:1.75rem;line-height:1.2;font-weight:700;text-wrap:balance}.fp{font-size:1.4rem;line-height:1.3}
 .fb{display:flex;align-items:center;gap:.8rem;background:#fff;color:var(--ink);border:.25rem solid var(--ink);border-radius:.9rem;padding:.65rem .9rem;font-size:1.5rem;font-weight:700;box-shadow:0 .3rem 0 var(--ink)}
 .fb b{background:var(--ink);color:#fff;border-radius:.5rem;width:2.3rem;height:2.3rem;display:grid;place-items:center;font:400 1.35rem/1 "Anton",Impact,sans-serif;flex:none}
-.fb.on{background:var(--a);animation:touche .3s 1s both}.fb.go{background:var(--a);justify-content:center}
+.fb.on{background:var(--a);animation:touche .3s .7s both}.fb.go{background:var(--a);justify-content:center}
 @keyframes touche{0%{background:#fff}50%{transform:scale(.93)}}
 .fgros{font:400 3.6rem/1.1 "Anton",Impact,sans-serif;color:var(--a);text-align:center;text-wrap:balance;padding:1rem 0}
-.fd{background:#fff;border:.25rem solid var(--ink);border-radius:1rem;width:100%}.fd path{stroke-dasharray:1;animation:trace .7s .2s both}@keyframes trace{from{stroke-dashoffset:1}}
+.fd{background:#fff;border:.25rem solid var(--ink);border-radius:1rem;width:100%}.fd path{stroke-dasharray:1;animation:trace .4s .1s both}@keyframes trace{from{stroke-dashoffset:1}}
 .ftrio .ftel{zoom:.76;top:50%;right:4rem;height:min(42rem,88vh);animation-delay:2.2s}.ftrio .ftel:first-child{right:31rem;rotate:-5deg;animation-delay:1.4s}
 .ftetes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;place-items:center}.ftetes .tt{width:8.4rem;height:8.4rem}
-.ftel.envers{animation:envers 1s .5s cubic-bezier(.5,-.4,.4,1.4) both;transform:rotate(180deg)}@keyframes envers{from{transform:none}}
+.ftel.envers{animation:envers .6s .3s cubic-bezier(.5,-.4,.4,1.4) both;transform:rotate(180deg)}@keyframes envers{from{transform:none}}
 .fcoeurs{position:absolute;left:4vw;top:calc(7vh + min(13rem,17vw));display:flex;gap:.8rem}.fcoeurs svg{width:5.6rem;height:5.6rem}
 .fcoeurs .perdu{opacity:.6;filter:grayscale(1) brightness(.35);animation:perdu .6s both}@keyframes perdu{from{opacity:1;filter:none}35%{opacity:1;filter:none;transform:scale(1.6) rotate(14deg)}}
 .ffin{position:absolute;inset:0 auto 0 4vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.5rem}

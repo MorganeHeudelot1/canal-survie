@@ -1,7 +1,7 @@
 {
   "name": "canal-survie",
-  "version": "4.0.0",
-  "description": "Jeu de survie coopératif à projeter sur la télé pendant une soirée",
+  "version": "4.1.0",
+  "description": "Jeu de survie à projeter sur la télé pendant une soirée",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
